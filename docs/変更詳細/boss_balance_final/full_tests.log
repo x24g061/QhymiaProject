@@ -1,0 +1,255 @@
+Qhymia Ver.3.3 Final — Django 全体テスト
+2026-11-25 JST / 一時 PostgreSQL 16.15 / Django 専用テストDB
+
+=== 作業ツリー feature/boss-balance-final ===
+$ venv/bin/python manage.py test --noinput
+Creating test database for alias 'default'...
+....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................FF...............................................................
+======================================================================
+FAIL: test_exploration_and_arena_share_cooldown (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_exploration_and_arena_share_cooldown)
+探索中に同じキャラが闘技場の空席を獲得できない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/x24g061/QhymiaProject-1/apps/battle/test_exploration_concurrency.py", line 297, in test_exploration_and_arena_share_cooldown
+    self.assertEqual(arena_status, "rejected")
+AssertionError: 'ok' != 'rejected'
+- ok
++ rejected
+
+
+======================================================================
+FAIL: test_same_account_cannot_explore_twice (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_same_account_cannot_explore_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/x24g061/QhymiaProject-1/apps/battle/test_exploration_concurrency.py", line 153, in test_same_account_cannot_explore_twice
+    self.assertEqual(
+AssertionError: Lists differ: [('ok', 200), ('ok', 200)] != [('ok', 200), ('ok', 302)]
+
+First differing element 1:
+('ok', 200)
+('ok', 302)
+
+- [('ok', 200), ('ok', 200)]
+?                       --
+
++ [('ok', 200), ('ok', 302)]
+?                      ++
+
+
+----------------------------------------------------------------------
+Ran 581 tests in 83.664s
+
+FAILED (failures=2)
+Destroying test database for alias 'default'...
+Found 581 test(s).
+System check identified no issues (0 silenced).
+Exit code 1
+
+=== 変更前 c4718b1 を別ディレクトリへ展開して比較 ===
+$ venv/bin/python manage.py test --noinput
+Creating test database for alias 'default'...
+..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................FF...............................................................
+======================================================================
+FAIL: test_exploration_and_arena_share_cooldown (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_exploration_and_arena_share_cooldown)
+探索中に同じキャラが闘技場の空席を獲得できない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/qhymia-boss-final.hzxbT6UH/baseline/apps/battle/test_exploration_concurrency.py", line 297, in test_exploration_and_arena_share_cooldown
+    self.assertEqual(arena_status, "rejected")
+AssertionError: 'ok' != 'rejected'
+- ok
++ rejected
+
+
+======================================================================
+FAIL: test_same_account_cannot_explore_twice (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_same_account_cannot_explore_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/qhymia-boss-final.hzxbT6UH/baseline/apps/battle/test_exploration_concurrency.py", line 153, in test_same_account_cannot_explore_twice
+    self.assertEqual(
+AssertionError: Lists differ: [('ok', 200), ('ok', 200)] != [('ok', 200), ('ok', 302)]
+
+First differing element 1:
+('ok', 200)
+('ok', 302)
+
+- [('ok', 200), ('ok', 200)]
+?                       --
+
++ [('ok', 200), ('ok', 302)]
+?                      ++
+
+
+----------------------------------------------------------------------
+Ran 571 tests in 81.058s
+
+FAILED (failures=2)
+Destroying test database for alias 'default'...
+Found 571 test(s).
+System check identified no issues (0 silenced).
+Exit code 1
+
+=== 変更前の最小再現 ===
+$ venv/bin/python manage.py test apps.accounts.test_growth_v2.GrowthMigrationTests apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests --noinput --verbosity 2
+Creating test database for alias 'default' ('test_postgres')...
+Found 4 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: allauth, daphne, google, messages, staticfiles
+  Apply all migrations: account, accounts, admin, auth, battle, chat, contenttypes, game, inventory, sessions, shop, sns, socialaccount
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying inventory.0001_initial... OK
+  Applying inventory.0002_item_market_sellable_item_npc_purchasable_and_more... OK
+  Applying inventory.0003_item_cooldown_reduction_days... OK
+  Applying accounts.0002_alter_user_managers... OK
+  Applying accounts.0003_alter_user_email... OK
+  Applying accounts.0004_character_job_character_race... OK
+  Applying accounts.0005_character_exploration_cooldown_reduced_until_and_more... OK
+  Applying accounts.0006_character_exploration_cooldown_until... OK
+  Applying accounts.0007_character_arena_floor... OK
+  Applying accounts.0008_character_dark_growth_weight_and_more... OK
+  Applying inventory.0003_equipment_ownedequipment... OK
+  Applying inventory.0004_merge_20261007_1054... OK
+  Applying inventory.0005_alter_equipment_rank... OK
+  Applying inventory.0006_add_equipment_master_data... OK
+  Applying inventory.0007_add_attribute_growth_seeds... OK
+  Applying battle.0001_initial... OK
+  Applying battle.0002_add_initial_skills... OK
+  Applying battle.0003_enemy_floordropitem... OK
+  Applying battle.0004_enemy_floor_enemy_is_boss... OK
+  Applying battle.0005_add_initial_enemies... OK
+  Applying battle.0006_alter_floordropitem_options_and_more... OK
+  Applying accounts.0008_character_arena_last_result_and_more... OK
+  Applying accounts.0009_character_arena_next_floor_unlocked... OK
+  Applying accounts.0010_merge_20261007_1055... OK
+  Applying accounts.0011_character_character_image_id... OK
+  Applying battle.0007_floorprogress... OK
+  Applying battle.0008_add_floor_4_to_12_enemies... OK
+  Applying battle.0009_add_floor_bosses... OK
+  Applying battle.0010_double_boss_hp... OK
+  Applying battle.0007_add_equipment_floor_drops... OK
+  Applying battle.0011_merge_20261015_1207... OK
+  Applying battle.0012_add_attribute_growth_seed_drops... OK
+  Applying accounts.0012_character_daily_synthesis_count_and_more... OK
+  Applying battle.0011_arenabattlehistory_arenafloor_arenastate... OK
+  Applying battle.0013_merge_20261022_1049... OK
+  Applying battle.0014_arena_history_gained_exp... OK
+  Applying battle.0015_arenabattlehistory_drop_result... OK
+  Applying battle.0016_arenabattlehistory_battle_timeline... OK
+  Applying battle.0017_boss_balance_v1... OK
+  Applying accounts.0013_adminmodeaccesslog... OK
+  Applying accounts.0014_adminchangelog... OK
+  Applying accounts.0015_alter_adminchangelog_action_type... OK
+  Applying accounts.0016_remove_character_arena_floor_and_more... OK
+  Applying accounts.0017_character_palm_unlocked_until... OK
+  Applying accounts.0018_alter_adminchangelog_action_type... OK
+  Applying accounts.0019_usersettings... OK
+  Applying accounts.0020_adminmodeauthorizeduser... OK
+  Applying accounts.0021_character_permanent_skills... OK
+  Applying accounts.0022_character_next_exploration_boss_guaranteed... OK
+  Applying accounts.0023_character_legacy_reincarnation_points... OK
+  Applying accounts.0024_usersettings_background_image... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying chat.0001_initial... OK
+  Applying game.0001_initial... OK
+  Applying inventory.0008_ownedequipment_special_effect... OK
+  Applying inventory.0009_add_boss_challenge_ticket... OK
+  Applying inventory.0010_add_synthesis_guarantee... OK
+  Applying inventory.0010_add_fishing_items... OK
+  Applying inventory.0011_merge_20261124_0959... OK
+  Applying sessions.0001_initial... OK
+  Applying shop.0001_initial... OK
+  Applying shop.0002_marketlisting... OK
+  Applying shop.0003_add_cooldown_items... OK
+  Applying shop.0004_marketlisting_owned_equipment... OK
+  Applying shop.0005_alter_marketlisting_owned_equipment... OK
+  Applying shop.0006_marketsalenotification... OK
+  Applying shop.0007_add_character_change_items... OK
+  Applying shop.0008_alter_marketsalenotification_listing... OK
+  Applying shop.0009_alter_marketlisting_owned_equipment... OK
+  Applying sns.0001_initial... OK
+  Applying sns.0002_favorite_like... OK
+  Applying sns.0003_post_image2_alter_post_text... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data...test_real_migration_preserves_all_existing_fields_and_skills (apps.accounts.test_growth_v2.GrowthMigrationTests.test_real_migration_preserves_all_existing_fields_and_skills) ... ok
+test_arena_claim_prevents_parallel_exploration (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_arena_claim_prevents_parallel_exploration)
+闘技場の空席獲得中に探索を二重実行できない。 ... ok
+test_exploration_and_arena_share_cooldown (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_exploration_and_arena_share_cooldown)
+探索中に同じキャラが闘技場の空席を獲得できない。 ... FAIL
+test_same_account_cannot_explore_twice (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_same_account_cannot_explore_twice) ... FAIL
+
+======================================================================
+FAIL: test_exploration_and_arena_share_cooldown (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_exploration_and_arena_share_cooldown)
+探索中に同じキャラが闘技場の空席を獲得できない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/qhymia-boss-final.hzxbT6UH/baseline/apps/battle/test_exploration_concurrency.py", line 297, in test_exploration_and_arena_share_cooldown
+    self.assertEqual(arena_status, "rejected")
+AssertionError: 'ok' != 'rejected'
+- ok
++ rejected
+
+
+======================================================================
+FAIL: test_same_account_cannot_explore_twice (apps.battle.test_exploration_concurrency.ExplorationConcurrencyTests.test_same_account_cannot_explore_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/qhymia-boss-final.hzxbT6UH/baseline/apps/battle/test_exploration_concurrency.py", line 153, in test_same_account_cannot_explore_twice
+    self.assertEqual(
+AssertionError: Lists differ: [('ok', 200), ('ok', 200)] != [('ok', 200), ('ok', 302)]
+
+First differing element 1:
+('ok', 200)
+('ok', 302)
+
+- [('ok', 200), ('ok', 200)]
+?                       --
+
++ [('ok', 200), ('ok', 302)]
+?                      ++
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.863s
+
+FAILED (failures=2)
+Destroying test database for alias 'default' ('test_postgres')...
+ OK
+System check identified no issues (0 silenced).
+Exit code 1
+
+専用 PostgreSQL で確認した該当エラー
+ERROR:  column accounts_usersettings.background_image does not exist
+ERROR:  current transaction is aborted, commands ignored until end of transaction block

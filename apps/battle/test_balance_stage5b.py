@@ -42,7 +42,7 @@ class Stage5BBossTests(TestCase):
                     if model_field.attname != field:
                         self.assertEqual(getattr(candidate,model_field.attname),snapshot[model_field.attname])
             original.refresh_from_db()
-            self.assertEqual(getattr(original,field),values[0])
+            self.assertEqual(getattr(original,field),snapshot[field])
 
     def test_invalid_overrides_are_rejected(self):
         boss=Enemy.objects.get(is_boss=True,floor=8)
