@@ -1,0 +1,35 @@
+{% load static %}
+
+{% if messages %}
+<div class="message-area">
+    {% for message in messages %}
+
+        {% if "achievement-unlock" in message.tags %}
+
+            <div class="message {{ message.tags }}"
+                 data-achievement-notification>
+                {{ message }}
+            </div>
+
+        {% else %}
+
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endif %}
+
+    {% endfor %}
+</div>
+{% endif %}
+
+<link rel="stylesheet"
+      href="{% static 'css/achievement-notifications.css' %}">
+
+<script src="{% static 'js/achievement-notifications.js' %}"
+        defer></script>
+
+{% if user.is_authenticated %}
+<script src="{% static 'js/achievement-realtime.js' %}"
+        defer></script>
+{% endif %}

@@ -357,6 +357,7 @@ def unlock_and_notify(request, character):
                     f"🏆 実績獲得！ "
                     f"【{achievement.rank}】"
                     f"{achievement.title_name}",
+                    extra_tags="achievement-unlock",
                 )
 
         transaction.on_commit(notify)
@@ -431,6 +432,7 @@ def notify_achievements(request, achievements):
                 f"🏆 実績獲得！ "
                 f"【{achievement.rank}】"
                 f"{achievement.title_name}",
+                extra_tags="achievement-unlock",
             )
 
     if unique_achievements:

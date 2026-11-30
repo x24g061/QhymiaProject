@@ -122,6 +122,11 @@ class CharacterAchievement(models.Model):
         auto_now_add=True,
     )
 
+    notification_pending = models.BooleanField(
+        default=False,
+        db_index=True,
+    )
+
     class Meta:
         ordering = ["-unlocked_at"]
 

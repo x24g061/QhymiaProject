@@ -599,9 +599,13 @@ def challenge_arena_master(challenger):
     # 挑戦者は既存のキャラクターロック内で判定
     newly_unlocked = unlock_achievements(locked_challenger)
 
-    # 防衛者は戦闘の確定後に判定
+    # 防衛者は戦闘の確定後に実績判定・通知
+    from apps.achievements.notifications import (
+        unlock_with_pending_notification,
+    )
+
     transaction.on_commit(
-        lambda: unlock_achievements(defender),
+        lambda: unlock_with_pending_notification(defender),
         robust=True,
     )
 

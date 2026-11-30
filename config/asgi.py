@@ -36,6 +36,11 @@ from apps.shop.routing import (
     websocket_urlpatterns as shop_websocket_patterns,
 )
 
+# 実績のリアルタイム通知
+from apps.achievements.routing import (
+    websocket_urlpatterns as achievement_websocket_patterns,
+)
+
 
 # ========================================
 # ASGI
@@ -53,6 +58,7 @@ application = ProtocolTypeRouter(
                 URLRouter(
                     chat_websocket_patterns
                     + shop_websocket_patterns
+                    + achievement_websocket_patterns
                 )
             ),
     }

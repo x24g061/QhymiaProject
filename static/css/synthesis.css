@@ -1274,3 +1274,59 @@ html[data-game-theme="dark"] .synthesis-single-warning {
     margin: 12px 0 0;
     font-size: 13px;
 }
+
+/* ========================================
+   合成可能装備一覧のスクロール
+======================================== */
+
+.synthesis-single-list {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 8px;
+    scrollbar-gutter: stable;
+
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
+}
+
+.synthesis-single-list > .synthesis-single-card {
+    flex-shrink: 0;
+}
+
+/* スクロールバー */
+.synthesis-single-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.synthesis-single-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.synthesis-single-list::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 8px;
+}
+
+.synthesis-single-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* ダークモード */
+html[data-game-theme="dark"] .synthesis-single-list {
+    scrollbar-color: #475569 transparent;
+}
+
+html[data-game-theme="dark"]
+.synthesis-single-list::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 600px) {
+    .synthesis-single-list {
+        max-height: 320px;
+        padding-right: 4px;
+    }
+}

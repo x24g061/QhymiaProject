@@ -104,7 +104,6 @@ def finish_fishing(request):
 
     from apps.achievements.services import (
         record_fishing,
-        notify_achievements,
     )
 
     # ====================================
@@ -230,14 +229,16 @@ def finish_fishing(request):
 
         newly_unlocked = record_fishing(character)
 
-        notify_achievements(
-            request,
-            newly_unlocked,
-        )
-
         return JsonResponse({
             "success": False,
             "message": "魚は釣れませんでした。",
+            "newly_unlocked_achievements": [
+                {
+                    "rank": achievement.rank,
+                    "name": achievement.title_name,
+                }
+                for achievement in newly_unlocked
+            ],
         })
 
     # ====================================
@@ -313,14 +314,16 @@ def finish_fishing(request):
     # 釣り実績の記録と通知
     newly_unlocked = record_fishing(character)
 
-    notify_achievements(
-        request,
-        newly_unlocked,
-    )
-
     return JsonResponse({
         "success": True,
         "fish_name": fish_name,
         "quantity": inventory_item.quantity,
         "message": f"{fish_name}を1匹獲得しました！",
+        "newly_unlocked_achievements": [
+            {
+                "rank": achievement.rank,
+                "name": achievement.title_name,
+            }
+            for achievement in newly_unlocked
+        ],
     })

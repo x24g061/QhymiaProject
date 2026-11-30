@@ -70,6 +70,20 @@
 
         const data = await response.json();
 
+        // 実績獲得通知
+        if (
+            response.ok &&
+            Array.isArray(data.newly_unlocked_achievements)
+        ) {
+            data.newly_unlocked_achievements.forEach(
+                achievement => {
+                    window.QhymiaAchievementNotifications?.enqueue(
+                        achievement
+                    );
+                }
+            );
+        }
+
         if (!response.ok) {
             throw new Error(
                 data.error || "釣り結果の保存に失敗しました。"
