@@ -14,6 +14,10 @@ from apps.battle.drops import grant_arena_drop
 
 from apps.accounts.models import Character
 from apps.accounts.growth import apply_character_exp
+from apps.accounts.beginner_buff import (
+    is_beginner_buff_active,
+    BEGINNER_EXP_MULTIPLIER,
+)
 
 
 def get_arena_state(character):
@@ -412,6 +416,10 @@ def challenge_arena_master(challenger):
     else:
         gained_exp = 8
 
+    # ビギナーバフ：獲得経験値2倍
+    if is_beginner_buff_active(locked_challenger.user):
+        gained_exp *= BEGINNER_EXP_MULTIPLIER
+
     # レベルアップ時も通常HP/MPは回復しない
     apply_character_exp(
         locked_challenger,
@@ -582,7 +590,29 @@ def challenge_arena_master(challenger):
     # 探索・闘技場共通CT開始
     _start_arena_cooldown(locked_challenger)
 
+    # ========================================
+    # 闘技場実績の達成判定
+    # ========================================
+
+    from apps.achievements.services import unlock_achievements
+
+    # 挑戦者は既存のキャラクターロック内で判定
+    newly_unlocked = unlock_achievements(locked_challenger)
+
+    # 防衛者は戦闘の確定後に判定
+    transaction.on_commit(
+        lambda: unlock_achievements(defender),
+        robust=True,
+    )
+
     return {
+        "newly_unlocked_achievements": [
+            {
+                "name": achievement.title_name,
+                "rank": achievement.rank,
+            }
+            for achievement in newly_unlocked
+        ],
         "winner": winner,
         "history_id": history.pk,
         "gained_exp": gained_exp,

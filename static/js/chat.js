@@ -94,6 +94,19 @@ document.addEventListener(
 
 
             // キャラクターアイコン
+            const avatarLink =
+                document.createElement(
+                    "a"
+                );
+
+            avatarLink.href =
+                `/player/${chat.character_id}/`;
+
+            avatarLink.classList.add(
+                "chat-message-avatar-link"
+            );
+
+
             const avatar =
                 document.createElement(
                     "div"
@@ -175,6 +188,22 @@ document.addEventListener(
             name.textContent =
                 chat.character_name;
 
+            if (chat.title_name) {
+                const title = document.createElement("span");
+
+                title.classList.add("public-player-title");
+
+                if (["F", "E", "D", "C", "B", "A", "S"].includes(chat.title_rank)) {
+                    title.classList.add(
+                        "public-title-rank-" + chat.title_rank
+                    );
+                }
+
+                title.textContent = "【" + chat.title_name + "】";
+
+                name.appendChild(title);
+            }
+
 
             const time =
                 document.createElement(
@@ -210,8 +239,12 @@ document.addEventListener(
                 text
             );
 
-            body.appendChild(
+            avatarLink.appendChild(
                 avatar
+            );
+
+            body.appendChild(
+                avatarLink
             );
 
             body.appendChild(
@@ -326,7 +359,7 @@ document.addEventListener(
             // https → wss
             const protocol =
                 window.location.protocol ===
-                "https:"
+                    "https:"
                     ? "wss"
                     : "ws";
 
@@ -500,7 +533,7 @@ document.addEventListener(
             if (
                 !chatSocket ||
                 chatSocket.readyState !==
-                    WebSocket.OPEN
+                WebSocket.OPEN
             ) {
 
                 chatError.textContent =

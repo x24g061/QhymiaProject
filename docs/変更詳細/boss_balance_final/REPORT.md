@@ -4,6 +4,8 @@
 
 Ver.3.3 Finalは開発者判断による採用で、勝率は未測定。Stage 6-Hは開発者判断で中止した。今回の戦闘は既存ゲーム経路の正常性確認に限った。 [正式CSV](boss_final_v33.csv) · [正式JSON](boss_final_v33.json)
 
+2026-11-30（JST）のmain統合で、ボス用マイグレーションを `0019` に改番した。以下の実行手順は改番後のもの。2026-11-25の測定・テスト結果は当時の記録として掲載する。 [統合検証報告](INTEGRATION_REPORT.md)
+
 ## 採用した能力値
 
 HP、MP、STはそれぞれ最大値。戦闘開始時の現在値は既存の初期化処理で最大値にセットされる。
@@ -57,9 +59,9 @@ HP、MP、STはそれぞれ最大値。戦闘開始時の現在値は既存の�
 
 ## 実装と初期データ経路
 
-- `battle.0018_boss_balance_final_v33` は `battle.0017_boss_balance_v1` の直後に実行する。歴史モデルを `apps.get_model` で取得し、マイグレーションと同じDB接続を使う。対象階ごとに `is_boss=True` の全行をロックして1体であることと正式名を照合する。ボスの欠落、別名による重複、正式名の不一致、指定スキルの欠落は更新前にエラーとなる。
+- `battle.0019_boss_balance_final_v33` は `battle.0018_update_skill_descriptions` の直後に実行する。歴史モデルを `apps.get_model` で取得し、マイグレーションと同じDB接続を使う。対象階ごとに `is_boss=True` の全行をロックして1体であることと正式名を照合する。ボスの欠落、別名による重複、正式名の不一致、指定スキルの欠落は更新前にエラーとなる。
 - トランザクション内で `Enemy` 既存行の9能力、属性、`skill_codes` を一括更新する。ID、階層、レベル、経験値、`balance_before_v1`、通常敵36体、対象階外の敵を保持する。`Enemy` に直接外部キーを張るモデルは現行コードに見当たらず、関連する階層進行、ドロップ候補、プレイヤーの登録・継承スキルは移行前後で照合した。
-- 新規DBでは `0005`、`0008`、`0009`、`0010`、`0017` による初期データと旧正式値の後に `0018` が実行される。`0002` が登録したスキルをそのまま使う。既存DBではDjangoが未適用の `0018` を実行する。
+- 新規DBでは初期データと旧正式値の `0017`、説明文更新の `0018`、ボス更新の `0019` の順に実行される。`0002` が登録し、`0018` で説明文を更新したスキルを使う。`0018` 適用済みの既存DBではDjangoが未適用の `0019` を実行する。
 - `apps/battle/views.py` の探索POSTは対象階の `Enemy` をDBから取得する。`EnemyCombatant` がHP・MP・STを初期化し、`EnemySkillActor` が `skill_codes` の順にマスターを解決する。ゲーム実行時に使う構成はこのDB列で管理する。
 - `c4718b1` の管理者モードはプレイヤー編集が対象で、敵マスターの編集経路は見当たらない。`apps/battle/admin.py` にも `Enemy` の登録はない。敵用の別途seed、fixture、マスター再生成ジョブ、WSGI/ASGI・アプリ起動時の敵書き戻しは現行コードにない。シミュレーション用コマンドは正式探索の初期化経路に含まれない。
 
@@ -67,14 +69,14 @@ HP、MP、STはそれぞれ最大値。戦闘開始時の現在値は既存の�
 
 ## 変更ファイル
 
-- `apps/battle/migrations/0018_boss_balance_final_v33.py`。正式値のデータ移行と逆移行。
+- `apps/battle/migrations/0019_boss_balance_final_v33.py`。正式値のデータ移行と逆移行。
 - `apps/battle/test_boss_balance_final_v33.py`。DB・スキル・探索の専用テスト10件。
 - `apps/battle/test_boss_balance.py`。旧版の移行テストを明示的な0017実行に変更し、戦闘テストの旧スロット前提を正式構成に合わせた。
 - `apps/battle/test_balance_stage5b.py`。候補評価の前後で実DB値が一致することを確認する。
 - `AGENTS.md`。2026-11-25の確定仕様と検証結果を追記。
 - 本ディレクトリの6ファイル。`REPORT.md`、`boss_final_v33.csv`、`boss_final_v33.json`、`parameter_changes.csv`、`validation.json`、`full_tests.log`。
 
-## 検証結果
+## 2026-11-25の検証結果
 
 添付CSVとマイグレーション定義、正式CSV・JSON、新規テストDBの内容を照合した。12階分の階層・名称・属性、能力値108項目、スキル構成12件と順序付き28枠が一致した。 [項目別確認結果](validation.json)
 
@@ -97,16 +99,16 @@ HP、MP、STはそれぞれ最大値。戦闘開始時の現在値は既存の�
 
 ## ロールバック
 
-適用済みの検証DBで、`0017` をターゲットにすると `0018` だけが逆適用される。逆移行は `0017` に保存された旧正式カタログの能力値、属性、スキル構成を同じ行へ戻す。**適用前に個別編集されたこれらの項目を戻すには、将来の通常DB適用前に取得したバックアップが必要。** `balance_before_v1` は0017自体の逆移行用として保持される。
+`0018_update_skill_descriptions` をターゲットにすると、ボス用の `0019` だけが逆適用され、最新版のスキル説明文が残る。逆移行は `0017` で定義された旧正式カタログの能力値、属性、スキル構成を同じ行へ戻す。**適用前に個別編集されたこれらの項目を戻すには、通常DB適用前に取得したバックアップが必要。** `balance_before_v1` は0017自体の逆移行用として保持される。
 
 ```bash
-venv/bin/python manage.py migrate battle 0017_boss_balance_v1
+venv/bin/python manage.py migrate battle 0018_update_skill_descriptions
 ```
 
 次のコマンドでVer.3.3 Finalを再適用できる。両方向と再適用を専用テストDBで検証した。通常DBではどちらのコマンドも未実行。
 
 ```bash
-venv/bin/python manage.py migrate battle 0018_boss_balance_final_v33
+venv/bin/python manage.py migrate battle 0019_boss_balance_final_v33
 ```
 
 ## Stage 6の検証経緯
@@ -124,4 +126,4 @@ venv/bin/python manage.py migrate battle 0018_boss_balance_final_v33
 |6-G|Ver.3.2を1,680戦追加し、保存済み3群と比較|`balance_stage6g/REPORT.md`|
 |6-H|開発者判断で中止|実行なし|
 
-`QHYMIA_CONTEXT.md` への追記候補は、2026-11-25にVer.3.3 Finalを開発者判断で確定し、`battle.0018_boss_balance_final_v33` を作成したこと。通常DB未適用、勝率未測定、Stage 6-H中止を併記する。
+`QHYMIA_CONTEXT.md` への追記候補は、2026-11-25にVer.3.3 Finalを開発者判断で確定し、2026-11-30のmain統合で正式移行を `battle.0019_boss_balance_final_v33` に改番したこと。通常DB未適用、勝率未測定、Stage 6-H中止を併記する。

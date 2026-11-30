@@ -17,7 +17,8 @@ from apps.battle.services import BattleEngine
 
 
 V1 = "0017_boss_balance_v1"
-V33 = "0018_boss_balance_final_v33"
+SKILL_DESCRIPTIONS = "0018_update_skill_descriptions"
+V33 = "0019_boss_balance_final_v33"
 CSV_PATH = Path(__file__).resolve().parents[2] / "docs/変更詳細/boss_balance_final/boss_final_v33.csv"
 STAT_COLUMNS = {
     "HP": "max_hp", "MP": "max_mp", "STR": "strength", "INT": "intelligence",
@@ -44,6 +45,9 @@ class BossFinalMigrationTests(TestCase):
         self.assertEqual(list(official), list(range(1, 13)))
         self.assertEqual(Enemy.objects.filter(is_boss=True).count(), 12)
         self.assertEqual(Enemy.objects.filter(is_boss=False).count(), 36)
+        descriptions = import_module(f"apps.battle.migrations.{SKILL_DESCRIPTIONS}").SKILL_DESCRIPTIONS
+        self.assertEqual(len(descriptions), 35)
+        self.assertEqual(dict(Skill.objects.values_list("code", "description")), descriptions)
         for floor, values in official.items():
             with self.subTest(floor=floor):
                 actual = Enemy.objects.filter(is_boss=True, floor=floor).values(*values).get()
@@ -52,7 +56,14 @@ class BossFinalMigrationTests(TestCase):
     def test_existing_database_upgrade_reverse_and_reapply(self):
         previous = import_module(f"apps.battle.migrations.{V1}").BOSSES
         official = read_official_catalog()
-        MigrationExecutor(connection).migrate([("battle", V1)])
+        recorder = MigrationRecorder(connection)
+        latest = set(recorder.applied_migrations())
+        boss_migration = ("battle", V33)
+        self.assertIn(boss_migration, latest)
+        self.assertIn(("battle", SKILL_DESCRIPTIONS), latest)
+        before_boss_migration = latest - {boss_migration}
+        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
+        self.assertEqual(set(recorder.applied_migrations()), before_boss_migration)
         for floor, row in previous.items():
             self.assertEqual(Enemy.objects.filter(is_boss=True, floor=floor).values(*row).get(), row)
 
@@ -75,9 +86,12 @@ class BossFinalMigrationTests(TestCase):
         expected_final = [row | official.get(row["floor"], {}) if row["is_boss"] else row for row in before]
         expected_previous = [row | previous.get(row["floor"], {}) if row["is_boss"] else row for row in before]
 
-        for target, expected in [(V33, expected_final), (V1, expected_previous), (V33, expected_final)]:
+        for target, expected in [(V33, expected_final), (SKILL_DESCRIPTIONS, expected_previous), (V33, expected_final)]:
             with self.subTest(target=target):
                 MigrationExecutor(connection).migrate([("battle", target)])
+                self.assertEqual(
+                    set(recorder.applied_migrations()), latest if target == V33 else before_boss_migration,
+                )
                 # 全フィールド比較でID、通常敵、EXP、0017の復元情報も確認する。
                 self.assertEqual(list(Enemy.objects.order_by("pk").values()), expected)
                 for model, rows in related.items():
@@ -91,22 +105,22 @@ class BossFinalMigrationTests(TestCase):
         self.assertNotIn(("battle", V33), MigrationRecorder(connection).applied_migrations())
 
     def test_upgrade_rejects_missing_boss_before_any_update(self):
-        MigrationExecutor(connection).migrate([("battle", V1)])
+        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
         Enemy.objects.filter(is_boss=True, floor=12).delete()
         self.assert_upgrade_rejected("12階のボスが登録されていません")
 
     def test_upgrade_rejects_duplicate_floor_even_with_different_name(self):
-        MigrationExecutor(connection).migrate([("battle", V1)])
+        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
         Enemy.objects.create(floor=12, name="別名のボス", is_boss=True)
         self.assert_upgrade_rejected("12階のボスが複数登録されています")
 
     def test_upgrade_rejects_unexpected_boss_identity(self):
-        MigrationExecutor(connection).migrate([("battle", V1)])
+        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
         Enemy.objects.filter(is_boss=True, floor=12).update(name="別名のボス")
         self.assert_upgrade_rejected("12階のボス名が正式カタログと一致しません")
 
     def test_upgrade_rejects_missing_skill_before_any_update(self):
-        MigrationExecutor(connection).migrate([("battle", V1)])
+        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
         Skill.objects.filter(code="poison_arrow").delete()
         self.assert_upgrade_rejected("正式ボスのスキルが未登録です: poison_arrow")
 

@@ -34,8 +34,13 @@
     "passive_slots_without_use_counter": 1
   },
   "migration": {
-    "name": "battle.0018_boss_balance_final_v33",
-    "previous": "battle.0017_boss_balance_v1",
+    "name": "battle.0019_boss_balance_final_v33",
+    "previous": "battle.0018_update_skill_descriptions",
+    "initial_verification": {
+      "date_jst": "2026-11-25",
+      "name": "battle.0018_boss_balance_final_v33",
+      "previous": "battle.0017_boss_balance_v1"
+    },
     "fresh_database_passed": true,
     "existing_database_upgrade_passed": true,
     "reverse_to_previous_official_catalog_passed": true,

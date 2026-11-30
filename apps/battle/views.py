@@ -9,6 +9,15 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.growth import apply_exploration_exp
+from apps.accounts.beginner_buff import (
+    is_beginner_buff_active,
+    BEGINNER_EXP_MULTIPLIER,
+)
+
+from apps.accounts.debug_mode import (
+    is_debug_mode,
+    get_debug_drop_rate,
+)
 from apps.accounts.models import Character
 
 from .arena_services import (
@@ -75,10 +84,12 @@ def battle(request):
 
     # ========================================================
     # 探索クールタイム確認
+    # デバッグモード中はCTを無視する
     # ========================================================
 
     if (
-        character.exploration_cooldown_until
+        not is_debug_mode(request)
+        and character.exploration_cooldown_until
         and character.exploration_cooldown_until > now
     ):
         remaining = (
@@ -92,8 +103,6 @@ def battle(request):
         )
 
         return redirect("home")
-
-
     # ========================================================
     # 探索階層を取得
     # ========================================================
@@ -166,6 +175,13 @@ def battle(request):
     # ========================================================
     # 探索回数を1回加算
     # ========================================================
+
+    from apps.achievements.services import (
+        record_exploration,
+        unlock_and_notify,
+    )
+
+    record_exploration(character)
 
     floor_progress.exploration_count += 1
 
@@ -265,9 +281,13 @@ def battle(request):
     # 探索クールタイム設定
     # ========================================================
 
-    cooldown_seconds = (
-        character.get_exploration_cooldown_seconds()
-    )
+    if is_debug_mode(request):
+        cooldown_seconds = 0
+
+    else:
+        cooldown_seconds = (
+            character.get_exploration_cooldown_seconds()
+        )
 
     # 探索した時刻を保存
     character.last_explored_at = now
@@ -287,8 +307,6 @@ def battle(request):
             "updated_at",
         ]
     )
-
-
     # ========================================================
     # 自動戦闘
     # ========================================================
@@ -300,6 +318,10 @@ def battle(request):
     )
 
     battle_result = engine.run()
+
+    # ビギナーバフ：獲得経験値2倍
+    if is_beginner_buff_active(character.user):
+        battle_result["exp_gained"] *= BEGINNER_EXP_MULTIPLIER
 
 
     # 敵画像を設定する
@@ -362,10 +384,13 @@ def battle(request):
 
         drop_result = (
             grant_exploration_drop(
-                character=character,
-                floor=selected_floor,
-            )
-        )
+            character=character,
+            floor=selected_floor,
+            debug_drop_rate=(
+            get_debug_drop_rate(request)
+        ),
+    )
+)
 
 
     # ========================================================
@@ -406,6 +431,9 @@ def battle(request):
     # ========================================================
     # 戦闘画面表示
     # ========================================================
+
+    # 実績達成判定
+    unlock_and_notify(request, character)
 
     return render(
         request,
@@ -643,6 +671,15 @@ def arena_battle(request):
     except ValueError as error:
         messages.warning(request, str(error))
         return redirect("home")
+
+    # 新しく獲得した実績を通知
+    for achievement in result.get("newly_unlocked_achievements", []):
+        messages.success(
+            request,
+            f"🏆 実績獲得！ "
+            f"【{achievement['rank']}】"
+            f"{achievement['name']}",
+        )
 
     # POST後は保存済みの履歴へ移動し、結果の再読込による再戦を防ぐ。
     return redirect("battle:arena_result", history_id=result["history_id"])

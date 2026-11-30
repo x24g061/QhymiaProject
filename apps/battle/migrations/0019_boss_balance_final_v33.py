@@ -94,5 +94,5 @@ def restore_balance(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("battle", "0017_boss_balance_v1")]
+    dependencies = [("battle", "0018_update_skill_descriptions")]
     operations = [migrations.RunPython(apply_balance, restore_balance, atomic=True)]

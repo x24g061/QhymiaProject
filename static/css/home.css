@@ -2388,6 +2388,25 @@ main {
 }
 
 
+/* =========================
+   プレイヤーアイコンリンク
+========================= */
+
+.chat-message-avatar-link {
+    display: block;
+
+    flex-shrink: 0;
+
+    text-decoration: none;
+}
+
+
+.chat-message-avatar-link:hover
+.chat-message-avatar {
+    transform: scale(1.06);
+}
+
+
 .chat-message-avatar {
     width: 42px;
     height: 42px;
@@ -2413,6 +2432,9 @@ main {
             0.28);
 
     border-radius: 12px;
+
+    transition:
+        transform 0.15s ease;
 }
 
 
@@ -2426,7 +2448,6 @@ main {
 
     image-rendering: pixelated;
 }
-
 
 .chat-message-content {
     flex: 1;
@@ -3306,4 +3327,125 @@ main {
         font-size: 8px;
     }
 
+}
+
+/* ビギナーバフ・ブースト効果説明 */
+.active-boost-content {
+    min-width: 0;
+}
+
+.active-boost-description {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   ACTIVE BOOSTS - ダークモード文字色
+========================================================= */
+
+html[data-game-theme="dark"] .active-boost-name {
+    color: #ffffff;
+}
+
+
+/* ========================================
+   SERVER ANNOUNCEMENT
+======================================== */
+
+.server-announcement {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+    margin: 0 0 14px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    background: #203f49;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    color: #ffffff;
+}
+
+.server-announcement[hidden] {
+    display: none;
+}
+
+.server-announcement-label {
+    flex-shrink: 0;
+    padding-right: 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.3);
+    color: #e3b65c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.server-announcement-marquee {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#server-announcement-text {
+    display: inline-block;
+    padding-left: 100%;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    animation: server-announcement-scroll 18s linear infinite;
+}
+
+@keyframes server-announcement-scroll {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+.server-announcement:hover #server-announcement-text,
+.server-announcement:focus-within #server-announcement-text {
+    animation-play-state: paused;
+}
+
+html[data-game-theme="dark"] .server-announcement {
+    background: #142831;
+    border-color: #435c68;
+}
+
+@media (max-width: 700px) {
+    .server-announcement {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .server-announcement-label {
+        font-size: 9px;
+        padding-right: 8px;
+    }
+
+    #server-announcement-text {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .server-announcement-marquee {
+        white-space: normal;
+    }
+
+    #server-announcement-text {
+        animation: none;
+        padding-left: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }

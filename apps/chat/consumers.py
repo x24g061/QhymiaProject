@@ -4,6 +4,8 @@ from django.templatetags.static import static
 
 from apps.accounts.models import Character
 
+from apps.achievements.services import get_public_title_data
+
 from .models import ChatMessage
 
 
@@ -199,26 +201,30 @@ class ChatConsumer(
 
 
         return {
-            "id":
-                chat.id,
+            "id": chat.id,
+
+            "character_id":
+                character.id,
 
             "character_name":
                 character.name,
+
+            **get_public_title_data(character),
 
             "character_image_url": (
                 static(
                     character.character_image_path
                 )
-                if
-                character.character_image_path
+                if character.character_image_path
                 else None
             ),
 
             "message":
                 chat.message,
 
-            "created_at":
+            "created_at": (
                 chat.created_at.strftime(
-                    "%H:%M"
-                ),
+                    "%Y/%m/%d/%H:%M:%S"
+                )
+            ),
         }
