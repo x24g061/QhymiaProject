@@ -1,0 +1,183 @@
+/* ========================================
+   Qhymia 実績獲得通知
+======================================== */
+
+#achievement-notification-area {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99998;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: min(380px, calc(100vw - 32px));
+
+    pointer-events: none;
+}
+
+.achievement-toast {
+    --achievement-accent: #c5cbd0;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 20px 36px 20px 16px;
+
+    background: #192a34;
+    color: #f1f5f7;
+
+    border: 1px solid var(--achievement-accent);
+    border-left: 5px solid var(--achievement-accent);
+    border-radius: 14px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+
+    overflow: hidden;
+    pointer-events: auto;
+
+    animation: achievement-toast-in 0.3s ease-out;
+}
+
+.achievement-toast[data-rank="F"] {
+    --achievement-accent: #c5cbd0;
+}
+
+.achievement-toast[data-rank="E"] {
+    --achievement-accent: #81cc8a;
+}
+
+.achievement-toast[data-rank="D"] {
+    --achievement-accent: #72c9ec;
+}
+
+.achievement-toast[data-rank="C"] {
+    --achievement-accent: #819dff;
+}
+
+.achievement-toast[data-rank="B"] {
+    --achievement-accent: #bd91ff;
+}
+
+.achievement-toast[data-rank="A"] {
+    --achievement-accent: #ffb664;
+}
+
+.achievement-toast[data-rank="S"] {
+    --achievement-accent: #ffe17a;
+}
+
+.achievement-toast-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+
+    font-size: 28px;
+}
+
+.achievement-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.achievement-toast-heading {
+    display: block;
+    margin-bottom: 6px;
+
+    color: var(--achievement-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.achievement-toast-title {
+    display: block;
+    color: #ffffff;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.achievement-toast-subtitle {
+    margin: 6px 0 0;
+    color: #b7c8d1;
+    font-size: 11px;
+}
+
+.achievement-toast-rank {
+    color: var(--achievement-accent);
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.achievement-toast-close {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+
+    background: transparent;
+    border: none;
+    color: #b7c8d1;
+
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.achievement-toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background: var(--achievement-accent);
+    animation: achievement-toast-progress 5s linear forwards;
+}
+
+@keyframes achievement-toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes achievement-toast-progress {
+    from { width: 100%; }
+    to { width: 0; }
+}
+
+@media (max-width: 600px) {
+    #achievement-notification-area {
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    .achievement-toast-title {
+        font-size: 14px;
+    }
+
+    .achievement-toast-rank {
+        font-size: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement-toast,
+    .achievement-toast-progress {
+        animation: none;
+    }
+}

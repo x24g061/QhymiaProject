@@ -435,7 +435,9 @@ def battle(request):
     # 実績達成判定
     unlock_and_notify(request, character)
 
-    return render(
+    from django.template.response import TemplateResponse
+
+    return TemplateResponse(
         request,
         "battle.html",
         {
@@ -679,6 +681,7 @@ def arena_battle(request):
             f"🏆 実績獲得！ "
             f"【{achievement['rank']}】"
             f"{achievement['name']}",
+            extra_tags="achievement-unlock",
         )
 
     # POST後は保存済みの履歴へ移動し、結果の再読込による再戦を防ぐ。
