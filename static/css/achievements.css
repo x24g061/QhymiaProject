@@ -389,3 +389,52 @@ html[data-game-theme="dark"] .achievement-page .rank-C { color: #819dff; }
 html[data-game-theme="dark"] .achievement-page .rank-B { color: #bd91ff; }
 html[data-game-theme="dark"] .achievement-page .rank-A { color: #ffb664; }
 html[data-game-theme="dark"] .achievement-page .rank-S { color: #ffe17a; }
+
+/* ========================================
+   完全隠し実績
+======================================== */
+
+.achievement-card.secret-achievement {
+    background: linear-gradient(
+        135deg,
+        #181222,
+        #302043,
+        #181222
+    );
+
+    border: 1px solid #b78af0;
+
+    color: #f3e8ff;
+
+    box-shadow:
+        0 0 18px rgba(168, 85, 247, 0.25),
+        inset 0 0 24px rgba(168, 85, 247, 0.08);
+}
+
+.secret-achievement .achievement-category {
+    color: #d8b4fe;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.secret-achievement .achievement-info h3 {
+    color: #f3e8ff;
+    text-shadow: 0 0 12px #a855f7;
+}
+
+.secret-achievement .achievement-info p {
+    color: #d8b4fe;
+}
+
+.secret-achievement .achievement-rank {
+    border-color: #d8b4fe;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.4);
+}
+
+.secret-achievement .achievement-progress > div {
+    background: linear-gradient(
+        90deg,
+        #9333ea,
+        #d8b4fe
+    );
+}

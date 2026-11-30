@@ -120,7 +120,8 @@
             <article
                 class="achievement-card
                 {% if row.unlocked %}unlocked{% else %}locked{% endif %}
-                {% if row.equipped %}equipped{% endif %}"
+                {% if row.equipped %}equipped{% endif %}
+                {% if row.achievement.is_secret %}secret-achievement{% endif %}"
                 data-status="{% if row.unlocked %}unlocked{% else %}locked{% endif %}"
                 data-category="{{ row.achievement.category }}">
 
@@ -133,7 +134,11 @@
                     <div class="achievement-info">
 
                         <span class="achievement-category">
-                            {{ row.achievement.get_category_display }}
+                            {% if row.achievement.is_secret %}
+                                SECRET ACHIEVEMENT
+                            {% else %}
+                                {{ row.achievement.get_category_display }}
+                            {% endif %}
                         </span>
 
                         <h3 class="{% if row.unlocked %}rank-{{ row.achievement.rank }}{% endif %}">

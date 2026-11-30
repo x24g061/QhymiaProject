@@ -77,7 +77,7 @@ class AchievementTests(TestCase):
     def test_achievement_master_count(self):
         self.assertEqual(
             Achievement.objects.count(),
-            47,
+            101,
         )
 
     # 02: 条件達成

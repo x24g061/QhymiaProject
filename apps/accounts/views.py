@@ -939,11 +939,13 @@ def profile_view(request):
 
         achievement_total = Achievement.objects.filter(
             is_active=True,
+            is_secret=False,
         ).count()
 
         achievement_count = CharacterAchievement.objects.filter(
             character=character,
             achievement__is_active=True,
+            achievement__is_secret=False,
         ).count()
 
         equipped_title = (

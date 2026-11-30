@@ -75,7 +75,9 @@ def achievement_list(request):
 
         record = unlocked_records.get(achievement.pk)
 
-        if achievement.is_hidden and record is None:
+        if (
+            achievement.is_hidden or achievement.is_secret
+        ) and record is None:
             continue
 
         current = get_progress_value(
@@ -105,11 +107,17 @@ def achievement_list(request):
             "percent": percent,
         })
 
-    total = len(achievements)
+    counted_achievements = [
+        achievement
+        for achievement in achievements
+        if not achievement.is_secret
+    ]
+
+    total = len(counted_achievements)
 
     unlocked_count = sum(
         achievement.pk in unlocked_records
-        for achievement in achievements
+        for achievement in counted_achievements
     )
 
     completion = (
