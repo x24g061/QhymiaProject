@@ -10,6 +10,7 @@ from apps.accounts.beginner_buff import (
     is_beginner_buff_active,
     BEGINNER_COOLDOWN_MULTIPLIER,
 )
+from apps.accounts.growth import MAX_OVERFLOW_EXP, REINCARNATION_EXP_CLAIM_MAX_LEVEL
 
 
 class UserManager(BaseUserManager):
@@ -199,6 +200,14 @@ class Character(models.Model):
         default=0,
         help_text="現在保持している経験値"
     )
+
+    pending_reincarnation_exp = models.PositiveSmallIntegerField(
+        default=0,
+        editable=False,
+        help_text="今回の回帰後に受け取れる経験値",
+    )
+
+    reincarnation_exp_generation = models.UUIDField(null=True, editable=False)
 
     reincarnation_count = models.PositiveIntegerField(
         default=0,
@@ -410,7 +419,20 @@ class Character(models.Model):
         default="none",
         help_text="直近の闘技場対戦結果"
     )
-    
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(pending_reincarnation_exp=0)
+                    | models.Q(
+                        pending_reincarnation_exp__range=(1, MAX_OVERFLOW_EXP),
+                        level__range=(1, REINCARNATION_EXP_CLAIM_MAX_LEVEL),
+                    )
+                ),
+                name="character_pending_reincarnation_exp_valid",
+            ),
+        ]
 
 
     # ===== 探索クールタイム処理 =====

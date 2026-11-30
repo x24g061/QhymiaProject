@@ -54,6 +54,22 @@
 
     </div>
 
+    {% if character.level == max_level or character.pending_reincarnation_exp %}
+    <section class="home-reincarnation-exp" aria-labelledby="home-reincarnation-exp-title">
+        <div class="home-reincarnation-exp-content">
+            {% if character.level == max_level %}
+                <h2 id="home-reincarnation-exp-title">Lv.{{ max_level }}に到達しました</h2>
+                <p>回帰できます。持ち越した経験値は回帰後に{{ reincarnation_exp_cost }}Qで受け取れます。</p>
+                <label for="home-overflow-exp">超過経験値 <strong>{{ character.exp|floatformat:"0g" }} / {{ max_overflow_exp|floatformat:"0g" }} EXP</strong></label>
+                <progress id="home-overflow-exp" value="{{ character.exp|stringformat:'d' }}" max="{{ max_overflow_exp|stringformat:'d' }}"></progress>
+            {% else %}
+                <h2 id="home-reincarnation-exp-title">持ち越し経験値 {{ character.pending_reincarnation_exp|floatformat:"0g" }} EXP</h2>
+                <p>Lv.{{ reincarnation_exp_max_level }}まで、{{ reincarnation_exp_cost }}Qで受け取れます。</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'again' %}">回帰ページへ</a>
+    </section>
+    {% endif %}
 
 
 
