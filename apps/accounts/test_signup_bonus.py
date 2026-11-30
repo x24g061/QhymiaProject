@@ -213,25 +213,19 @@ class SignupBonusMigrationTests(TransactionTestCase):
                 gold=1500,
             )
 
-            MigrationExecutor(connection).migrate(new)
+            executor = MigrationExecutor(connection)
+            executor.migrate(new)
+            new_apps = executor.loader.project_state(new).apps
+            NewUser = new_apps.get_model("accounts", "User")
+            NewCharacter = new_apps.get_model("accounts", "Character")
 
-            user = User.objects.get(pk=old_user.pk)
+            user = NewUser.objects.get(pk=old_user.pk)
 
             self.assertFalse(user.signup_bonus_pending)
 
             self.assertEqual(
-                Character.objects.get(user=user).gold,
+                NewCharacter.objects.get(user=user).gold,
                 1500,
-            )
-
-            new_user = User.objects.create_user(
-                user_id="new-migration-user",
-                email="migration-new@example.invalid",
-                password=None,
-            )
-
-            self.assertTrue(
-                new_user.signup_bonus_pending
             )
 
         finally:
@@ -242,3 +236,10 @@ class SignupBonusMigrationTests(TransactionTestCase):
             executor.migrate(
                 executor.loader.graph.leaf_nodes()
             )
+
+        new_user = User.objects.create_user(
+            user_id="new-migration-user",
+            email="migration-new@example.invalid",
+            password=None,
+        )
+        self.assertTrue(new_user.signup_bonus_pending)

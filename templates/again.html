@@ -45,6 +45,35 @@
 
     </section>
 
+    {% if can_reincarnate %}
+    <section class="again-exp-panel" aria-labelledby="again-overflow-exp-title">
+        <h2 id="again-overflow-exp-title">回帰時の超過経験値</h2>
+        <p>現在の超過経験値 <strong>{{ character.exp|floatformat:"0g" }} / {{ max_overflow_exp|floatformat:"0g" }} EXP</strong></p>
+        <p>回帰後、Lv.{{ reincarnation_exp_max_level }}までに{{ reincarnation_exp_cost }}Qを支払うと、持ち越した経験値を受け取れます。</p>
+    </section>
+    {% elif character.pending_reincarnation_exp %}
+    <section class="again-exp-panel" aria-labelledby="again-pending-exp-title">
+        <h2 id="again-pending-exp-title">持ち越し経験値の受け取り</h2>
+        <p>持ち越し経験値 <strong>{{ character.pending_reincarnation_exp|floatformat:"0g" }} EXP</strong></p>
+        <p>現在 Lv.{{ character.level }} ／ 所持Q {{ character.gold|floatformat:"0g" }} Q</p>
+        <p>費用 {{ reincarnation_exp_cost }}Q ／ 期限 Lv.{{ reincarnation_exp_max_level }}まで</p>
+        {% if character.gold < reincarnation_exp_cost %}
+            <p>所持Qが不足しています。</p>
+            <button class="again-button" type="button" disabled>経験値を受け取る</button>
+        {% else %}
+            <details class="again-exp-confirmation">
+                <summary>経験値を受け取る</summary>
+                <form method="post" action="{% url 'claim_reincarnation_exp' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="generation" value="{{ character.reincarnation_exp_generation }}">
+                    <p>{{ reincarnation_exp_cost }}Qを支払い、{{ character.pending_reincarnation_exp|floatformat:"0g" }} EXPを受け取りますか？</p>
+                    <button class="again-button" type="submit">確認して受け取る</button>
+                </form>
+            </details>
+        {% endif %}
+    </section>
+    {% endif %}
+
 
     <!-- =========================
          注意・説明

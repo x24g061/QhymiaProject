@@ -7,6 +7,21 @@ import random
 
 EXP_PER_LEVEL = 100
 MAX_LEVEL = 100
+MAX_OVERFLOW_EXP = 2000
+REINCARNATION_EXP_CLAIM_MAX_LEVEL = 10
+REINCARNATION_EXP_CLAIM_COST = 100
+
+
+def clear_pending_reincarnation_exp(character):
+    character.pending_reincarnation_exp = 0
+    character.reincarnation_exp_generation = None
+
+
+def enforce_character_exp_limits(character):
+    if character.level >= MAX_LEVEL:
+        character.exp = min(character.exp, MAX_OVERFLOW_EXP)
+    if not 1 <= character.level <= REINCARNATION_EXP_CLAIM_MAX_LEVEL:
+        clear_pending_reincarnation_exp(character)
 
 
 def calculate_initial_points(reincarnations):
@@ -518,8 +533,7 @@ def apply_character_exp(
     if gained_exp < 0:
         raise ValueError("獲得EXPは0以上にしてください。")
 
-    # 闘技場では通常HP/MPを変更しないため、
-    # レベルアップ前の値を保存する
+    # 闘技場・持ち越しEXP受け取りでは成長前の通常HP/MPを維持する。
     original_hp = character.current_hp
     original_mp = character.current_mp
 
@@ -544,6 +558,8 @@ def apply_character_exp(
             ),
         })
 
+    enforce_character_exp_limits(character)
+
     # 探索の場合のみ通常HP/MPを回復
     if recover_hp_mp:
         # 探索では全回復
@@ -551,7 +567,6 @@ def apply_character_exp(
         character.current_mp = character.max_mp
 
     else:
-        # 闘技場では通常HP/MPを維持
         character.current_hp = original_hp
         character.current_mp = original_mp
 

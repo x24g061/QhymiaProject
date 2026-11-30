@@ -17,6 +17,7 @@ from .views import (
     admin_player_detail,
     admin_delete_account,
     again,
+    claim_reincarnation_exp,
     home,
     player_search,
     player_detail,
@@ -87,6 +88,7 @@ urlpatterns = [
         again,
         name='again',
     ),
+    path("again/claim-exp/", claim_reincarnation_exp, name="claim_reincarnation_exp"),
     path(
     "admin-panel/player/<int:character_id>/",
     admin_player_detail,

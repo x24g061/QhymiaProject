@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.contrib import messages
 
 from django.contrib.auth.decorators import login_required
@@ -14,11 +16,21 @@ from apps.accounts.models import (
     AdminChangeLog,
     AdminModeAuthorizedUser,
 )
-from apps.accounts.growth import next_reincarnation_points
+from apps.accounts.growth import (
+    MAX_LEVEL,
+    MAX_OVERFLOW_EXP,
+    REINCARNATION_EXP_CLAIM_COST,
+    REINCARNATION_EXP_CLAIM_MAX_LEVEL,
+    apply_character_exp,
+    clear_pending_reincarnation_exp,
+    enforce_character_exp_limits,
+    next_reincarnation_points,
+)
 
 from apps.sns.models import Post
 
 from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_protect
 
 from apps.battle.models import ArenaFloor, ArenaState
 
@@ -878,7 +890,7 @@ def admin_change_history(request):
 
 
 @login_required
-
+@transaction.atomic
 def admin_player_edit(request, character_id):
 
     # 管理者モードでなければ拒否
@@ -1051,10 +1063,12 @@ def admin_player_edit(request, character_id):
         )
 
     if request.method == "POST":
+        character = Character.objects.select_for_update().get(pk=character.pk)
 
         before_values = {
         "level": character.level,
         "exp": character.exp,
+        "pending_reincarnation_exp": character.pending_reincarnation_exp,
         "gold": character.gold,
         "max_hp": character.max_hp,
         "max_mp": character.max_mp,
@@ -1210,6 +1224,7 @@ def admin_player_edit(request, character_id):
             )
 
 
+            enforce_character_exp_limits(character)
             character.save()
             # =================================================
             # 管理者変更履歴
@@ -1218,6 +1233,7 @@ def admin_player_edit(request, character_id):
             field_labels = {
             "level": "レベル",
             "exp": "EXP",
+            "pending_reincarnation_exp": "持ち越しEXP",
             "gold": "所持Q",
             "max_hp": "最大HP",
             "max_mp": "最大MP",
@@ -1809,6 +1825,10 @@ def home(request):
     context = {
 
         "character": character,
+        "max_level": MAX_LEVEL,
+        "max_overflow_exp": MAX_OVERFLOW_EXP,
+        "reincarnation_exp_cost": REINCARNATION_EXP_CLAIM_COST,
+        "reincarnation_exp_max_level": REINCARNATION_EXP_CLAIM_MAX_LEVEL,
 
         "main_attribute_name":
             main_attribute_name,
@@ -1985,7 +2005,7 @@ def again(request):
 
 
 
-    if character and character.level >= 100:
+    if character and character.level >= MAX_LEVEL:
 
         # プレビューはキャラクター・回帰世代に紐付ける。古いPOSTを次の回帰に使わない。
         preview_version = [
@@ -2069,6 +2089,10 @@ def again(request):
 
                 character.level = 1
 
+                character.pending_reincarnation_exp = min(character.exp, MAX_OVERFLOW_EXP)
+                character.reincarnation_exp_generation = (
+                    uuid4() if character.pending_reincarnation_exp else None
+                )
                 character.exp = 0
 
                 character.reincarnation_count += 1
@@ -2183,6 +2207,9 @@ def again(request):
         "character": character,
 
         "can_reincarnate": can_reincarnate,
+        "max_overflow_exp": MAX_OVERFLOW_EXP,
+        "reincarnation_exp_cost": REINCARNATION_EXP_CLAIM_COST,
+        "reincarnation_exp_max_level": REINCARNATION_EXP_CLAIM_MAX_LEVEL,
 
         "total_points": total_points,
 
@@ -2195,6 +2222,39 @@ def again(request):
 
 
     return render(request, "again.html", context)
+
+
+@login_required
+@require_POST
+@csrf_protect
+@transaction.atomic
+def claim_reincarnation_exp(request):
+    from apps.achievements.services import unlock_and_notify
+
+    character = Character.objects.select_for_update().filter(user=request.user).first()
+    if character is None:
+        return redirect("accounts:character_create")
+
+    if not 1 <= character.level <= REINCARNATION_EXP_CLAIM_MAX_LEVEL:
+        messages.error(request, f"持ち越し経験値はLv.{REINCARNATION_EXP_CLAIM_MAX_LEVEL}まで受け取れます。")
+    elif not character.pending_reincarnation_exp:
+        messages.error(request, "受け取れる持ち越し経験値がありません。")
+    elif (
+        character.reincarnation_exp_generation is None
+        or request.POST.get("generation") != str(character.reincarnation_exp_generation)
+    ):
+        messages.error(request, "受け取り画面が古くなりました。現在の内容を確認してください。")
+    elif character.gold < REINCARNATION_EXP_CLAIM_COST:
+        messages.error(request, f"持ち越し経験値の受け取りには{REINCARNATION_EXP_CLAIM_COST}Qが必要です。所持Qが不足しています。")
+    else:
+        gained_exp = character.pending_reincarnation_exp
+        character.gold -= REINCARNATION_EXP_CLAIM_COST
+        clear_pending_reincarnation_exp(character)
+        apply_character_exp(character, gained_exp)
+        unlock_and_notify(request, character)
+        messages.success(request, f"{gained_exp:,} EXPを受け取りました。")
+
+    return redirect("again")
 
 
 # ========================================
