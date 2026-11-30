@@ -1,0 +1,13 @@
+階層,ボス,属性,HP,MP,STR,INT,DEX,AGI,VIT,LUK,ST,スキル1,スキル2,スキル3,スキル4,スキル5
+1,キングスライム,water,150,10,26,8,18,21,12,6,100,,,,,
+2,グレートウルフ,neutral,700,0,52,8,75,105,25,21,130,,,,,
+3,グランドゴーレム,rock,1060,0,90,15,30,25,115,13,160,,,,,
+4,ケイブドラゴン,dark,2600,150,155,99,82,75,118,65,180,,,,,
+5,イフリート,fire,3900,220,325,135,125,120,125,90,200,,,,,
+6,リヴァイアサン,water,6600,2400,578,900,320,365,480,260,240,,,,,
+7,アルラウネ,grass,29000,7000,580,1600,630,500,1300,470,270,poison_arrow,stella,sleep_arrow,healing_shield,
+8,タイタン,rock,75000,4600,2025,1500,1267,700,3270,380,310,steel_body,true_fist,counter_stance,shock_wave,solid_stance
+9,イグニス,fire,72000,15000,2650,1600,1950,2200,1650,1280,320,fighting_spirit,rapid_barrage,flare_blade,hunter_eye,fire
+10,アビスデーモン,dark,114514,28000,4100,4100,2510,2350,2754,1750,340,megido,stealth,shadow_step,strike_core,one_hit_kill
+11,セレスティア,light,160000,41000,3200,6000,2950,2400,2800,2300,370,judgement,stella,healing_shield,anti_jail,
+12,アポカリプス,neutral,196666,66666,6666,6666,6666,3666,4666,3666,666,flare_blade,megido,steel_body,rapid_shot,principle_of_freedom
