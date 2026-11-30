@@ -38,7 +38,9 @@ class BossBalanceTests(TestCase):
     def act(self, engine):
         engine.enemy_turn()
 
-    def test_all_twelve_bosses_have_workbook_stats(self):
+    def test_v1_migration_seeds_all_twelve_bosses_with_workbook_stats(self):
+        editor = type("Editor", (), {"connection": connection})()
+        migration.apply_balance(apps, editor)
         self.assertEqual(set(migration.BOSSES), set(range(1, 13)))
         for floor, data in migration.BOSSES.items():
             with self.subTest(floor=floor):
@@ -72,15 +74,14 @@ class BossBalanceTests(TestCase):
     def test_slots_use_existing_skill_records_and_99_uses(self):
         engine, actor = self.engine()
         self.assertEqual([p.skill.code for p in actor.presets],
-                         ["stella", "poison_arrow", "healing_shield", "sleep_arrow", "frost_armor"])
-        self.assertEqual(list(actor.remaining_uses.values()), [99] * 5)
+                         ["poison_arrow", "stella", "sleep_arrow", "healing_shield"])
+        self.assertEqual(list(actor.remaining_uses.values()), [99] * 4)
         skill = actor.presets[0].skill
-        with patch("apps.battle.engine.skills.wizard.random.randint", return_value=4):
-            self.act(engine)
+        self.act(engine)
         self.assertEqual(engine.enemy_combatant.mp, 7000 - skill.mp_cost)
         self.assertEqual(actor.remaining_uses[1], 98)
         self.assertEqual(actor.preset_index, 1)
-        self.assertTrue(any("ステラ" in log for log in engine.logs))
+        self.assertTrue(any("毒矢" in log for log in engine.logs))
 
     def test_failed_activation_retries_same_slot_without_spending_mp_or_uses(self):
         engine, actor = self.engine()
@@ -105,7 +106,7 @@ class BossBalanceTests(TestCase):
         actor.remaining_uses[1] = 0
         self.act(engine)
         self.assertEqual(actor.preset_index, 2)
-        actor.preset_index = 4
+        actor.preset_index = 3
         self.act(engine)
         self.assertEqual(actor.preset_index, 0)
 
@@ -133,6 +134,7 @@ class BossBalanceTests(TestCase):
 
     def test_stella_reuses_player_multiplier_and_hits_real_player(self):
         engine, actor = self.engine()
+        actor.preset_index = 1
         before = engine.player_hp
         expected = int(1600 * 0.7 - engine.get_player_stat("intelligence") * 0.3)
         with patch("apps.battle.engine.skills.wizard.random.randint", return_value=4):
@@ -146,14 +148,14 @@ class BossBalanceTests(TestCase):
         actor.preset_index = 3
         actor.roll_percent = lambda rate: rate == actor.presets[3].skill.activation_rate
         before = engine.player_hp
-        expected = int(5600 * 1.5 - engine.get_player_stat("vitality") * 0.5)
+        expected = int(actor.get_player_base_stat("strength") * 1.5 - engine.get_player_stat("vitality") * 0.5)
         self.act(engine)
         self.assertEqual(before - engine.player_hp, expected)
         self.assertEqual(actor.preset_index, 4)
 
     def test_healing_buff_is_local_and_expires_after_three_following_actions(self):
         engine, actor = self.engine()
-        actor.preset_index = 2
+        actor.preset_index = 3
         actor.player_hp -= 5000
         self.act(engine)
         self.assertEqual(actor.player_hp, 24000 + 1300)
@@ -166,7 +168,7 @@ class BossBalanceTests(TestCase):
 
     def test_one_hit_kill_skips_next_action_without_advancing_or_spending(self):
         engine, actor = self.engine(10)
-        actor.preset_index = 1
+        actor.preset_index = 4
         self.act(engine)
         self.assertTrue(actor.skip_next_player_action)
         mp, stamina = actor.player_mp, actor.player_stamina
@@ -175,7 +177,7 @@ class BossBalanceTests(TestCase):
         execute.assert_not_called()
         self.assertEqual(actor.player_mp, mp)
         self.assertEqual(actor.player_stamina, stamina)
-        self.assertEqual(actor.preset_index, 2)
+        self.assertEqual(actor.preset_index, 0)
 
     def test_sleep_arrow_stops_player_and_damage_wakes_player(self):
         engine, actor = self.engine()
@@ -290,14 +292,13 @@ class BossBalanceTests(TestCase):
         self.character.max_hp = self.character.current_hp = 2000
         self.character.strength = 1
         engine, actor = self.engine()
-        with patch("apps.battle.engine.skills.wizard.random.randint", return_value=4):
-            result = engine.run()
+        result = engine.run()
         self.assertEqual(result["winner"], "enemy")
         turns = [turn for turn in result["timeline"] if turn["side"] == "enemy"]
         self.assertTrue(turns)
         self.assertEqual(turns[0]["opponents"][0]["mp"],
                          7000 - actor.presets[0].skill.mp_cost)
-        self.assertTrue(any("ステラ" in log for log in turns[0]["logs"]))
+        self.assertTrue(any("毒矢" in log for log in turns[0]["logs"]))
         self.character.refresh_from_db()
         self.assertEqual(self.character.current_hp, 1000000)
         boss = Enemy.objects.get(floor=7, is_boss=True)
