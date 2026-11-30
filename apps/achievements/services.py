@@ -191,8 +191,10 @@ def unlock_achievements(character):
 
     progress = get_achievement_progress(character)
 
-    achievements = Achievement.objects.filter(
-        is_active=True,
+    achievements = list(
+        Achievement.objects.filter(
+            is_active=True,
+        )
     )
 
     unlocked_ids = set(
@@ -204,6 +206,9 @@ def unlock_achievements(character):
     newly_unlocked = []
 
     for achievement in achievements:
+
+        if achievement.condition_type == "all_achievements":
+            continue
 
         if achievement.pk in unlocked_ids:
             continue
@@ -223,8 +228,43 @@ def unlock_achievements(character):
             )
         )
 
+        unlocked_ids.add(achievement.pk)
+
         if created:
             newly_unlocked.append(achievement)
+
+    # ========================================
+    # 完全隠し実績の達成判定
+    # ========================================
+
+    required_ids = {
+        achievement.pk
+        for achievement in achievements
+        if not achievement.is_secret
+    }
+
+    if required_ids and required_ids.issubset(unlocked_ids):
+
+        for achievement in achievements:
+
+            if not achievement.is_secret:
+                continue
+
+            if achievement.condition_type != "all_achievements":
+                continue
+
+            if achievement.pk in unlocked_ids:
+                continue
+
+            record, created = (
+                CharacterAchievement.objects.get_or_create(
+                    character=character,
+                    achievement=achievement,
+                )
+            )
+
+            if created:
+                newly_unlocked.append(achievement)
 
     # 現在までの最高記録を保存
     AchievementStats.objects.filter(

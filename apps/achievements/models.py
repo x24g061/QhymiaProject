@@ -38,6 +38,7 @@ class Achievement(models.Model):
         ENHANCEMENT_LEVEL = "enhancement_level", "装備強化値"
         FISHING_COUNT = "fishing_count", "釣り回数"
         GOLD = "gold", "所持Q"
+        ALL_ACHIEVEMENTS = "all_achievements", "実績全収集"
 
     code = models.SlugField(
         max_length=80,
@@ -81,6 +82,11 @@ class Achievement(models.Model):
 
     is_hidden = models.BooleanField(
         default=False,
+    )
+
+    is_secret = models.BooleanField(
+        default=False,
+        verbose_name="完全隠し実績",
     )
 
     is_active = models.BooleanField(

@@ -310,105 +310,124 @@ def validate_synthesis_equipments(equipments):
 # 合成失敗率
 # ========================================
 
+# 強化値ごとの基本失敗率
+SYNTHESIS_FAILURE_RATES = (
+    5, 7, 10, 15, 20, 25,
+    30, 35, 40, 45, 50,
+    52, 54, 56, 58, 60,
+)
+
+# 強化値ごとの大成功率
+SYNTHESIS_GREAT_SUCCESS_RATES = (
+    10, 9, 8, 7, 6, 5,
+    4.5, 4, 3.5, 3, 2.5,
+    2, 1.8, 1.6, 1.4, 1.2,
+)
+
+# 装備ランクによる失敗率補正
+SYNTHESIS_RANK_FAILURE_BONUS = {
+    "F": 0,
+    "E": 3,
+    "D": 6,
+    "C": 9,
+    "B": 12,
+    "A": 15,
+    "S": 20,
+}
+
+# 装備ランクによる大成功率補正
+SYNTHESIS_RANK_GREAT_MULTIPLIER = {
+    "F": 1.00,
+    "E": 0.95,
+    "D": 0.90,
+    "C": 0.85,
+    "B": 0.80,
+    "A": 0.75,
+    "S": 0.70,
+}
+
+SYNTHESIS_SUPER_SUCCESS_RATE = 1.0
+SYNTHESIS_MIN_GREAT_SUCCESS_RATE = 1.1
+
+
 def get_synthesis_failure_rate(
     rank,
     enhancement_level,
 ):
-    """
-    装備ランクと強化値から
-    合成失敗率を返す。
+    """装備ランクと強化値から失敗率を取得する。"""
 
-    既存の合成確率を維持する。
-    """
+    index = max(0, min(enhancement_level, 15))
 
-    # 強化値による基本失敗率
-    if enhancement_level <= 2:
-        base_failure_rate = 5
-    elif enhancement_level <= 5:
-        base_failure_rate = 15
-    elif enhancement_level <= 9:
-        base_failure_rate = 30
-    elif enhancement_level <= 14:
-        base_failure_rate = 45
-    else:
-        base_failure_rate = 60
-
-    # 装備ランクによる失敗率補正
-    rank_bonus = {
-        "F": 0,
-        "E": 3,
-        "D": 6,
-        "C": 9,
-        "B": 12,
-        "A": 15,
-        "S": 20,
-    }
-
-    failure_rate = (
-        base_failure_rate
-        + rank_bonus.get(rank, 0)
+    return (
+        SYNTHESIS_FAILURE_RATES[index]
+        + SYNTHESIS_RANK_FAILURE_BONUS.get(rank, 0)
     )
 
-    return failure_rate
 
-
-# ========================================
-# 合成結果の抽選
-# ========================================
-
-def determine_synthesis_result(
+def get_synthesis_rates(
     rank,
     enhancement_level,
 ):
-    """
-    装備合成の結果を抽選する。
+    """合成結果ごとの確率を取得する。"""
 
-    failure:
-        失敗
-
-    success:
-        成功（+1）
-
-    great_success:
-        大成功（+2）
-
-    super_success:
-        超大成功（+3）
-    """
+    index = max(0, min(enhancement_level, 15))
 
     failure_rate = get_synthesis_failure_rate(
         rank,
         enhancement_level,
     )
 
-    super_success_rate = 5
-    great_success_rate = 12
+    great_success_rate = max(
+        SYNTHESIS_MIN_GREAT_SUCCESS_RATE,
+        round(
+            SYNTHESIS_GREAT_SUCCESS_RATES[index]
+            * SYNTHESIS_RANK_GREAT_MULTIPLIER.get(rank, 1.0),
+            2,
+        ),
+    )
 
-    success_rate = (
+    super_success_rate = SYNTHESIS_SUPER_SUCCESS_RATE
+
+    success_rate = round(
         100
         - failure_rate
-        - super_success_rate
         - great_success_rate
+        - super_success_rate,
+        2,
     )
 
-    roll = random.uniform(
-        0,
-        100,
+    return {
+        "failure": failure_rate,
+        "success": success_rate,
+        "great_success": great_success_rate,
+        "super_success": super_success_rate,
+    }
+
+
+def determine_synthesis_result(
+    rank,
+    enhancement_level,
+):
+    """合成結果を確率に応じて抽選する。"""
+
+    rates = get_synthesis_rates(
+        rank,
+        enhancement_level,
     )
 
-    if roll < failure_rate:
+    roll = random.uniform(0, 100)
+
+    if roll < rates["failure"]:
         return "failure"
 
     if roll < (
-        failure_rate
-        + success_rate
+        rates["failure"]
+        + rates["success"]
     ):
         return "success"
 
     if roll < (
-        failure_rate
-        + success_rate
-        + great_success_rate
+        100 - rates["super_success"]
     ):
         return "great_success"
 
@@ -418,6 +437,7 @@ def determine_synthesis_result(
 # ========================================
 # 装備合成処理
 # ========================================
+
 
 @transaction.atomic
 def synthesize_equipments(
