@@ -1,6 +1,4 @@
-from apps.battle.engine.calculations import (
-    ATTRIBUTE_MULTIPLIERS,
-)
+from apps.battle.engine.calculations import UNATTRIBUTED, get_attribute_matchup
 from apps.inventory.services import (
     get_equipment_special_multiplier,
 )
@@ -26,24 +24,38 @@ class BattleAttacksMixin:
                 hit_rate = max(50, hit_rate - 10)
         return hit_rate
 
-    def deal_target_damage(self, damage, magic=False):
+    def apply_attack_attribute_modifiers(self, damage, attribute):
+        target_attribute = self.enemy.attribute
+        damage *= get_attribute_matchup(attribute, target_attribute)
+        if (
+            attribute not in UNATTRIBUTED
+            and target_attribute not in UNATTRIBUTED
+            and attribute == self.get_player_main_attribute()
+        ):
+            damage *= 1.15
+        return damage
+
+    def deal_target_damage(self, damage, magic=False, attribute="neutral"):
         """敵味方共通の被弾処理。反射・反撃から再反撃は発生させない。"""
         target = self.get_target_skill_actor()
         if target is not None:
-            if not magic and target.steel_body_turns > 0:
-                damage *= 0.60
-            if target.solid_stance_turns > 0:
-                damage *= 0.80
+            if magic:
+                if target.frost_armor_turns > 0:
+                    remaining_percent = 60 if get_attribute_matchup("water", attribute) > 1 else 70
+                    damage = damage * remaining_percent / 100
+            else:
+                if target.steel_body_turns > 0:
+                    damage *= 0.60
+                if target.solid_stance_turns > 0:
+                    damage *= 0.80
             damage = target.apply_player_received_damage_race_bonus(damage)
             damage *= target.get_attack_equipment_multiplier("damage_reduction")
-            # フロストアーマーの軽減率は現行プレイヤー側も未実装。
-            # 未確定の倍率を敵側だけに追加しない。
         damage = max(1, int(damage))
-        self.enemy_hp -= damage
+        self.enemy_combatant.take_damage(damage)
         if target is not None and not getattr(self, "_is_counter_attack", False):
             if target.shadow_step_turns > 0 and self.player_hp > 0:
                 reflected = max(1, int(damage * 0.40))
-                self.player_hp -= reflected
+                self.player_combatant.take_damage(reflected)
                 self.logs.append(
                     f"シャドウステップ！ {self.character.name}に"
                     f"{reflected}反射ダメージ！"
@@ -103,14 +115,9 @@ class BattleAttacksMixin:
             "poison" in equipped_effects
             and self.roll_percent(2)
         ):
-            self.enemy_poison_turns = max(
-                self.enemy_poison_turns,
-                1,
-            )
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "装備の特殊能力で毒状態になった！"
+            self.apply_target_debuff(
+                "poison_turns", max(self.enemy_poison_turns, 1),
+                f"{self.enemy.name}は装備の特殊能力で毒状態になった！",
             )
 
         # ===== 痺れ刃 =====
@@ -118,14 +125,9 @@ class BattleAttacksMixin:
             "paralysis" in equipped_effects
             and self.roll_percent(0.5)
         ):
-            self.enemy_paralysis_turns = max(
-                self.enemy_paralysis_turns,
-                1,
-            )
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "装備の特殊能力で麻痺状態になった！"
+            self.apply_target_debuff(
+                "paralysis_turns", 1,
+                f"{self.enemy.name}は装備の特殊能力で麻痺状態になった！",
             )
 
         # ===== 衰弱 =====
@@ -133,12 +135,10 @@ class BattleAttacksMixin:
             "dex_down" in equipped_effects
             and self.roll_percent(2)
         ):
-            self.enemy_combatant.equipment_dex_debuff_rate = 0.01
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "衰弱によりDEXが1%低下！"
-            )    
+            self.apply_target_debuff(
+                "equipment_dex_debuff_rate", 0.01,
+                f"{self.enemy.name}は衰弱によりDEXが1%低下！",
+            )
 
     def player_normal_attack(self):
         """プレイヤー通常攻撃。"""
@@ -166,6 +166,9 @@ class BattleAttacksMixin:
             )
 
             for index in target_indexes:
+
+                if self.player_hp <= 0:
+                    break
 
                 if not (
                     self.enemy_combatants[index]
@@ -231,32 +234,7 @@ class BattleAttacksMixin:
 
             damage *= critical_multiplier
 
-        # ===== 属性相性 =====
-        # 通常攻撃は無属性
-
-        skill_attribute = "neutral"
-
-        attribute_multiplier = (
-            ATTRIBUTE_MULTIPLIERS[
-                skill_attribute
-            ][
-                self.enemy.attribute
-            ]
-        )
-
-        damage *= attribute_multiplier
-
-        # ===== 得意属性補正 =====
-
-        main_attribute = (
-            self.get_player_main_attribute()
-        )
-
-        if (
-            skill_attribute
-            == main_attribute
-        ):
-            damage *= 1.15
+        damage = self.apply_attack_attribute_modifiers(damage, "neutral")
 
         # ===== 睡眠中の被ダメージ補正 =====
         #
@@ -331,6 +309,7 @@ class BattleAttacksMixin:
         """
         プレイヤーの物理スキル
         「1ヒット分」を処理する共通関数。
+        命中後に基礎ダメージを抽選するスキルは base_damage に関数を渡せる。
 
         処理内容:
         1. 命中判定
@@ -384,7 +363,7 @@ class BattleAttacksMixin:
         # - 敵VIT ×0.5
 
         damage = (
-            base_damage
+            (base_damage() if callable(base_damage) else base_damage)
             - self.get_enemy_stat("vitality") * 0.5
         )
 
@@ -418,24 +397,7 @@ class BattleAttacksMixin:
                 )
             )
 
-        # ===== 属性相性 =====
-
-        damage *= ATTRIBUTE_MULTIPLIERS[
-            attribute
-        ][
-            self.enemy.attribute
-        ]
-
-        # ===== 得意属性補正 =====
-        #
-        # スキル属性と得意属性が一致したら
-        # 最終ダメージ ×1.15
-
-        if (
-            self.get_player_main_attribute()
-            == attribute
-        ):
-            damage *= 1.15
+        damage = self.apply_attack_attribute_modifiers(damage, attribute)
 
         # ===== 睡眠中の被ダメージ補正 =====
         #
@@ -589,25 +551,7 @@ class BattleAttacksMixin:
             damage,
         )
 
-        # ============================
-        # 属性相性
-        # ============================
-
-        damage *= ATTRIBUTE_MULTIPLIERS[
-            attribute
-        ][
-            self.enemy.attribute
-        ]
-
-        # ============================
-        # 得意属性補正
-        # ============================
-
-        if (
-            self.get_player_main_attribute()
-            == attribute
-        ):
-            damage *= 1.15
+        damage = self.apply_attack_attribute_modifiers(damage, attribute)
 
         # ============================
         # 睡眠中
@@ -646,7 +590,7 @@ class BattleAttacksMixin:
             int(damage),
         )
 
-        damage = self.deal_target_damage(damage, magic=True)
+        damage = self.deal_target_damage(damage, magic=True, attribute=attribute)
 
         # ===== 装備特殊能力：毒牙・痺れ刃 =====
         self.apply_equipment_status_effects()
@@ -788,7 +732,7 @@ class BattleAttacksMixin:
 
             self.logs.append(
                 "「盤石の構え」で"
-                "ダメージを20%軽減！"
+                "物理ダメージを20%軽減！"
             )
 
         # ===== 種族による被ダメージ補正 =====
@@ -811,7 +755,7 @@ class BattleAttacksMixin:
             int(damage),
         )
 
-        self.player_hp -= damage
+        self.player_combatant.take_damage(damage)
 
         # ===== シャドウステップ =====
         #
@@ -830,9 +774,7 @@ class BattleAttacksMixin:
                 ),
             )
 
-            self.enemy_hp -= (
-                reflect_damage
-            )
+            self.enemy_combatant.take_damage(reflect_damage)
 
             self.logs.append(
                 "シャドウステップ！ "
@@ -844,6 +786,7 @@ class BattleAttacksMixin:
 
         should_counter = (
             self.player_hp > 0
+            and self.enemy_hp > 0
             and self.counter_stance_turns > 0
             and self.counter_remaining > 0
         )

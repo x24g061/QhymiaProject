@@ -14,6 +14,7 @@
           <strong class="qh-who">{{ turn.player.name }}</strong>
           <div class="qh-vital"><span>HP</span><div class="qh-meter"><div class="qh-fill qh-hp" style="width: {{ turn.player.hp_percent }}%"></div></div><small>{{ turn.player.hp }} / {{ turn.player.max_hp }}</small></div>
           <div class="qh-vital"><span>MP</span><div class="qh-meter"><div class="qh-fill qh-mp" style="width: {{ turn.player.mp_percent }}%"></div></div><small>{{ turn.player.mp }} / {{ turn.player.max_mp }}</small></div>
+          {% if turn.player.conditions %}<small>{{ turn.player.conditions|join:" / " }}</small>{% endif %}
         </div>
       </div>
       <span class="qh-versus">VS</span>
@@ -31,6 +32,7 @@
             <strong class="qh-who">{{ target.name }}</strong>
             <div class="qh-vital"><span>HP</span><div class="qh-meter"><div class="qh-fill qh-hp" style="width: {{ target.hp_percent }}%"></div></div><small>{{ target.hp }} / {{ target.max_hp }}</small></div>
             <div class="qh-vital"><span>MP</span><div class="qh-meter"><div class="qh-fill qh-mp" style="width: {{ target.mp_percent }}%"></div></div><small>{{ target.mp }} / {{ target.max_mp }}</small></div>
+            {% if target.conditions %}<small>{{ target.conditions|join:" / " }}</small>{% endif %}
           </div>
         </div>
       {% endfor %}

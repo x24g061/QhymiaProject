@@ -43,9 +43,7 @@ class AssassinSkillsMixin:
                 ),
             )
 
-            self.player_hp -= (
-                self_damage
-            )
+            self.player_combatant.take_damage(self_damage)
 
             self.logs.append(
                 "奇襲失敗！ "
@@ -96,7 +94,7 @@ class AssassinSkillsMixin:
 
         命中時:
         ・60%で毒
-        ・DEX -3%
+        ・DEX -3%（5行動）
         """
 
         strength = self.get_player_stat(
@@ -125,23 +123,19 @@ class AssassinSkillsMixin:
         #
         # 同じ効果は重複させない。
 
-        self.enemy_dex_debuff_rate = 0.03
-
-        self.logs.append(
-            f"{self.enemy.name}の"
-            "DEXが3%低下！"
+        self.apply_target_debuff(
+            "dex_debuff_rate", 0.03, f"{self.enemy.name}のDEXが5行動の間3%低下！"
         )
 
         # ===== 毒判定 =====
 
         if self.roll_percent(60):
 
-            self.enemy_poison_turns = 5
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "毒状態になった！"
+            self.apply_target_debuff(
+                "poison_turns", 5, f"{self.enemy.name}は毒状態になった！"
             )
+        else:
+            self.logs.append(f"ポイズンダガーの毒は{self.enemy.name}に効かなかった！")
 
 
     # ============================
@@ -158,8 +152,7 @@ class AssassinSkillsMixin:
 
         最終回避率は最大50%。
 
-        持続時間はまだ正式決定していないため、
-        現段階では戦闘中有効として扱う。
+        戦闘終了まで継続する。
         """
 
         self.stealth_active = True
@@ -251,15 +244,9 @@ class AssassinSkillsMixin:
                 )
             )
 
-            self.enemy_paralysis_turns = (
-                paralysis_turns
-            )
-
-            self.logs.append(
-                "フラッシュバング！ "
-                f"{enemy_name}は"
-                f"{paralysis_turns}行動の間、"
-                "麻痺状態になった！"
+            self.apply_target_debuff(
+                "paralysis_turns", paralysis_turns,
+                f"フラッシュバング！ {enemy_name}は麻痺状態になった！",
             )
 
         self.current_enemy_index = (

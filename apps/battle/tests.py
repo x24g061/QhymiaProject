@@ -736,9 +736,9 @@ class ArenaBattleEngineTests(TestCase):
             return 1.0
 
         with (
-            # 特殊能力の倍率だけを検証するため、得意属性補正を除く。
-            patch.object(engine.challenger_actor, "get_player_main_attribute", return_value=None),
-            patch.object(engine.defender_actor, "get_player_main_attribute", return_value=None),
+            # HP下限の影響を除き、特殊能力倍率による差だけを検証する。
+            patch.object(engine.challenger_combatant, "hp", 200),
+            patch.object(engine.defender_combatant, "hp", 200),
             patch(
                 "apps.battle.arena_engine.roll_percent",
                 side_effect=[True, False],

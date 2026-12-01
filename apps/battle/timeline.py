@@ -18,17 +18,29 @@ def _status(name, hp, max_hp, mp, max_mp):
     }
 
 
+def _combatant_status(combatant):
+    status = _status(combatant.name, combatant.hp, combatant.max_hp, combatant.mp, combatant.max_mp)
+    status["conditions"] = [
+        f"{name} 残り{turns}行動"
+        for name, turns in (
+            ("毒", combatant.poison_turns),
+            ("睡眠", combatant.sleep_turns),
+            ("麻痺", combatant.paralysis_turns),
+            ("DEX低下", combatant.dex_debuff_turns),
+            ("装備衰弱", int(bool(combatant.equipment_dex_debuff_rate))),
+        )
+        if turns > 0 and combatant.is_alive()
+    ]
+    return status
+
+
 def exploration_turn_snapshot(engine, side, actor, logs, number):
     return {
         "turn": number,
         "side": side,
         "actor": actor,
-        "player": _status(engine.character.name, engine.player_hp,
-                          engine.player_max_hp, engine.player_mp, engine.player_max_mp),
-        "opponents": [
-            _status(enemy.name, enemy.hp, enemy.max_hp, enemy.mp, enemy.max_mp)
-            for enemy in engine.enemy_combatants
-        ],
+        "player": _combatant_status(engine.player_combatant),
+        "opponents": [_combatant_status(enemy) for enemy in engine.enemy_combatants],
         "logs": list(logs),
     }
 
@@ -38,14 +50,8 @@ def arena_turn_snapshot(engine, side, actor, logs, number):
         "turn": number,
         "side": side,
         "actor": actor,
-        "player": _status(engine.challenger.name, engine.challenger_hp,
-                          engine.challenger_combatant.max_hp, engine.challenger_mp,
-                          engine.challenger_combatant.max_mp),
-        "opponents": [
-            _status(engine.defender.name, engine.defender_hp,
-                    engine.defender_combatant.max_hp, engine.defender_mp,
-                    engine.defender_combatant.max_mp),
-        ],
+        "player": _combatant_status(engine.challenger_combatant),
+        "opponents": [_combatant_status(engine.defender_combatant)],
         "logs": list(logs),
     }
 

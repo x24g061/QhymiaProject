@@ -1,11 +1,56 @@
 import random
 
 
+# 外部から付与され、浄化で解除・予防できる効果。
+EXTERNAL_DEBUFFS = {
+    "poison_turns": "毒",
+    "paralysis_turns": "麻痺",
+    "sleep_turns": "睡眠",
+    "dex_debuff_rate": "DEX低下",
+    "equipment_dex_debuff_rate": "装備衰弱",
+}
+
+
 # ============================================================
 # BattleEngine 戦闘状態アクセス
 # ============================================================
 
 class BattleStateMixin:
+
+    def apply_target_debuff(self, field, value, log):
+        """外部デバフを1効果ずつ付与し、浄化の予防があれば消費する。"""
+        name = EXTERNAL_DEBUFFS[field]
+        target = self.get_target_skill_actor()
+        if target is not None and target.purification_guard:
+            target.purification_guard = False
+            self.logs.append(f"{target.character.name}は浄化で「{name}」を無効化した！")
+            return
+
+        combatant = self.enemy_combatant
+        if field == "paralysis_turns":
+            value = max(combatant.paralysis_turns, value)
+        if field == "dex_debuff_rate":
+            combatant.dex_debuff_turns = 5
+        setattr(combatant, field, value)
+        self.logs.append(log)
+
+    def clear_random_player_debuff(self):
+        combatant = self.player_combatant
+        active = [field for field in EXTERNAL_DEBUFFS if getattr(combatant, field) > 0]
+        if active:
+            field = random.choice(active)
+            setattr(combatant, field, 0)
+            if field == "dex_debuff_rate":
+                combatant.dex_debuff_turns = 0
+            self.logs.append(f"{combatant.name}の「{EXTERNAL_DEBUFFS[field]}」を解除した！")
+
+    def resolve_action_resurrections(self):
+        """一連の攻撃や毒の処理が終わってから、勝敗判定前に復活させる。"""
+        for combatant in (self.player_combatant, *self.enemy_combatants):
+            if combatant.resurrection_active and not combatant.is_alive():
+                combatant.resurrection_active = False
+                combatant.hp = max(1, combatant.max_hp // 10)
+                self.logs.append(f"リザレク！ {combatant.name}はHP{combatant.hp}で復活した！")
 
     # ========================================================
     # プレイヤーHP

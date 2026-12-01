@@ -71,6 +71,14 @@ ATTRIBUTE_MULTIPLIERS = {
     },
 }
 
+UNATTRIBUTED = ("neutral", "none")
+
+
+def get_attribute_matchup(attack_attribute, target_attribute):
+    if attack_attribute in UNATTRIBUTED or target_attribute in UNATTRIBUTED:
+        return 1.0
+    return ATTRIBUTE_MULTIPLIERS[attack_attribute][target_attribute]
+
 
 # ============================================================
 # 命中率
@@ -190,7 +198,7 @@ def roll_percent(rate):
         100,
     )
 
-    return roll < rate
+    return rate >= 100 or roll < rate
 
 
 # ============================================================
