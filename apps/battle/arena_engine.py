@@ -192,8 +192,7 @@ class ArenaBattleEngine:
         actor = attacker_combatant.skill_actor
         before = defender_combatant.hp
         log_start = len(self.logs)
-        if actor.process_action_status(attacker_combatant):
-            actor.apply_player_turn_start_race_passive()
+        if actor.begin_player_action():
             actor.player_normal_attack()
             code = "normal"
         else:

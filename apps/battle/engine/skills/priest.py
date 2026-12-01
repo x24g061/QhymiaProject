@@ -40,12 +40,8 @@ class PriestSkillsMixin:
             return
 
         if self.roll_percent(50):
-
-            self.enemy_paralysis_turns = 5
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "麻痺状態になった！"
+            self.apply_target_debuff(
+                "paralysis_turns", 5, f"{self.enemy.name}は麻痺状態になった！"
             )
 
 
@@ -89,12 +85,12 @@ class PriestSkillsMixin:
     # ========================================================
 
     def skill_purification(self):
+        self.clear_random_player_debuff()
         self.purification_guard = True
 
         self.logs.append(
             "浄化！ "
-            "デバフを解除し、"
-            "次に受けるデバフを1回無効化！"
+            "次に受けるデバフを1効果だけ無効化！"
         )
 
 
@@ -103,20 +99,10 @@ class PriestSkillsMixin:
     # ========================================================
 
     def skill_resurrection(self):
-        if self.resurrection_used:
-
-            self.logs.append(
-                "リザレクはこの戦闘では"
-                "すでに使用している！"
-            )
-
-            return
-
-        self.resurrection_used = True
-
+        self.player_combatant.resurrection_active = True
         self.logs.append(
             "リザレク！ "
-            "現在は蘇生対象となる味方がいない。"
+            "戦闘不能になったとき、最大HPの10%で一度だけ復活する！"
         )
 
 

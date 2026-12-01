@@ -80,7 +80,7 @@ class GrapplerSkillsMixin:
             hit_count + 1,
         ):
 
-            if self.enemy_hp <= 0:
+            if self.player_hp <= 0 or self.enemy_hp <= 0:
                 break
 
             base_damage = (

@@ -1,4 +1,4 @@
-"""全35スキルの共通行動契約と実装済み効果。未完成効果の正当化はしない。"""
+"""全35スキルの共通行動契約と基本効果。"""
 from unittest.mock import patch
 from django.test import TestCase
 from apps.accounts.models import User, Character
@@ -15,9 +15,8 @@ SKILLS = {
     "wanderer": "strike_core mirage short_rest walker principle_of_freedom",
     "assassin": "surprise_attack poison_dagger stealth shadow_step flashbang",
 }
-INCOMPLETE = {"frost_armor", "purification", "resurrection"}
 TIMERS = {"fighting_spirit":3,"steel_body":1,"solid_stance":1,"counter_stance":2,
-          "hunter_eye":3,"hide":3,"healing_shield":3,"walker":3,"shadow_step":3}
+          "hunter_eye":3,"hide":3,"frost_armor":5,"healing_shield":3,"walker":3,"shadow_step":3}
 
 
 class SkillContractTests(TestCase):
@@ -83,7 +82,11 @@ def success(self, code):
         uses=dict(engine.remaining_uses)
         self.assertEqual(engine.player_turn(),"skip")
         self.assertEqual(engine.remaining_uses,uses)
-    # INCOMPLETEの3技はMP/回数/スロットの契約だけを検証。効果の完成は主張しない。
+    if code == "purification":
+        self.assertTrue(engine.purification_guard)
+    if code == "resurrection":
+        self.assertTrue(engine.resurrection_used)
+        self.assertTrue(engine.player_combatant.resurrection_active)
 
 
 def blocked(self, code):

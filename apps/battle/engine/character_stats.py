@@ -283,7 +283,7 @@ def get_character_combat_stat(
             value *= 1.05
 
     # 行動原理：自由
-    if freedom_active:
+    if freedom_active and stat_name in ("strength", "intelligence", "dexterity", "agility", "vitality", "luck"):
         value *= (
             1.0
             + freedom_bonus

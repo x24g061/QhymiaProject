@@ -62,13 +62,21 @@ class Combatant:
         self.poison_turns = 0
         self.paralysis_turns = 0
         self.dex_debuff_rate = 0.0
+        self.dex_debuff_turns = 0
         self.equipment_dex_debuff_rate = 0.0
+        self.resurrection_active = False
 
 
     def consume_stamina(self, amount):
         # ST未導入の通常敵・既存データでは消費しない。
         if getattr(self, "stamina", None) is not None:
             self.stamina = max(0, self.stamina - amount)
+
+    def tick_dex_debuff(self):
+        if self.dex_debuff_turns > 0:
+            self.dex_debuff_turns -= 1
+            if self.dex_debuff_turns == 0:
+                self.dex_debuff_rate = 0.0
 
     def is_alive(self):
         """
