@@ -19,7 +19,15 @@ const ownedEquipmentPanel =
     document.querySelector(
         "#owned-equipment-panel"
     );
+const ownedEquipmentSort =
+    document.querySelector(
+        "#owned-equipment-sort"
+    );
 
+const equipmentSlotFilters =
+    document.querySelectorAll(
+        ".equipment-slot-filter"
+    );
 const itemsPanel =
     document.querySelector(
         "#items-panel"
@@ -400,6 +408,170 @@ const itemsPanel =
 
         }
     );
+
+/*
+ * 所持装備 種類フィルター
+ */
+
+function filterOwnedEquipment() {
+
+    if (!ownedEquipmentPanel) {
+        return;
+    }
+
+
+    const selectedSlots =
+        Array.from(
+            equipmentSlotFilters
+        )
+        .filter(
+            input => input.checked
+        )
+        .map(
+            input => input.value
+        );
+
+
+    const equipmentItems =
+        ownedEquipmentPanel.querySelectorAll(
+            ".equipment-item-row"
+        );
+
+
+    equipmentItems.forEach(item => {
+
+        const slot =
+            item.dataset.slot;
+
+
+        const visible =
+            selectedSlots.length === 0 ||
+            selectedSlots.includes(
+                slot
+            );
+
+
+        item.style.display =
+            visible
+                ? ""
+                : "none";
+
+    });
+
+}
+
+
+equipmentSlotFilters.forEach(input => {
+
+    input.addEventListener(
+        "change",
+        filterOwnedEquipment
+    );
+
+});
+    /*
+     * 所持装備 並び替え
+     */
+
+    if (
+        ownedEquipmentSort &&
+        ownedEquipmentPanel
+    ) {
+
+        ownedEquipmentSort.addEventListener(
+            "change",
+            () => {
+
+                const equipmentList =
+                    ownedEquipmentPanel.querySelector(
+                        ".table-body"
+                    );
+
+
+                if (!equipmentList) {
+                    return;
+                }
+
+
+                const equipmentItems =
+                    Array.from(
+                        equipmentList.querySelectorAll(
+                            ".item-row"
+                        )
+                    );
+
+
+                const type =
+                    ownedEquipmentSort.value;
+
+
+                const sorted =
+                    [...equipmentItems];
+
+
+                if (
+                    type === "power-high"
+                ) {
+
+                    sorted.sort(
+                        (a, b) =>
+                            Number(
+                                b.dataset.power || 0
+                            ) -
+                            Number(
+                                a.dataset.power || 0
+                            )
+                    );
+
+                }
+
+
+                else if (
+                    type === "power-low"
+                ) {
+
+                    sorted.sort(
+                        (a, b) =>
+                            Number(
+                                a.dataset.power || 0
+                            ) -
+                            Number(
+                                b.dataset.power || 0
+                            )
+                    );
+
+                }
+
+
+                else if (
+                    type === "enhancement-high"
+                ) {
+
+                    sorted.sort(
+                        (a, b) =>
+                            Number(
+                                b.dataset.enhancement || 0
+                            ) -
+                            Number(
+                                a.dataset.enhancement || 0
+                            )
+                    );
+
+                }
+
+
+                sorted.forEach(item => {
+
+                    equipmentList.appendChild(
+                        item
+                    );
+
+                });
+
+            }
+        );
+
+    }
 
 
     filterItems();

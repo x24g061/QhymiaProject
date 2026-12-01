@@ -21,7 +21,7 @@
     <script src="{% static 'js/game-settings.js' %}"></script>
     <link rel="stylesheet" href="{% static 'css/game-settings.css' %}">
 
-    <script src="{% static 'js/shop.js' %}" defer></script>
+    <script src="{% static 'js/shop.js' %}?v=4"></script>
 
 </head>
 
@@ -282,7 +282,61 @@
                         </button>
 
                     </nav>
+<div
+    id="equipment-type-filter"
+    class="equipment-type-filter hidden"
+>
 
+    <span class="equipment-type-filter-title">
+        種類で絞り込み
+    </span>
+
+    <label>
+        <input
+            type="checkbox"
+            class="shop-equipment-slot-filter"
+            value="weapon"
+        >
+        武器
+    </label>
+
+    <label>
+        <input
+            type="checkbox"
+            class="shop-equipment-slot-filter"
+            value="head"
+        >
+        頭具
+    </label>
+
+    <label>
+        <input
+            type="checkbox"
+            class="shop-equipment-slot-filter"
+            value="armor"
+        >
+        防具
+    </label>
+
+    <label>
+        <input
+            type="checkbox"
+            class="shop-equipment-slot-filter"
+            value="feet"
+        >
+        足具
+    </label>
+
+    <label>
+        <input
+            type="checkbox"
+            class="shop-equipment-slot-filter"
+            value="accessory"
+        >
+        アクセサリー
+    </label>
+
+</div>
 
 
                     <!-- =============================================
@@ -329,6 +383,14 @@
                                     名前順
                                 </option>
 
+                                <option value="power-high">
+    戦闘力が高い順
+</option>
+
+<option value="power-low">
+    戦闘力が低い順
+</option>
+
                             </select>
 
                         </div>
@@ -368,11 +430,12 @@
 
                                 {% for listing in market_listings %}
 
-                                <article
+<article
     class="table-row{% if character and listing.seller_id == character.id %} own-market-listing{% endif %}"
     data-item
     data-name="{{ listing.item.name }}"
     data-category="{{ listing.item.category }}"
+    data-slot="{% if listing.owned_equipment %}{{ listing.owned_equipment.equipment.slot }}{% endif %}"
     data-price="{{ listing.unit_price }}"
     data-character-gold="{{ character.gold|default:0 }}"
 >

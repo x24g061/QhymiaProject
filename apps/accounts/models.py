@@ -772,3 +772,58 @@ class AdminChangeLog(models.Model):
             f"{self.target_character_name} "
             f"{self.created_at}"
         )
+
+        # ===== プレイヤーBAN =====
+
+class PlayerBan(models.Model):
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="player_ban",
+    )
+
+    reason = models.TextField(
+        help_text="BAN理由",
+    )
+
+    banned_at = models.DateTimeField(
+        default=timezone.now,
+        help_text="BAN開始日時",
+    )
+
+    expires_at = models.DateTimeField(
+        help_text="BAN解除予定日時",
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        help_text="現在BAN中か",
+    )
+
+    banned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="issued_player_bans",
+        help_text="BANを実行した管理者",
+    )
+
+    lifted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="BANを手動解除した日時",
+    )
+
+    def __str__(self):
+        return (
+            f"{self.user.user_id} "
+            f"BAN: {self.is_active}"
+        )
+
+    def is_currently_banned(self):
+        return (
+            self.is_active
+            and self.expires_at > timezone.now()
+        )

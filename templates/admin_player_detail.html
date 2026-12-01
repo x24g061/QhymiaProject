@@ -247,7 +247,137 @@
 
     </section>
 
+<!-- ========================================
+     プレイヤーBAN
+======================================== -->
 
+<div class="admin-ban-area">
+
+    <h3>
+        プレイヤーBAN
+    </h3>
+
+    {% if is_banned %}
+
+    <div class="admin-ban-status">
+
+        <p>
+            <strong>
+                現在このプレイヤーはBANされています。
+            </strong>
+        </p>
+
+        <p>
+            BAN理由：
+            {{ player_ban.reason }}
+        </p>
+
+        <p>
+            BAN開始：
+            {{ player_ban.banned_at|date:"Y/m/d H:i:s" }}
+        </p>
+
+        <p>
+            解除予定：
+            {{ player_ban.expires_at|date:"Y/m/d H:i:s" }}
+        </p>
+
+    </div>
+
+    <form
+        method="post"
+        action="{% url 'admin_unban_player' character.id %}"
+    >
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="admin-unban-button"
+            onclick="return confirm('{{ character.name|escapejs }} のBANを解除しますか？');"
+        >
+            BANを解除
+        </button>
+
+    </form>
+
+    {% else %}
+
+    {% if character.user.pk == request.user.pk %}
+
+    <p class="admin-self-delete-warning">
+        現在操作中のアカウント自身はBANできません。
+    </p>
+
+    {% else %}
+
+    <form
+        method="post"
+        action="{% url 'admin_ban_player' character.id %}"
+        class="admin-ban-form"
+    >
+
+        {% csrf_token %}
+
+        <div class="admin-ban-field">
+
+            <label for="ban-days">
+                BAN期間
+            </label>
+
+            <div>
+                <input
+                    id="ban-days"
+                    type="number"
+                    name="ban_days"
+                    min="1"
+                    max="30"
+                    value="1"
+                    required
+                >
+                日
+            </div>
+
+            <small>
+                最大30日まで設定できます。
+            </small>
+
+        </div>
+
+
+        <div class="admin-ban-field">
+
+            <label for="ban-reason">
+                BAN理由
+            </label>
+
+            <textarea
+                id="ban-reason"
+                name="reason"
+                rows="5"
+                maxlength="1000"
+                placeholder="BAN理由を入力してください"
+                required
+            ></textarea>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="admin-ban-button"
+            onclick="return confirm('{{ character.name|escapejs }} をBANしますか？');"
+        >
+            プレイヤーをBAN
+        </button>
+
+    </form>
+
+    {% endif %}
+
+    {% endif %}
+
+</div>
     <!-- ========================================
          危険な操作
     ======================================== -->
