@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+アカウント利用停止 | Qhymia
+{% endblock %}
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/banned.css' %}"
+>
+
+<div class="ban-page">
+
+    <div class="ban-card">
+
+        <div class="ban-label">
+            ACCOUNT SUSPENDED
+        </div>
+
+        <h1>
+            あなたはBANされています
+        </h1>
+
+        <p class="ban-description">
+            このアカウントは現在、
+            Qhymiaのゲーム機能を利用できません。
+        </p>
+
+
+        <div class="ban-information">
+
+            <div class="ban-information-item">
+
+                <span>
+                    BAN理由
+                </span>
+
+                <strong>
+                    {{ player_ban.reason }}
+                </strong>
+
+            </div>
+
+
+            <div class="ban-information-item">
+
+                <span>
+                    BAN開始日時
+                </span>
+
+                <strong>
+                    {{ player_ban.banned_at|date:"Y/m/d H:i:s" }}
+                </strong>
+
+            </div>
+
+
+            <div class="ban-information-item">
+
+                <span>
+                    BAN解除予定日時
+                </span>
+
+                <strong>
+                    {{ player_ban.expires_at|date:"Y/m/d H:i:s" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="ban-support-area">
+
+            <h2>
+                運営へのお問い合わせ
+            </h2>
+
+            <p>
+                BANについて確認したいことがある場合は、
+                運営へお問い合わせできます。
+            </p>
+
+            <a
+    href="{% url 'chat:support' %}"
+    class="ban-support-button"
+>
+    運営と話す
+</a>
+
+            
+
+        </div>
+
+
+        <div class="ban-logout-area">
+
+            <a
+                href="{% url 'accounts:logout' %}"
+                class="ban-logout-button"
+            >
+                ログアウト
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

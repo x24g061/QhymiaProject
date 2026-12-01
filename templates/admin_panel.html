@@ -384,6 +384,21 @@ document.addEventListener("DOMContentLoaded", function () {
         編集
     </a>
 
+    <a
+    href="{% url 'admin_support_chat' character.id %}"
+    class="admin-message-button"
+>
+    メッセージ
+
+    {% if character.support_unread_count > 0 %}
+
+    <span class="admin-message-badge">
+        {{ character.support_unread_count }}
+    </span>
+
+    {% endif %}
+</a>
+
 </div>
         </div>
 

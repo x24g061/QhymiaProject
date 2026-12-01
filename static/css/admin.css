@@ -1351,3 +1351,335 @@ html[data-game-theme="dark"] .admin-announcement-form textarea {
         padding: 16px;
     }
 }
+
+/* ========================================
+   管理者メッセージ
+======================================== */
+
+.admin-message-button {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 34px;
+
+    padding: 8px 14px;
+
+    border: 1px solid rgba(70, 130, 220, 0.35);
+    border-radius: 8px;
+
+    background: rgba(25, 70, 140, 0.12);
+
+    color: #4f8ee8;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.admin-message-button:hover {
+    background: rgba(40, 100, 190, 0.2);
+    border-color: rgba(80, 145, 235, 0.6);
+
+    transform: translateY(-1px);
+}
+
+
+/* 未読件数 */
+
+.admin-message-badge {
+    position: absolute;
+
+    top: -7px;
+    right: -7px;
+
+    min-width: 19px;
+    height: 19px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 5px;
+
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+
+    background: #d84040;
+
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+
+/* ========================================
+   操作ボタンの並び
+======================================== */
+
+.admin-player-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+}
+
+/* ========================================
+   プレイヤーBAN
+======================================== */
+
+.admin-ban-area {
+    margin-top: 24px;
+    padding: 24px;
+
+    border: 1px solid rgba(70, 130, 220, 0.2);
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(9, 20, 38, 0.96),
+            rgba(5, 13, 27, 0.96)
+        );
+
+    box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.18);
+}
+
+.admin-ban-area h3 {
+    margin: 0 0 20px;
+
+    color: #eef5ff;
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+
+/* ========================================
+   BANフォーム
+======================================== */
+
+.admin-ban-form {
+    display: grid;
+    gap: 20px;
+}
+
+.admin-ban-field {
+    display: grid;
+    gap: 8px;
+}
+
+.admin-ban-field label {
+    color: #c9d6e7;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-ban-field small {
+    color: #788ba5;
+
+    font-size: 11px;
+}
+
+
+/* BAN日数 */
+
+.admin-ban-field input[type="number"] {
+    width: 100px;
+    height: 42px;
+
+    padding: 0 12px;
+
+    border: 1px solid rgba(100, 150, 220, 0.3);
+    border-radius: 8px;
+
+    outline: none;
+
+    background: rgba(255, 255, 255, 0.045);
+
+    color: #ffffff;
+
+    font-size: 15px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.admin-ban-field input[type="number"]:focus {
+    border-color: #4c8ee8;
+
+    background: rgba(255, 255, 255, 0.065);
+
+    box-shadow:
+        0 0 0 3px rgba(60, 125, 220, 0.12);
+}
+
+
+/* BAN理由 */
+
+.admin-ban-field textarea {
+    width: 100%;
+    min-height: 130px;
+
+    box-sizing: border-box;
+
+    padding: 13px 14px;
+
+    border: 1px solid rgba(100, 150, 220, 0.3);
+    border-radius: 10px;
+
+    outline: none;
+
+    resize: vertical;
+
+    background: rgba(255, 255, 255, 0.045);
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.admin-ban-field textarea::placeholder {
+    color: #6f8098;
+}
+
+.admin-ban-field textarea:focus {
+    border-color: #4c8ee8;
+
+    background: rgba(255, 255, 255, 0.065);
+
+    box-shadow:
+        0 0 0 3px rgba(60, 125, 220, 0.12);
+}
+
+
+/* ========================================
+   BAN実行ボタン
+======================================== */
+
+.admin-ban-button {
+    width: fit-content;
+    min-width: 180px;
+
+    padding: 11px 18px;
+
+    border: 1px solid rgba(220, 75, 75, 0.55);
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(150, 38, 38, 0.95),
+            rgba(105, 24, 24, 0.95)
+        );
+
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.15s ease,
+        filter 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.admin-ban-button:hover {
+    transform: translateY(-1px);
+
+    filter: brightness(1.08);
+
+    box-shadow:
+        0 8px 20px rgba(140, 30, 30, 0.24);
+}
+
+
+/* ========================================
+   BAN中表示
+======================================== */
+
+.admin-ban-status {
+    display: grid;
+    gap: 10px;
+
+    margin-bottom: 18px;
+    padding: 18px;
+
+    border: 1px solid rgba(220, 75, 75, 0.25);
+    border-radius: 10px;
+
+    background: rgba(150, 35, 35, 0.08);
+}
+
+.admin-ban-status p {
+    margin: 0;
+
+    color: #cbd5e3;
+
+    line-height: 1.7;
+}
+
+.admin-ban-status strong {
+    color: #ff8b8b;
+}
+
+
+/* ========================================
+   BAN解除
+======================================== */
+
+.admin-unban-button {
+    padding: 11px 18px;
+
+    border: 1px solid rgba(65, 150, 225, 0.45);
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(30, 100, 180, 0.95),
+            rgba(20, 70, 135, 0.95)
+        );
+
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.15s ease,
+        filter 0.15s ease;
+}
+
+.admin-unban-button:hover {
+    transform: translateY(-1px);
+
+    filter: brightness(1.08);
+}

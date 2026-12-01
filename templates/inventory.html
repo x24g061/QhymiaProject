@@ -253,9 +253,10 @@
             </section>
 <section id="owned-equipment-panel" class="inventory-panel">
 
-    <div class="inventory-toolbar">
+    <div class="inventory-toolbar owned-equipment-heading-row">
 
         <div>
+
             <p class="small-title">
                 OWNED EQUIPMENT
             </p>
@@ -263,6 +264,94 @@
             <h2>
                 所持装備
             </h2>
+
+        </div>
+
+
+        <div class="owned-equipment-toolbar">
+
+            <div class="owned-equipment-filter">
+
+                <span class="owned-equipment-filter-title">
+                    種類で絞り込み
+                </span>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="equipment-slot-filter"
+                        value="weapon"
+                    >
+                    武器
+                </label>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="equipment-slot-filter"
+                        value="head"
+                    >
+                    頭具
+                </label>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="equipment-slot-filter"
+                        value="armor"
+                    >
+                    防具
+                </label>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="equipment-slot-filter"
+                        value="feet"
+                    >
+                    足具
+                </label>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="equipment-slot-filter"
+                        value="accessory"
+                    >
+                    アクセサリー
+                </label>
+
+            </div>
+
+
+            <div class="owned-equipment-sort-wrap">
+
+                <label for="owned-equipment-sort">
+                    並び替え
+                </label>
+
+                <select id="owned-equipment-sort">
+
+                    <option value="default">
+                        標準
+                    </option>
+
+                    <option value="power-high">
+                        戦闘力が高い順
+                    </option>
+
+                    <option value="power-low">
+                        戦闘力が低い順
+                    </option>
+
+                    <option value="enhancement-high">
+                        強化値が高い順
+                    </option>
+
+                </select>
+
+            </div>
+
         </div>
 
     </div>
@@ -270,24 +359,28 @@
 
     <div class="table-wrapper">
 
-        <div class="item-table">
+        <div class="item-table equipment-item-table">
 
-            <div class="item-header">
+            <div class="item-header equipment-item-header">
 
+                <div>枠</div>
                 <div>種類</div>
-                <div>装備名</div>
+                <div>アイテム名</div>
                 <div>個数 / 戦闘力</div>
                 <div>操作</div>
 
             </div>
 
 
-            <div class="table-body">
+            <div
+                id="owned-equipment-items"
+                class="table-body"
+            >
 
                 {% for row in equipment_display_rows %}
 
                 <article
-                    class="item-row"
+                    class="item-row equipment-item-row"
                     data-name="{{ row.owned.equipment.item.name }}"
                     data-rank="{{ row.owned.equipment.rank }}"
                     data-slot="{{ row.owned.equipment.slot }}"
@@ -295,6 +388,7 @@
                     data-enhancement="{{ row.owned.enhancement_level }}"
                 >
 
+                    <!-- 枠 -->
                     <div class="table-cell">
 
                         <span class="category-tag">
@@ -304,6 +398,17 @@
                     </div>
 
 
+                    <!-- 種類 -->
+                    <div class="table-cell equipment-type-cell">
+
+                        <span class="equipment-type-tag">
+                            {{ row.owned.equipment.get_slot_display }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- アイテム名 -->
                     <div class="table-cell item-name-cell">
 
                         <div>
@@ -314,7 +419,6 @@
                                 +{{ row.owned.enhancement_level }}
                             </strong>
 
-
                             {% if row.owned.special_effect %}
 
                             <div class="equipment-special-effect">
@@ -324,13 +428,9 @@
 
                             {% endif %}
 
-
                             <br>
 
-
                             <small>
-                                {{ row.owned.equipment.get_slot_display }}
-                                /
                                 {{ row.owned.equipment.get_style_display }}
                             </small>
 
@@ -339,6 +439,7 @@
                     </div>
 
 
+                    <!-- 個数 / 戦闘力 -->
                     <div class="table-cell quantity-cell">
 
                         <div class="equipment-stack-summary">
@@ -363,6 +464,7 @@
                     </div>
 
 
+                    <!-- 操作 -->
                     <div class="table-cell">
 
                         {% if row.owned.is_equipped %}
@@ -371,6 +473,7 @@
                             method="post"
                             action="{% url 'inventory:unequip_equipment' row.owned.id %}"
                         >
+
                             {% csrf_token %}
 
                             <button
@@ -379,6 +482,7 @@
                             >
                                 外す
                             </button>
+
                         </form>
 
                         {% else %}
@@ -387,6 +491,7 @@
                             method="post"
                             action="{% url 'inventory:equip_equipment' row.owned.id %}"
                         >
+
                             {% csrf_token %}
 
                             <button
@@ -395,6 +500,7 @@
                             >
                                 装備する
                             </button>
+
                         </form>
 
                         {% endif %}
@@ -607,6 +713,6 @@
 
 </div>
 
-<script src="{% static 'js/inventory.js' %}?v=3"></script>
+<script src="{% static 'js/inventory.js' %}?v=4"></script>
 
 {% endblock %}

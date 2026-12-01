@@ -17,7 +17,15 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(
             ".category-button"
         );
+const equipmentTypeFilter =
+    document.querySelector(
+        "#equipment-type-filter"
+    );
 
+const equipmentSlotFilters =
+    document.querySelectorAll(
+        ".shop-equipment-slot-filter"
+    );
     const categoryTitle =
         document.querySelector(
             "#category-title"
@@ -119,7 +127,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const category =
                 item.dataset.category;
+const slot =
+    item.dataset.slot;
+    const selectedSlots =
+    Array.from(
+        equipmentSlotFilters
+    )
+    .filter(
+        input => input.checked
+    )
+    .map(
+        input => input.value
+    );
 
+
+const slotMatch =
+    currentCategory !== "equipment" ||
+    selectedSlots.length === 0 ||
+    selectedSlots.includes(slot);
 
             const keywordMatch =
                 name.includes(keyword);
@@ -131,9 +156,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
             if (
-                keywordMatch &&
-                categoryMatch
-            ) {
+    keywordMatch &&
+    categoryMatch &&
+    slotMatch
+) {
 
                 item.style.display =
                     "";
@@ -203,7 +229,46 @@ document.addEventListener("DOMContentLoaded", () => {
                 currentCategory =
                     button.dataset.category;
 
+if (equipmentTypeFilter) {
 
+    if (
+        currentCategory ===
+        "equipment"
+    ) {
+
+        equipmentTypeFilter.classList.remove(
+            "hidden"
+        );
+
+    }
+
+    else {
+
+        equipmentTypeFilter.classList.add(
+            "hidden"
+        );
+
+
+        equipmentSlotFilters.forEach(
+            input => {
+
+                input.checked =
+                    false;
+
+            }
+        );
+
+    }
+
+}
+equipmentSlotFilters.forEach(input => {
+
+    input.addEventListener(
+        "change",
+        filterItems
+    );
+
+});
                 if (categoryTitle) {
 
                     if (
@@ -318,6 +383,39 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
 
                 }
+
+                else if (
+    type === "power-high"
+) {
+
+    sorted.sort(
+        (a, b) =>
+            Number(
+                b.dataset.power || 0
+            ) -
+            Number(
+                a.dataset.power || 0
+            )
+    );
+
+}
+
+
+else if (
+    type === "power-low"
+) {
+
+    sorted.sort(
+        (a, b) =>
+            Number(
+                a.dataset.power || 0
+            ) -
+            Number(
+                b.dataset.power || 0
+            )
+    );
+
+}
 
 
                 sorted.forEach(item => {

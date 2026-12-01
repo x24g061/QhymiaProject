@@ -2,7 +2,7 @@ import json
 
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.templatetags.static import static
 from django.views.decorators.http import require_GET, require_POST
 
@@ -11,7 +11,10 @@ from apps.achievements.services import (
     preload_public_titles,
 )
 
-from .models import ChatMessage
+from .models import (
+    ChatMessage,
+    AdminSupportConversation,
+)
 
 
 @require_GET
@@ -199,4 +202,72 @@ def chat_terms(request):
     return render(
         request,
         "chat_terms.html",
+    )
+
+@login_required
+def support_chat(request):
+
+    player_ban = getattr(
+        request.user,
+        "player_ban",
+        None,
+    )
+
+    # BAN中のプレイヤーのみ利用可能
+    if (
+        player_ban is None
+        or not player_ban.is_currently_banned()
+    ):
+        return redirect("home")
+
+    conversation, _ = (
+        AdminSupportConversation.objects
+        .get_or_create(
+            user=request.user,
+        )
+    )
+
+    # 運営から届いたメッセージを既読にする
+    (
+        conversation.messages
+        .filter(
+            sender_type="admin",
+            is_read_by_player=False,
+        )
+        .update(
+            is_read_by_player=True,
+        )
+    )
+
+    support_messages = (
+        conversation.messages
+        .select_related("sender")
+        .order_by("created_at")
+    )
+
+    character = getattr(
+        request.user,
+        "character",
+        None,
+    )
+
+    return render(
+        request,
+        "support_chat.html",
+        {
+            "conversation":
+                conversation,
+
+            "support_messages":
+                support_messages,
+
+            "target_character":
+                character,
+
+            "target_user":
+                request.user,
+
+            "is_admin_support":
+                False,
+        },
     )

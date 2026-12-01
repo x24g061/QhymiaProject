@@ -78,6 +78,9 @@ MIDDLEWARE = [
     # django-allauth
     'allauth.account.middleware.AccountMiddleware',
 
+    # プレイヤーBAN
+    'apps.accounts.middleware.PlayerBanMiddleware',
+
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

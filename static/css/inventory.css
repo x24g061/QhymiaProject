@@ -1204,3 +1204,324 @@ main {
 .equipment-stack-summary strong {
     font-size: 14px;
 }
+
+#owned-equipment-sort {
+    min-width: 180px;
+    height: 38px;
+
+    padding: 0 12px;
+
+    border: 1px solid rgba(100, 150, 220, 0.35);
+    border-radius: 8px;
+
+    background: rgba(10, 20, 35, 0.95);
+
+    color: #f2f6ff;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#owned-equipment-sort option {
+    background: #0b1524;
+    color: #f2f6ff;
+}
+
+#owned-equipment-sort:focus {
+    outline: none;
+
+    border-color: #5f9cff;
+
+    box-shadow:
+        0 0 0 3px rgba(60, 125, 220, 0.15);
+}
+
+/* ========================================
+   所持装備 操作ヘッダー
+======================================== */
+
+.equipment-operation-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+}
+
+.equipment-operation-header span {
+    font-weight: 700;
+}
+
+#owned-equipment-sort {
+    width: 150px;
+    height: 30px;
+
+    padding: 0 8px;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+
+    background: #17304a;
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#owned-equipment-sort option {
+    background: #17304a;
+    color: #ffffff;
+}
+
+.owned-equipment-heading-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 18px;
+}
+
+.owned-equipment-sort-wrap {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.owned-equipment-sort-wrap label {
+    color: #5f7480;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#owned-equipment-sort {
+    width: 170px;
+    height: 36px;
+
+    padding: 0 10px;
+
+    border: 1px solid rgba(30, 80, 100, 0.25);
+    border-radius: 7px;
+
+    background: #17304a;
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#owned-equipment-sort option {
+    background: #17304a;
+    color: #ffffff;
+}
+
+.owned-equipment-filter-title {
+    margin-right: 4px;
+
+    color: #000000;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.owned-equipment-filter label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 6px 9px;
+
+    border: 1px solid rgba(90, 135, 180, 0.25);
+    border-radius: 7px;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    color: #000000;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.equipment-type-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 70px;
+
+    padding: 5px 8px;
+
+    border-radius: 999px;
+
+    background: rgba(60, 115, 180, 0.1);
+    border: 1px solid rgba(60, 115, 180, 0.2);
+
+    color: #000000;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+/* ========================================
+   所持装備 5列レイアウト
+======================================== */
+
+.equipment-item-header,
+.equipment-item-row {
+    grid-template-columns:
+        90px
+        110px
+        minmax(260px, 1fr)
+        150px
+        120px;
+}
+
+
+/* ========================================
+   所持装備 上部レイアウト
+======================================== */
+
+.owned-equipment-heading-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 0;
+}
+
+
+/* ========================================
+   所持装備 フィルター + ソート
+======================================== */
+
+.owned-equipment-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 16px;
+
+    flex-wrap: wrap;
+}
+
+
+/* ========================================
+   種類フィルター
+======================================== */
+
+.owned-equipment-filter {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    flex-wrap: wrap;
+}
+
+
+/* ========================================
+   種類で絞り込み タイトル
+======================================== */
+
+.owned-equipment-filter-title {
+    margin-right: 4px;
+
+    color: #000000;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   種類フィルター ボタン
+======================================== */
+
+.owned-equipment-filter label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    min-height: 32px;
+
+    padding:
+        6px
+        9px;
+
+    border:
+        1px solid
+        rgba(90, 135, 180, 0.25);
+
+    border-radius: 7px;
+
+    background:
+        rgba(255, 255, 255, 0.55);
+
+    color: #000000;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.owned-equipment-filter label:hover {
+    background:
+        rgba(220, 239, 241, 0.9);
+}
+
+
+.owned-equipment-filter input {
+    margin: 0;
+
+    accent-color:
+        var(--main);
+}
+
+
+/* ========================================
+   装備種類タグ
+======================================== */
+
+.equipment-type-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 70px;
+
+    padding:
+        5px
+        8px;
+
+    border-radius: 999px;
+
+    background:
+        rgba(60, 115, 180, 0.10);
+
+    border:
+        1px solid
+        rgba(60, 115, 180, 0.20);
+
+    color: #000000;
+
+    font-size: 10px;
+    font-weight: 800;
+}

@@ -1,0 +1,113 @@
+.ban-page {
+    min-height: calc(100vh - 100px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.ban-card {
+    width: min(720px, 100%);
+    padding: 36px;
+    border: 1px solid rgba(80, 140, 255, 0.35);
+    border-radius: 16px;
+    background: rgba(5, 12, 25, 0.95);
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+}
+
+.ban-label {
+    margin-bottom: 8px;
+    color: #5d9cff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+}
+
+.ban-card h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+}
+
+.ban-description {
+    margin-bottom: 30px;
+    color: #b7c1d1;
+    line-height: 1.8;
+}
+
+.ban-information {
+    display: grid;
+    gap: 12px;
+}
+
+.ban-information-item {
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.ban-information-item span {
+    display: block;
+    margin-bottom: 8px;
+    color: #8fa1ba;
+    font-size: 12px;
+}
+
+.ban-information-item strong {
+    display: block;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.ban-support-area {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ban-support-area h2 {
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.ban-support-area p {
+    color: #b7c1d1;
+}
+
+.ban-support-button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+    border: 1px solid #397bd7;
+    border-radius: 8px;
+    background: #174e99;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.ban-support-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ban-support-area small {
+    display: block;
+    margin-top: 8px;
+    color: #74849b;
+}
+
+.ban-logout-area {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.ban-logout-button {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    color: #d8e1ee;
+    text-decoration: none;
+}

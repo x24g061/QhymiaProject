@@ -29,4 +29,10 @@ urlpatterns = [
         name="send_message",
     ),
 
+    path(
+        "support/",
+        views.support_chat,
+        name="support",
+    ),
+
 ]
