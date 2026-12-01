@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}レイド報酬 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+
+        <a href="{% url 'home' %}">
+            ← ホームへ戻る
+        </a>
+
+        <span>RAID REWARDS</span>
+
+    </nav>
+
+    <header class="raid-heading">
+
+        <small>RAID EVENT REWARDS</small>
+
+        <h1>レイド報酬</h1>
+
+        <p>災厄に立ち向かった冒険者たちへ。</p>
+
+    </header>
+
+    <section class="raid-panel raid-reward-overview">
+
+        <small>未受取報酬</small>
+
+        <strong>{{ unclaimed_count }}件</strong>
+
+    </section>
+
+    {% for row in reward_rows %}
+
+    <section class="raid-panel raid-reward-card">
+
+        <div class="raid-reward-heading">
+
+            <div>
+
+                <small>RAID EVENT COMPLETED</small>
+
+                <h2>
+                    {{ row.reward.participant.session.boss.name }}
+                </h2>
+
+                <p class="raid-muted">
+                    討伐日時：
+                    {{ row.reward.participant.session.ended_at|date:"Y/m/d H:i:s" }}
+                </p>
+
+            </div>
+
+            {% if row.reward.is_claimed %}
+
+                <span class="raid-reward-claimed">
+                    ✓ 受取済み
+                </span>
+
+            {% else %}
+
+                <span class="raid-reward-unclaimed">
+                    未受取
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="raid-stat-grid">
+
+            <div class="raid-stat">
+
+                <small>最終順位</small>
+
+                <strong>{{ row.reward.ranking }}位</strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>累計ダメージ</small>
+
+                <strong>
+                    {{ row.reward.damage_at_defeat|floatformat:"0g" }}
+                </strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>部位破壊への貢献</small>
+
+                <strong>
+                    {{ row.reward.broken_part_count }} / 5
+                </strong>
+
+            </div>
+
+        </div>
+
+        {% if row.reward.is_last_attack %}
+
+        <p class="raid-special-reward">
+            ラストアタック達成！
+        </p>
+
+        {% endif %}
+
+        <h3>報酬アイテム</h3>
+
+        <div class="raid-reward-list">
+
+            {% for item in row.items %}
+
+                <div class="raid-reward-item">
+
+                    <span>{{ item.name }}</span>
+
+                    <strong>×{{ item.quantity }}</strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <h3>限定称号</h3>
+
+        <div class="raid-reward-list">
+
+            {% for title in row.titles %}
+
+                <div class="raid-reward-title">
+
+                    <span class="raid-title-rank rank-{{ title.rank }}">
+                        {{ title.rank }}
+                    </span>
+
+                    <div>
+
+                        <strong>{{ title.name }}</strong>
+
+                        <small>{{ title.description }}</small>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if row.reward.is_claimed %}
+
+            <p class="raid-reward-claimed-date">
+
+                受取済み：
+                {{ row.reward.claimed_at|date:"Y/m/d H:i:s" }}
+
+            </p>
+
+        {% else %}
+
+            <form method="post"
+                  action="{% url 'raid:claim_reward' %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="reward_id"
+                       value="{{ row.reward.pk|unlocalize }}">
+
+                <button type="submit"
+                        class="raid-challenge-button">
+
+                    報酬を受け取る
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+    {% empty %}
+
+    <section class="raid-panel raid-empty">
+
+        <h2>獲得したレイド報酬はありません。</h2>
+
+        <p>レイドボスの討伐に貢献して報酬を獲得しましょう。</p>
+
+    </section>
+
+    {% endfor %}
+
+    <a href="{% url 'achievements:list' %}"
+       class="raid-link-button">
+
+        実績・称号を確認する
+
+    </a>
+
+    <a href="{% url 'raid:home' %}"
+       class="raid-secondary-button">
+
+        レイド画面へ戻る
+
+    </a>
+
+    <a href="{% url 'home' %}"
+       class="raid-secondary-button">
+
+        ホームへ戻る
+
+    </a>
+
+
+    <a href="{% url 'raid:history' %}"
+       class="raid-secondary-button">
+
+        過去の討伐履歴・ランキング
+
+    </a>
+
+</main>
+
+{% endblock %}

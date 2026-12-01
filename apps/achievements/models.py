@@ -39,6 +39,8 @@ class Achievement(models.Model):
         FISHING_COUNT = "fishing_count", "釣り回数"
         GOLD = "gold", "所持Q"
         ALL_ACHIEVEMENTS = "all_achievements", "実績全収集"
+        RAID_EVENT = "raid_event", "レイドイベント"
+
 
     code = models.SlugField(
         max_length=80,
@@ -87,6 +89,11 @@ class Achievement(models.Model):
     is_secret = models.BooleanField(
         default=False,
         verbose_name="完全隠し実績",
+    )
+
+    is_limited = models.BooleanField(
+        default=False,
+        verbose_name="期間限定実績",
     )
 
     is_active = models.BooleanField(

@@ -34,7 +34,7 @@ class SecretAchievementTests(TestCase):
 
     def grant_all_except(self, excluded_code=None):
 
-        achievements = Achievement.objects.filter(
+        achievements = Achievement.objects.filter(is_limited=False,
             is_active=True,
             is_secret=False,
         )
@@ -67,6 +67,7 @@ class SecretAchievementTests(TestCase):
 
         active = Achievement.objects.filter(
             is_active=True,
+            is_limited=False,
         )
 
         self.assertEqual(active.count(), 101)

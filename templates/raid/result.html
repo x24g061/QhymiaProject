@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}レイド戦闘結果 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+        <a href="{% url 'raid:home' %}">← レイド画面へ</a>
+        <span>RAID BATTLE RESULT</span>
+    </nav>
+
+    <section class="raid-panel raid-result-heading">
+
+        <small>{{ result.boss_name }}</small>
+
+        {% if result.result == "victory" %}
+
+            <h1 class="raid-victory">討伐成功</h1>
+            <p>災厄を打ち倒した！</p>
+
+        {% elif result.result == "part_broken" %}
+
+            <h1 class="raid-victory">部位破壊成功</h1>
+            <p>ボスの弱体化に成功した！</p>
+
+        {% elif result.result == "defeat" %}
+
+            <h1 class="raid-defeat">敗北</h1>
+            <p>あなたが与えたダメージは記録されました。</p>
+
+        {% else %}
+
+            <h1>戦闘終了</h1>
+            <p>与えたダメージは記録されました。</p>
+
+        {% endif %}
+
+        <small>今回の与ダメージ</small>
+
+        <div class="raid-result-damage">
+            {{ result.damage|floatformat:"0g" }}
+        </div>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>ボスの残りHP</h2>
+
+        <p class="raid-muted">攻撃前</p>
+
+        <progress class="raid-hp raid-body-hp"
+                  value="{{ result.boss_hp_before|unlocalize }}"
+                  max="{{ result.boss_max_hp|unlocalize }}">
+        </progress>
+
+        <p class="raid-hp-value">
+            {{ result.boss_hp_before|floatformat:"0g" }}
+        </p>
+
+        <p class="raid-muted">攻撃後</p>
+
+        <progress class="raid-hp raid-body-hp"
+                  value="{{ result.boss_hp_after|unlocalize }}"
+                  max="{{ result.boss_max_hp|unlocalize }}">
+        </progress>
+
+        <p class="raid-hp-value">
+            {{ result.boss_hp_after|floatformat:"0g" }}
+            /
+            {{ result.boss_max_hp|floatformat:"0g" }}
+        </p>
+
+    </section>
+
+    <section class="raid-stat-grid">
+
+        <div class="raid-stat">
+            <small>累計ダメージ</small>
+            <strong>{{ result.total_damage|floatformat:"0g" }}</strong>
+        </div>
+
+        <div class="raid-stat">
+            <small>挑戦回数</small>
+            <strong>{{ result.attempt_count }}</strong>
+        </div>
+
+        <div class="raid-stat">
+            <small>今回の行動回数</small>
+            <strong>{{ result.player_actions }}</strong>
+        </div>
+
+    </section>
+
+    {% if result.target_code != "body" %}
+
+    <section class="raid-panel">
+
+        <h2>部位へのダメージ</h2>
+
+        <p>
+            {{ result.part_hp_before|floatformat:"0g" }}
+            →
+            {{ result.part_hp_after|floatformat:"0g" }}
+        </p>
+
+        {% if result.part_broken %}
+        <strong class="raid-victory">部位破壊成功！</strong>
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <section class="raid-panel">
+
+        <h2>戦闘詳細</h2>
+
+        <div class="raid-condition">
+            <span>プレイヤー</span>
+            <strong>{{ character.name }}</strong>
+        </div>
+
+        <div class="raid-condition">
+            <span>戦闘時の形態</span>
+            <strong>PHASE {{ result.phase }}</strong>
+        </div>
+
+        <div class="raid-condition">
+            <span>ボスの行動回数</span>
+            <strong>{{ result.enemy_actions }}回</strong>
+        </div>
+
+        <div class="raid-condition">
+            <span>獲得経験値</span>
+            <strong>0 EXP</strong>
+        </div>
+
+        <h3>戦闘ログ</h3>
+
+        <div class="raid-battle-log">
+
+            {% for log in result.logs %}
+                <p>{{ log }}</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% if result.boss_defeated %}
+
+    <a href="{% url 'raid:history_detail' result.session_id %}"
+       class="raid-link-button">
+
+        最終ランキングを確認する
+
+    </a>
+
+    {% endif %}
+
+    {% if result.boss_defeated %}
+
+    <a href="{% url 'raid:history_detail' result.session_id %}"
+       class="raid-link-button">
+
+        最終ランキングを確認する
+
+    </a>
+
+    {% endif %}
+
+    <a href="{% url 'raid:home' %}" class="raid-link-button">
+        レイド画面へ戻る
+    </a>
+
+    <a href="{% url 'home' %}" class="raid-secondary-button">
+        ホームへ戻る
+    </a>
+
+
+    <a href="{% url 'raid:rewards' %}"
+       class="raid-link-button">
+        レイド報酬・受取履歴
+    </a>
+
+
+    <a href="{% url 'raid:history' %}"
+       class="raid-secondary-button">
+
+        過去の討伐履歴・ランキング
+
+    </a>
+
+</main>
+
+{% endblock %}

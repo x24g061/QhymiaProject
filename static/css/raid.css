@@ -1,0 +1,897 @@
+.raid-screen {
+    --raid-bg: #110e18;
+    --raid-panel: #1d1728;
+    --raid-border: #443253;
+    --raid-text: #eee5f7;
+    --raid-muted: #b3a3c4;
+    --raid-purple: #b88be8;
+    --raid-red: #bd3c60;
+
+    width: min(100% - 24px, 1000px);
+    margin: 24px auto;
+    padding: 24px;
+    box-sizing: border-box;
+    background: var(--raid-bg);
+    color: var(--raid-text);
+    border: 1px solid var(--raid-border);
+    border-radius: 16px;
+    color-scheme: dark;
+    overflow-wrap: anywhere;
+}
+
+.raid-screen *,
+.raid-screen *::before,
+.raid-screen *::after {
+    box-sizing: border-box;
+}
+
+.raid-screen h1,
+.raid-screen h2,
+.raid-screen h3 {
+    color: var(--raid-text);
+    margin: 0 0 14px;
+}
+
+.raid-screen p {
+    line-height: 1.7;
+}
+
+.raid-screen small,
+.raid-screen .raid-muted {
+    color: var(--raid-muted);
+}
+
+.raid-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    color: var(--raid-muted);
+    font-size: 12px;
+}
+
+.raid-navigation a {
+    color: var(--raid-purple);
+    text-decoration: none;
+}
+
+.raid-heading {
+    text-align: center;
+    padding: 20px 0 30px;
+}
+
+.raid-heading h1 {
+    margin: 10px 0;
+    font-size: 32px;
+    letter-spacing: 3px;
+}
+
+.raid-heading small,
+.raid-result-heading small {
+    letter-spacing: 3px;
+}
+
+.raid-panel {
+    background: var(--raid-panel);
+    border: 1px solid var(--raid-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.raid-boss-panel {
+    text-align: center;
+    background: radial-gradient(
+        ellipse at top,
+        #392044,
+        #1b1526 65%
+    );
+}
+
+.raid-active-label {
+    color: #8ad6ab;
+    font-size: 13px;
+}
+
+.raid-boss-image {
+    display: block;
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    margin: 24px auto;
+    filter: drop-shadow(0 0 18px #ad58ce66);
+}
+
+.raid-epithet {
+    color: var(--raid-purple);
+    letter-spacing: 2px;
+}
+
+.raid-screen .raid-boss-name {
+    font-size: clamp(30px, 6vw, 48px);
+    color: #f4ddff;
+    letter-spacing: 4px;
+    text-shadow: 0 0 25px #ad58ce66;
+    margin: 12px 0;
+}
+
+.raid-phase {
+    display: grid;
+    gap: 6px;
+    margin: 24px 0;
+    color: var(--raid-purple);
+}
+
+.raid-phase small {
+    letter-spacing: 3px;
+}
+
+.raid-phase strong {
+    font-size: 22px;
+}
+
+.raid-hp-label {
+    display: flex;
+    justify-content: space-between;
+    color: #f2a9bc;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.raid-hp {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 15px;
+    border: 0;
+    border-radius: 5px;
+    background: #382c43;
+    overflow: hidden;
+}
+
+.raid-hp::-webkit-progress-bar {
+    background: #382c43;
+}
+
+.raid-body-hp::-webkit-progress-value {
+    background: linear-gradient(90deg, #842744, #e05a7e);
+}
+
+.raid-body-hp::-moz-progress-bar {
+    background: #bd3c60;
+}
+
+.raid-part-hp::-webkit-progress-value {
+    background: linear-gradient(90deg, #684699, #bc8ee7);
+}
+
+.raid-part-hp::-moz-progress-bar {
+    background: #ae7bd7;
+}
+
+.raid-hp-value {
+    text-align: center;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.raid-stat {
+    display: grid;
+    gap: 8px;
+    padding: 18px 10px;
+    text-align: center;
+    background: var(--raid-panel);
+    border: 1px solid var(--raid-border);
+    border-radius: 10px;
+}
+
+.raid-stat strong {
+    color: #e9d6ff;
+    font-size: clamp(15px, 2.5vw, 23px);
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-target-list {
+    display: grid;
+    gap: 12px;
+}
+
+.raid-target {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    background: #251c32;
+    border: 1px solid var(--raid-border);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.raid-target-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.raid-target strong {
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.raid-target progress {
+    height: 9px;
+    margin-bottom: 6px;
+}
+
+.raid-target p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--raid-muted);
+}
+
+.raid-target:has(input:checked),
+.raid-buff:has(input:checked) {
+    border-color: var(--raid-purple);
+    background: #39274c;
+    box-shadow: inset 0 0 12px #b88be811;
+}
+
+.raid-target:has(input:disabled) {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.raid-screen input[type="radio"],
+.raid-screen input[type="checkbox"] {
+    accent-color: #b88be8;
+    flex-shrink: 0;
+}
+
+.raid-broken,
+.raid-screen .raid-victory {
+    color: #91e1b3;
+}
+
+.raid-screen .raid-defeat {
+    color: #ed869e;
+}
+
+.raid-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.raid-section-heading strong {
+    color: var(--raid-purple);
+}
+
+.raid-buff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.raid-buff {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px;
+    background: #251c32;
+    border: 1px solid var(--raid-border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.raid-buff strong {
+    color: #e5cdfc;
+}
+
+.raid-buff p {
+    margin: 0;
+    color: var(--raid-muted);
+    font-size: 13px;
+}
+
+.raid-buff:has(input:disabled) {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.raid-condition {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ffffff12;
+}
+
+.raid-challenge-button,
+.raid-link-button,
+.raid-secondary-button {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin-top: 18px;
+    border: 1px solid #ad7bd5;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #66318f, #4a246e);
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.raid-challenge-button:hover:not(:disabled),
+.raid-link-button:hover {
+    filter: brightness(1.18);
+}
+
+.raid-challenge-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.raid-secondary-button {
+    background: transparent;
+    border-color: var(--raid-border);
+}
+
+.raid-table-scroll {
+    overflow-x: auto;
+}
+
+.raid-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.raid-table th,
+.raid-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ffffff15;
+    text-align: center;
+}
+
+.raid-table th {
+    color: var(--raid-purple);
+    background: #ffffff05;
+}
+
+.raid-result-heading,
+.raid-empty {
+    text-align: center;
+    padding: 40px 24px;
+}
+
+.raid-result-damage {
+    margin-top: 14px;
+    font-size: clamp(30px, 7vw, 56px);
+    font-weight: bold;
+    color: #f3c1d1;
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-battle-log {
+    max-height: 480px;
+    overflow-y: auto;
+    padding: 14px;
+    border: 1px solid var(--raid-border);
+    border-radius: 8px;
+    background: #100d17;
+}
+
+.raid-battle-log p {
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 6px 0;
+    margin: 0;
+    border-bottom: 1px solid #ffffff0a;
+}
+
+@media (max-width: 650px) {
+    .raid-screen {
+        padding: 12px;
+        margin: 12px auto;
+    }
+
+    .raid-panel {
+        padding: 16px;
+    }
+
+    .raid-buff-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .raid-stat-grid {
+        gap: 6px;
+    }
+
+    .raid-stat {
+        padding: 12px 5px;
+    }
+
+    .raid-stat small {
+        font-size: 11px;
+    }
+
+    .raid-boss-image {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+
+/* ========================================
+   レイド報酬画面
+   ======================================== */
+
+.raid-reward-overview {
+    display: grid;
+    gap: 10px;
+    text-align: center;
+}
+
+.raid-reward-overview strong {
+    color: #e8c87b;
+    font-size: 32px;
+}
+
+.raid-reward-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.raid-reward-heading h2 {
+    margin-top: 8px;
+    color: #e8c87b;
+}
+
+.raid-reward-heading p {
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.raid-reward-unclaimed,
+.raid-reward-claimed {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.raid-reward-unclaimed {
+    background: #4a3820;
+    color: #efd18b;
+}
+
+.raid-reward-claimed {
+    background: #203c30;
+    color: #91e1b3;
+}
+
+.raid-reward-list {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.raid-reward-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: #2a2036;
+    border: 1px solid #493455;
+    border-radius: 8px;
+}
+
+.raid-reward-item strong {
+    color: #e6c9ff;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-reward-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    background: #241b30;
+    border-radius: 8px;
+}
+
+.raid-reward-title > div {
+    display: grid;
+    gap: 6px;
+}
+
+.raid-title-rank {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    font-size: 22px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.raid-title-rank.rank-S {
+    background: #4b3b23;
+    border: 1px solid #b6994c;
+    color: #f1ce76;
+}
+
+.raid-title-rank.rank-A {
+    background: #38274d;
+    border: 1px solid #9364c7;
+    color: #c8a3f3;
+}
+
+.raid-title-rank.rank-C {
+    background: #233b32;
+    border: 1px solid #5c9a7a;
+    color: #a2d9b9;
+}
+
+.raid-special-reward {
+    background: #493820;
+    color: #efd18b;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.raid-reward-claimed-date {
+    padding: 14px;
+    background: #203c30;
+    color: #91e1b3;
+    border-radius: 8px;
+    text-align: center;
+}
+
+
+/* ========================================
+   レイド討伐履歴・最終ランキング
+   ======================================== */
+
+.raid-history-card {
+    border-color: #594368;
+}
+
+.raid-history-beta {
+    color: #b88be8;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.raid-last-attack {
+    background: radial-gradient(
+        ellipse at top,
+        #46351f,
+        #241c2a 80%
+    );
+    border-color: #a78a4e;
+    text-align: center;
+}
+
+.raid-screen .raid-last-attack h2 {
+    color: #efd18b;
+    margin-top: 12px;
+}
+
+.raid-last-attack > strong {
+    display: block;
+    font-size: 26px;
+    color: #f3d995;
+}
+
+.raid-last-attack p {
+    color: #d1bc98;
+}
+
+.raid-final-ranking td {
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-rank-number {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.raid-ranking-1 .raid-rank-number {
+    color: #edcf7d;
+}
+
+.raid-ranking-2 .raid-rank-number {
+    color: #c6cedb;
+}
+
+.raid-ranking-3 .raid-rank-number {
+    color: #cf9873;
+}
+
+.raid-ranking-1 {
+    background: #e8c87b10;
+}
+
+.raid-ranking-2 {
+    background: #c6cedb09;
+}
+
+.raid-ranking-3 {
+    background: #cf987309;
+}
+
+.raid-ranking-self {
+    background: #b88be81f;
+    outline: 1px solid #b88be8;
+    outline-offset: -1px;
+}
+
+.raid-last-hit-label {
+    display: inline-block;
+    padding: 4px 6px;
+    margin-left: 6px;
+    border-radius: 4px;
+    background: #493820;
+    color: #efd18b;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.raid-history-part {
+    padding: 16px;
+    background: #251c32;
+    border: 1px solid var(--raid-border);
+    border-radius: 8px;
+}
+
+.raid-history-part progress {
+    height: 10px;
+    margin: 12px 0 6px;
+}
+
+.raid-history-part p {
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.raid-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 18px 0;
+}
+
+.raid-pagination a {
+    padding: 10px 14px;
+    color: #e4c6ff;
+    border: 1px solid var(--raid-border);
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.raid-pagination span {
+    opacity: .4;
+}
+
+.raid-pagination strong {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* テスト召喚の案内 */
+
+.raid-test-notice {
+    padding: 14px;
+    border: 1px solid #ab894d;
+    border-radius: 8px;
+    background: #493820;
+    color: #efd18b;
+    text-align: center;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   深淵の交換所
+   ======================================== */
+
+.raid-exchange-wallet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.raid-exchange-material {
+    padding: 18px 10px;
+    text-align: center;
+    border: 1px solid #735491;
+    border-radius: 8px;
+    background: #292034;
+    color: #e7d5fa;
+}
+
+.raid-exchange-material small {
+    display: block;
+    color: #bda6d4;
+}
+
+.raid-exchange-material strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.raid-exchange-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.raid-exchange-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    border: 1px solid #594368;
+    border-radius: 10px;
+    background: #292034;
+    color: #e7d5fa;
+}
+
+.raid-exchange-card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.raid-exchange-quantity {
+    font-size: 13px;
+    color: #bda6d4;
+}
+
+.raid-exchange-costs {
+    margin: 8px 0 18px;
+}
+
+.raid-exchange-cost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #493850;
+    font-size: 13px;
+}
+
+.raid-exchange-cost strong {
+    margin-left: auto;
+}
+
+.raid-exchange-cost small {
+    width: 100%;
+    text-align: right;
+    color: #bda6d4;
+}
+
+.raid-exchange-cost.insufficient strong,
+.raid-exchange-cost.insufficient small {
+    color: #f18da0;
+}
+
+.raid-exchange-card form {
+    margin-top: auto;
+}
+
+.raid-exchange-button {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #9f75cb;
+    border-radius: 6px;
+    background: #653891;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.raid-exchange-button:hover:not(:disabled) {
+    background: #7b4aa9;
+}
+
+.raid-exchange-button:disabled {
+    background: #3d3545;
+    border-color: #504459;
+    color: #a99db4;
+    cursor: not-allowed;
+}
+
+.raid-exchange-history {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #493850;
+}
+
+.raid-exchange-history small {
+    color: #bda6d4;
+}
+
+@media (max-width: 650px) {
+
+    .raid-exchange-wallet,
+    .raid-exchange-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* 深淵の宝箱 */
+
+.raid-treasure-main {
+    text-align: center;
+    background: radial-gradient(
+        ellipse at center,
+        #38254e,
+        #191421
+    );
+}
+
+.raid-treasure-count {
+    display: block;
+    margin: 18px 0 24px;
+    font-size: 36px;
+    color: #dfbcff;
+}
+
+.raid-treasure-main form {
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+.raid-treasure-drop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #594368;
+}
+
+.raid-treasure-drop strong {
+    color: #d9b6f8;
+}
+
+.raid-treasure-message {
+    padding: 16px;
+    border: 1px solid #9e75cd;
+    border-radius: 8px;
+    background: #38254e;
+    color: #ead8ff;
+    text-align: center;
+}

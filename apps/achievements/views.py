@@ -76,7 +76,9 @@ def achievement_list(request):
         record = unlocked_records.get(achievement.pk)
 
         if (
-            achievement.is_hidden or achievement.is_secret
+            achievement.is_hidden
+            or achievement.is_secret
+            or achievement.is_limited
         ) and record is None:
             continue
 
@@ -111,6 +113,7 @@ def achievement_list(request):
         achievement
         for achievement in achievements
         if not achievement.is_secret
+        and not achievement.is_limited
     ]
 
     total = len(counted_achievements)

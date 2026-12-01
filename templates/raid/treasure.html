@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}深淵の宝箱 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <header class="raid-heading">
+
+        <small>ABYSS TREASURE</small>
+
+        <h1>深淵の宝箱</h1>
+
+        <p>深淵に眠る秘宝を解き放つ。</p>
+
+    </header>
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+        <p class="raid-treasure-message">
+            {{ message }}
+        </p>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <section class="raid-panel raid-treasure-main">
+
+        <p>所持している宝箱</p>
+
+        <strong class="raid-treasure-count">
+            {{ quantity|floatformat:"0g" }}個
+        </strong>
+
+        <form method="post"
+              action="{% url 'raid:treasure_open' %}"
+              onsubmit="return confirm('宝箱を1個開封しますか？');">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="request_id"
+                   value="{{ request_id }}">
+
+            <button type="submit"
+                    class="raid-exchange-button"
+                    {% if quantity == 0 %}
+                    disabled
+                    {% endif %}>
+
+                {% if quantity > 0 %}
+
+                    宝箱を1個開封する
+
+                {% else %}
+
+                    宝箱を所持していません
+
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>報酬一覧・排出率</h2>
+
+        {% for drop in drops %}
+
+        <div class="raid-treasure-drop">
+
+            <span>
+                {{ drop.name }} ×{{ drop.quantity }}
+            </span>
+
+            <strong>{{ drop.weight }}%</strong>
+
+        </div>
+
+        {% endfor %}
+
+        <p class="raid-muted">
+
+            属性の種は6種類から均等に抽選されます。
+            宝箱1個につき1種類の報酬を獲得します。
+
+        </p>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>最近の開封履歴</h2>
+
+        {% for history in histories %}
+
+        <div class="raid-exchange-history">
+
+            <strong>
+
+                {{ history.item_name }}
+                ×{{ history.quantity }}
+
+            </strong>
+
+            <small>
+
+                {{ history.created_at|date:"Y/m/d H:i:s" }}
+
+            </small>
+
+        </div>
+
+        {% empty %}
+
+        <p>まだ開封履歴はありません。</p>
+
+        {% endfor %}
+
+    </section>
+
+    <a href="{% url 'inventory:inventory' %}"
+       class="raid-link-button">
+
+        倉庫へ戻る
+
+    </a>
+
+    <a href="{% url 'raid:exchange' %}"
+       class="raid-link-button">
+
+        深淵の交換所
+
+    </a>
+
+    <a href="{% url 'home' %}"
+       class="raid-link-button">
+
+        ホームへ戻る
+
+    </a>
+
+</main>
+
+{% endblock %}

@@ -419,10 +419,35 @@ def admin_panel(request):
     )
 
 
+    # レイドボス管理情報
+    from apps.raid.models import RaidBoss
+    from apps.raid.services import get_active_raid
+    from apps.raid.part_effects import is_core_unlocked
+
+    raid_boss = RaidBoss.objects.filter(
+        code="acherodia",
+        is_enabled=True,
+    ).first()
+
+    active_raid = get_active_raid()
+
+    raid_participant_count = (
+        active_raid.participants.count()
+        if active_raid else 0
+    )
+
     return render(
         request,
         "admin_panel.html",
         {
+            "raid_boss": raid_boss,
+            "active_raid": active_raid,
+            "raid_core_unlocked": (
+                is_core_unlocked(active_raid)
+                if active_raid else False
+            ),
+            "raid_participant_count": raid_participant_count,
+
             "characters":
                 characters,
 
@@ -1610,6 +1635,25 @@ def home(request):
     if character is None:
         return redirect("accounts:character_create")
 
+    from apps.raid.services import get_active_raid
+    from apps.raid.models import RaidParticipant
+    from apps.raid.phases import get_raid_phase
+
+    home_raid = get_active_raid()
+    home_raid_phase = None
+    home_raid_participant = None
+
+    if home_raid is not None:
+        home_raid_phase = get_raid_phase(
+            home_raid.current_hp,
+            home_raid.max_hp,
+        )
+
+        home_raid_participant = RaidParticipant.objects.filter(
+            session=home_raid,
+            character=character,
+        ).first()
+
     arena_context = {}
 
     max_unlocked_floor = 1
@@ -1874,6 +1918,25 @@ def home(request):
 
 
     context.update(arena_context)
+
+    # 未受取レイド報酬
+    from apps.raid.models import RaidReward, RaidSession
+
+    context["unclaimed_raid_reward_count"] = (
+        RaidReward.objects.filter(
+            participant__character=character,
+            participant__session__status=RaidSession.Status.DEFEATED,
+            participant__session__is_test=False,
+            claimed_at__isnull=True,
+        ).count()
+    )
+
+    # レイドバトル表示情報
+    context.update({
+        "home_raid": home_raid,
+        "home_raid_phase": home_raid_phase,
+        "home_raid_participant": home_raid_participant,
+    })
 
     return render(
 

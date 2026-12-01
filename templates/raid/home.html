@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}レイドバトル | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+        <a href="{% url 'home' %}">← ホームへ戻る</a>
+        <span>QHYMIA / RAID BATTLE</span>
+    </nav>
+
+    <header class="raid-heading">
+        <small>WORLD RAID EVENT</small>
+        <h1>レイドバトル</h1>
+        <p>すべての冒険者と協力し、災厄を討伐せよ。</p>
+    </header>
+
+    {% if raid %}
+
+    <section class="raid-panel raid-boss-panel">
+
+        <span class="raid-active-label">● 召喚中</span>
+
+        {% if raid.is_test %}
+
+        <p class="raid-test-notice">
+            テスト召喚中
+            <br>
+            このイベントでは報酬・限定称号は獲得できません。
+        </p>
+
+        {% endif %}
+
+
+        {% if raid.boss.image_path %}
+        <img class="raid-boss-image"
+             src="{% static raid.boss.image_path %}"
+             alt="{{ raid.boss.name }}">
+        {% endif %}
+
+        <p class="raid-epithet">{{ raid.boss.epithet }}</p>
+
+        <h2 class="raid-boss-name">{{ raid.boss.name }}</h2>
+
+        <p>Lv.{{ raid.boss.level }} / 無属性</p>
+
+        <div class="raid-phase">
+            <small>PHASE {{ phase.number }}</small>
+            <strong>{{ phase.name }}</strong>
+        </div>
+
+        <div class="raid-hp-label">
+            <span>RAID BOSS HP</span>
+            <span>{{ raid.hp_percent|floatformat:2 }}%</span>
+        </div>
+
+        <progress class="raid-hp raid-body-hp"
+                  value="{{ raid.current_hp|unlocalize }}"
+                  max="{{ raid.max_hp|unlocalize }}">
+        </progress>
+
+        <p class="raid-hp-value">
+            {{ raid.current_hp|floatformat:"0g" }}
+            /
+            {{ raid.max_hp|floatformat:"0g" }}
+        </p>
+
+    </section>
+
+    <section class="raid-stat-grid">
+
+        <div class="raid-stat">
+            <small>参加者数</small>
+            <strong>{{ raid.participants.count }}人</strong>
+        </div>
+
+        <div class="raid-stat">
+            <small>あなたの累計ダメージ</small>
+            <strong>
+                {{ participant.total_damage|default:0|floatformat:"0g" }}
+            </strong>
+        </div>
+
+        <div class="raid-stat">
+            <small>あなたの挑戦回数</small>
+            <strong>{{ participant.attempt_count|default:0 }}回</strong>
+        </div>
+
+    </section>
+
+    <form method="post"
+          action="{% url 'raid:challenge' %}"
+          id="raid-challenge-form">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="request_id"
+               value="{{ request_id }}">
+
+        <input type="hidden"
+               name="session_id"
+               value="{{ raid.pk|unlocalize }}">
+
+        <section class="raid-panel">
+
+            <h2>攻撃対象</h2>
+            <p class="raid-muted">
+                部位を破壊するとボスが弱体化します。
+            </p>
+
+            <div class="raid-target-list">
+
+                <label class="raid-target">
+                    <input type="radio"
+                           name="target_code"
+                           value="body"
+                           checked>
+
+                    <div class="raid-target-content">
+                        <strong>本体</strong>
+
+                        <progress class="raid-hp raid-body-hp"
+                                  value="{{ raid.current_hp|unlocalize }}"
+                                  max="{{ raid.max_hp|unlocalize }}">
+                        </progress>
+
+                        <small>
+                            {{ raid.current_hp|floatformat:"0g" }}
+                            /
+                            {{ raid.max_hp|floatformat:"0g" }}
+                        </small>
+                    </div>
+                </label>
+
+                {% for item in parts %}
+
+                <label class="raid-target
+                    {% if item.is_broken %}is-broken{% endif %}">
+
+                    <input type="radio"
+                           name="target_code"
+                           value="{{ item.part.code }}"
+                           {% if item.is_broken %}disabled
+                           {% elif item.part.requires_other_parts and not core_unlocked %}disabled
+                           {% endif %}>
+
+                    <div class="raid-target-content">
+
+                        <strong>{{ item.part.name }}</strong>
+
+                        {% if item.is_broken %}
+                            <span class="raid-broken">破壊済み</span>
+                        {% elif item.part.requires_other_parts and not core_unlocked %}
+                            <span class="raid-muted">未解放</span>
+                        {% endif %}
+
+                        <progress class="raid-hp raid-part-hp"
+                                  value="{{ item.current_hp|unlocalize }}"
+                                  max="{{ item.max_hp|unlocalize }}">
+                        </progress>
+
+                        <small>
+                            {{ item.current_hp|floatformat:"0g" }}
+                            /
+                            {{ item.max_hp|floatformat:"0g" }}
+                        </small>
+
+                        <p>{{ item.part.description }}</p>
+
+                    </div>
+                </label>
+
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <section class="raid-panel">
+
+            <div class="raid-section-heading">
+                <h2>レイドバフ</h2>
+                <strong id="raid-buff-count">0 / 3</strong>
+            </div>
+
+            <p class="raid-muted">
+                9種類の中から3種類を選択してください。
+            </p>
+
+            <div class="raid-buff-grid">
+
+                {% for buff in buffs %}
+
+                <label class="raid-buff">
+
+                    <input type="checkbox"
+                           name="buffs"
+                           value="{{ buff.code }}">
+
+                    <strong>{{ buff.name }}</strong>
+
+                    <p>{{ buff.description }}</p>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section class="raid-panel">
+
+            <h2>挑戦条件</h2>
+
+            <div class="raid-condition">
+                <span>挑戦費用</span>
+                <strong>無料</strong>
+            </div>
+
+            <div class="raid-condition">
+                <span>挑戦クールタイム</span>
+                <strong>10秒</strong>
+            </div>
+
+            <div class="raid-condition">
+                <span>最低行動保証</span>
+                <strong>2回</strong>
+            </div>
+
+            <div class="raid-condition">
+                <span>最大行動回数</span>
+                <strong>30回</strong>
+            </div>
+
+            <p class="raid-muted">
+                戦闘中のみHP・MP・STが全回復します。
+                敗北しても通常のキャラクター状態には影響しません。
+            </p>
+
+            <button type="submit"
+                    class="raid-challenge-button"
+                    id="raid-challenge-button"
+                    data-cooldown="{{ cooldown_remaining|unlocalize }}">
+                アケロディアに挑戦する
+            </button>
+
+        </section>
+
+    </form>
+
+    <section class="raid-panel">
+
+        <h2>ダメージランキング TOP 20</h2>
+
+        <div class="raid-table-scroll">
+            <table class="raid-table">
+                <thead>
+                    <tr>
+                        <th>順位</th>
+                        <th>プレイヤー</th>
+                        <th>累計ダメージ</th>
+                        <th>挑戦回数</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for entry in rankings %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ entry.character.name }}</td>
+                        <td>{{ entry.total_damage|floatformat:"0g" }}</td>
+                        <td>{{ entry.attempt_count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">まだ参加者はいません。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>あなたの戦闘履歴</h2>
+
+        <div class="raid-table-scroll">
+            <table class="raid-table">
+
+                <thead>
+                    <tr>
+                        <th>日時</th>
+                        <th>結果</th>
+                        <th>ダメージ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for history in histories %}
+
+                    <tr>
+                        <td>
+                            {{ history.created_at|date:"Y/m/d H:i:s" }}
+                        </td>
+
+                        <td>
+                            {% if history.result == "victory" %}
+                                討伐成功
+                            {% elif history.result == "part_broken" %}
+                                部位破壊
+                            {% elif history.result == "defeat" %}
+                                敗北
+                            {% else %}
+                                戦闘終了
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ history.damage|floatformat:"0g" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3">戦闘履歴はありません。</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <section class="raid-panel raid-empty">
+
+        <small>AWAITING SUMMON</small>
+
+        <h2>現在、レイドボスは召喚されていません。</h2>
+
+        <p>次なる災厄の出現に備えましょう。</p>
+
+        <a href="{% url 'home' %}" class="raid-link-button">
+            ホームへ戻る
+        </a>
+
+    </section>
+
+    {% endif %}
+
+
+    <a href="{% url 'raid:rewards' %}"
+       class="raid-link-button">
+        レイド報酬・受取履歴
+    </a>
+
+
+    <a href="{% url 'raid:history' %}"
+       class="raid-secondary-button">
+
+        過去の討伐履歴・ランキング
+
+    </a>
+
+</main>
+
+<script src="{% static 'js/raid.js' %}" defer></script>
+
+{% endblock %}

@@ -27,6 +27,7 @@ from .views import (
 
 urlpatterns = [
     path("achievements/", include("apps.achievements.urls")),
+    path("raid/", include("apps.raid.urls")),
     path('admin/', admin.site.urls),
 
     path('', home, name='home'),
