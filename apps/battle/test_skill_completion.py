@@ -71,7 +71,7 @@ class SkillCompletionTests(TestCase):
     def test_purification_can_remove_each_external_debuff_and_keeps_self_effects(self):
         effects = {
             "poison_turns": 5, "sleep_turns": 3, "paralysis_turns": 5,
-            "dex_debuff_rate": 0.03, "equipment_dex_debuff_rate": 0.01,
+            "dex_debuff_rate": 0.03, "equipment_dex_debuff_rate": 0.05,
         }
         battle = self.exploration()
         combatant = battle.player_combatant
@@ -117,7 +117,7 @@ class SkillCompletionTests(TestCase):
                 with patch.object(battle, "roll_percent", return_value=True):
                     battle.apply_equipment_status_effects()
                 self.assertEqual((combatant.poison_turns, combatant.paralysis_turns,
-                                  combatant.equipment_dex_debuff_rate), (1, 1, 0.01))
+                                  combatant.equipment_dex_debuff_rate), (1, 1, 0.05))
 
     def test_resurrection_attempt_and_budget_are_shared_across_slots(self):
         for activated in (False, True):

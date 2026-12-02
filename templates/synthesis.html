@@ -93,7 +93,7 @@
                         </span>
 
                         <strong>
-                            {{ character.daily_synthesis_count }}回
+                            {{ daily_synthesis_count }}回
                         </strong>
                     </div>
 
@@ -241,25 +241,15 @@
                                     所持数：{{ group.count }}個
                                 </span>
 
-                                {% if group.selected_effects %}
-                                <span class="synthesis-single-warning">
-                                    特殊能力付き素材を使用：
-                                    {{ group.selected_effects|join:"、" }}
-                                </span>
-                                {% endif %}
-
                             </span>
 
                             <input
                                 type="radio"
-                                name="selected_materials"
-                                value="{{ group.selected_material_ids }}"
+                                name="material_group"
+                                value="{{ group.key }}"
+                                data-auto-ids="{{ group.selected_material_ids }}"
                                 data-max="{{ group.max_synthesis_count }}"
-                                data-normal-count="{{ group.normal_material_count }}"
                                 class="synthesis-group-radio"
-                                {% if group.selected_effects %}
-                                data-has-special="true"
-                                {% endif %}
                                 required
                             >
 
@@ -289,8 +279,17 @@
 
                 {% if synthesis_groups %}
 
+                <input type="hidden" name="selected_materials" id="synthesis-auto-materials" disabled>
+                <input type="hidden" name="confirmed_cost" id="synthesis-confirmed-cost">
+
+                <fieldset id="synthesis-mode" class="synthesis-selection-mode" hidden>
+                    <legend>素材の選択方式</legend>
+                    <label><input type="radio" name="material_mode" value="auto" checked> 自動選択</label>
+                    <label><input type="radio" name="material_mode" value="individual"> 個別選択</label>
+                </fieldset>
+
                 <div class="synthesis-bulk-controls"
-                     data-daily-count="{{ character.daily_synthesis_count }}"
+                     data-daily-count="{{ daily_synthesis_count }}"
                      data-gold="{{ character.gold }}"
                      data-guarantee="{{ guarantee_quantity }}">
 
@@ -312,8 +311,19 @@
                         <button type="button" id="synthesis-max">最大</button>
                     </div>
 
-                    <p id="synthesis-limit">装備を選択してください。</p>
+                    <p id="synthesis-limit" role="status">装備を選択してください。</p>
                 </div>
+
+                <fieldset id="synthesis-materials" class="synthesis-material-panel" hidden disabled>
+                    <legend>使用する素材</legend>
+                </fieldset>
+
+                <section id="synthesis-review" class="synthesis-review" aria-labelledby="synthesis-review-title" hidden>
+                    <h3 id="synthesis-review-title">合成前確認</h3>
+                    <p id="synthesis-review-totals"></p>
+                    <div id="synthesis-review-materials"></div>
+                    <p class="synthesis-material-warning">特殊能力付きの装備も素材として消費され、合成結果によって特殊能力が失われることがあります。</p>
+                </section>
 
                 <div class="synthesis-submit-area">
 
@@ -350,6 +360,7 @@
 
                 </div>
 
+                {{ material_catalog|json_script:"synthesis-material-catalog" }}
                 {% endif %}
 
             </form>
@@ -428,227 +439,7 @@
 </div>
 
 {% endif %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-        const guaranteeCheckbox =
-            document.getElementById("use-guarantee");
-
-        const guaranteeStatus =
-            document.getElementById("guarantee-status");
-
-        if (guaranteeCheckbox && guaranteeStatus) {
-            guaranteeCheckbox.addEventListener("change", function () {
-
-                if (this.checked) {
-                    guaranteeStatus.textContent =
-                        "成功確定：保証書を1個消費し、必ず+1になります。";
-                } else {
-                    guaranteeStatus.textContent =
-                        "通常合成：装備ランクと強化値に応じた確率で抽選します。";
-                }
-
-            });
-        }
-
-        const radios = document.querySelectorAll(
-            ".synthesis-group-radio"
-        );
-
-        const submitButton = document.getElementById(
-            "synthesis-submit"
-        );
-
-        // 合成ボタンの二重送信防止
-        const synthesisForm = document.querySelector(
-            ".synthesis-form"
-        );
-
-        let synthesisSubmitting = false;
-
-        if (synthesisForm && submitButton) {
-            synthesisForm.addEventListener("submit", function (event) {
-
-                if (synthesisSubmitting) {
-                    event.preventDefault();
-                    return;
-                }
-
-                const selected = document.querySelector(
-                    ".synthesis-group-radio:checked"
-                );
-
-                if (!selected) {
-                    event.preventDefault();
-                    return;
-                }
-
-                if (
-                    Number(selected.dataset.normalCount)
-                        < Number(document.getElementById(
-                            "synthesis-count"
-                        ).value) * 3
-                    && !window.confirm(
-                        "特殊能力付き装備が素材に含まれています。合成しますか？"
-                    )
-                ) {
-                    event.preventDefault();
-                    return;
-                }
-
-                synthesisSubmitting = true;
-                submitButton.disabled = true;
-                submitButton.textContent = "合成中...";
-            });
-        }
-
-        const countInput = document.getElementById("synthesis-count");
-        const bulkControls = document.querySelector(".synthesis-bulk-controls");
-        const limitText = document.getElementById("synthesis-limit");
-        const priceText = document.querySelector(".synthesis-price strong");
-
-        function updateSelection() {
-            if (!countInput || !bulkControls) return;
-
-            const selected = document.querySelector(
-                ".synthesis-group-radio:checked"
-            );
-
-            const maxCount = selected
-                ? Math.min(10, Number(selected.dataset.max))
-                : 1;
-
-            const count = Number(countInput.value);
-            const dailyCount = Number(bulkControls.dataset.dailyCount);
-            const gold = Number(bulkControls.dataset.gold);
-            const guarantee = Number(bulkControls.dataset.guarantee);
-
-            const freeCount = Math.max(0, 3 - dailyCount);
-
-            const validCount = Number.isInteger(count)
-                && count >= 1
-                && count <= maxCount;
-
-            const cost = validCount
-                ? Math.max(0, count - freeCount) * 10
-                : 0;
-
-            countInput.max = maxCount;
-
-            let valid = Boolean(selected) && validCount;
-
-            let warning = selected
-                ? "最大 " + maxCount + " 回まで合成可能"
-                : "装備を選択してください。";
-
-            if (!validCount) {
-                warning = "1〜" + maxCount + "の整数を入力してください。";
-            } else if (cost > gold) {
-                warning = "所持Qが不足しています。";
-                valid = false;
-            } else if (
-                guaranteeCheckbox
-                && guaranteeCheckbox.checked
-                && guarantee < count
-            ) {
-                warning = "合成成功保証書が不足しています。";
-                valid = false;
-            }
-
-            limitText.textContent = warning;
-
-            if (priceText) {
-                priceText.textContent = validCount && selected
-                    ? (cost === 0 ? "無料" : cost + "Q")
-                    : "―";
-            }
-
-            if (submitButton) {
-                submitButton.disabled = !valid || synthesisSubmitting;
-
-                if (!synthesisSubmitting) {
-                    submitButton.textContent = validCount && selected
-                        ? count + "回合成する"
-                        : "合成する";
-                }
-            }
-        }
-
-        radios.forEach(function (radio) {
-            radio.addEventListener("change", function () {
-                countInput.value = "1";
-                updateSelection();
-            });
-        });
-
-        if (countInput) {
-            countInput.addEventListener("input", updateSelection);
-
-            document.getElementById("synthesis-minus")
-                .addEventListener("click", function () {
-                    countInput.value = Math.max(
-                        1,
-                        (Number(countInput.value) || 1) - 1
-                    );
-                    updateSelection();
-                });
-
-            document.getElementById("synthesis-plus")
-                .addEventListener("click", function () {
-                    countInput.value = Math.min(
-                        Number(countInput.max),
-                        (Number(countInput.value) || 0) + 1
-                    );
-                    updateSelection();
-                });
-
-            document.getElementById("synthesis-max")
-                .addEventListener("click", function () {
-                    countInput.value = countInput.max;
-                    updateSelection();
-                });
-        }
-
-        if (guaranteeCheckbox) {
-            guaranteeCheckbox.addEventListener("change", updateSelection);
-        }
-
-        // ========================================
-        // SNS共有確認
-        // ========================================
-
-        const shareModal =
-            document.getElementById(
-                "synthesis-share-modal"
-            );
-
-        const shareNoButton =
-            document.getElementById(
-                "synthesis-share-no"
-            );
-
-
-        if (
-            shareModal &&
-            shareNoButton
-        ) {
-
-            shareNoButton.addEventListener(
-                "click",
-                function () {
-
-                    shareModal.remove();
-
-                }
-            );
-
-        }
-
-
-        updateSelection();
-
-    });
-</script>
+<script src="{% static 'js/synthesis.js' %}" defer></script>
 
 
 {% endblock %}

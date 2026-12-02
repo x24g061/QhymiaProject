@@ -424,10 +424,10 @@ class ArenaBattleEngineTests(TestCase):
         ):
             engine.challenger_normal_attack()
 
-        # DEX100の1%低下 = 99
+        # DEX100の5%低下 = 95
         self.assertEqual(
             mock_hit_rate.call_args.kwargs["attacker_dex"],
-            99,
+            95,
         )
 
         # 行動後に衰弱を解除
@@ -969,7 +969,7 @@ class BattleEngineTests(TestCase):
             mock_roll.assert_called_once_with(0.5)
 
     def test_equipment_dex_down_effect(self):
-        """衰弱：2%抽選でDEXを1%低下させる"""
+        """衰弱：2%抽選でDEXを5%低下させる"""
 
         engine = BattleEngine(
             self.character,
@@ -992,7 +992,7 @@ class BattleEngineTests(TestCase):
 
             self.assertEqual(
                 engine.enemy_combatant.equipment_dex_debuff_rate,
-                0.01,
+                0.05,
             )
 
             mock_roll.assert_called_once_with(2)
@@ -1044,11 +1044,11 @@ class BattleEngineTests(TestCase):
         )
 
         # 衰弱が発動した状態を再現
-        engine.enemy_combatant.equipment_dex_debuff_rate = 0.01
+        engine.enemy_combatant.equipment_dex_debuff_rate = 0.05
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
         # 敵の攻撃処理を固定してテスト
@@ -1752,7 +1752,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
         # ========================================
@@ -1794,7 +1794,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
 

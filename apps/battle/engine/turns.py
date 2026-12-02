@@ -348,4 +348,3 @@ class BattleTurnsMixin:
             # ボスはスキル行動の終了処理で残り行動数を進める。
             if combatant.skill_actor is None:
                 combatant.tick_dex_debuff()
-            combatant.equipment_dex_debuff_rate = 0.0

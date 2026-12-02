@@ -1,3 +1,4 @@
+from apps.battle.combatants import EQUIPMENT_DEX_DEBUFF_RATE
 from apps.battle.engine.calculations import UNATTRIBUTED, get_attribute_matchup
 from apps.inventory.services import (
     get_equipment_special_multiplier,
@@ -136,8 +137,8 @@ class BattleAttacksMixin:
             and self.roll_percent(2)
         ):
             self.apply_target_debuff(
-                "equipment_dex_debuff_rate", 0.01,
-                f"{self.enemy.name}は衰弱によりDEXが1%低下！",
+                "equipment_dex_debuff_rate", EQUIPMENT_DEX_DEBUFF_RATE,
+                f"{self.enemy.name}は衰弱によりDEXが5%低下！",
             )
 
     def player_normal_attack(self):
@@ -621,30 +622,10 @@ class BattleAttacksMixin:
     def enemy_attack(self):
         """敵の通常攻撃。"""
 
-        # ===== 敵の有効DEX =====
-
-        enemy_dexterity = (
-            self.enemy.dexterity
-        )
-
-        # ===== DEX低下 =====
-        # 既存スキルと装備特殊能力のうち、
-        # 効果が強い方を優先する。
-
-        dex_debuff_rate = max(
-            self.enemy_dex_debuff_rate,
-            self.enemy_combatant.equipment_dex_debuff_rate,
-        )
-
-        if dex_debuff_rate > 0:
-            enemy_dexterity *= (
-                1.0 - dex_debuff_rate
-            )
-
         # ===== 命中率 =====
 
         hit_rate = self.calculate_hit_rate(
-            attacker_dex=enemy_dexterity,
+            attacker_dex=self.get_enemy_stat("dexterity"),
             defender_agi=self.get_player_stat(
                 "agility"
             ),

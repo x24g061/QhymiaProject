@@ -1275,6 +1275,113 @@ html[data-game-theme="dark"] .synthesis-single-warning {
     font-size: 13px;
 }
 
+.synthesis-selection-mode,
+.synthesis-material-panel,
+.synthesis-review {
+    min-inline-size: 0;
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border: 1px solid #cbd9df;
+    border-radius: 12px;
+    background: #f4f8fa;
+    color: #203f49;
+}
+
+.synthesis-selection-mode label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 16px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.synthesis-material-panel fieldset {
+    min-inline-size: 0;
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid #b9cbd3;
+    border-radius: 8px;
+}
+
+.synthesis-material-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+}
+
+.synthesis-material-slots label {
+    min-width: 0;
+}
+
+.synthesis-material-slots select {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 4px;
+    padding: 6px 8px;
+    border: 1px solid #879da7;
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.synthesis-review h3,
+.synthesis-review h4 {
+    margin: 0 0 6px;
+}
+
+.synthesis-review-batch {
+    padding: 10px 0;
+    border-top: 1px solid #b9cbd3;
+    overflow-wrap: anywhere;
+}
+
+.synthesis-review-batch ol {
+    margin: 0;
+    padding-inline-start: 1.5rem;
+}
+
+.synthesis-review-batch p,
+.synthesis-material-warning {
+    margin: 8px 0 0;
+}
+
+.synthesis-material-warning {
+    color: #8b4907;
+}
+
+html[data-game-theme="dark"] .synthesis-page :is(
+    .synthesis-selection-mode,
+    .synthesis-material-panel,
+    .synthesis-review,
+    .synthesis-bulk-controls
+) {
+    color-scheme: dark;
+    background: #182830;
+    color: #edf7fb;
+    border-color: #526771;
+}
+
+html[data-game-theme="dark"] .synthesis-material-panel :is(legend, label) {
+    color: #edf7fb;
+}
+
+html[data-game-theme="dark"] .synthesis-page :is(
+    .synthesis-material-slots select,
+    .synthesis-count-buttons input,
+    .synthesis-count-buttons button
+) {
+    background: #223640;
+    color: #edf7fb;
+    border-color: #748994;
+}
+
+html[data-game-theme="dark"] .synthesis-material-warning {
+    color: #f0c36a;
+}
+
 /* ========================================
    合成可能装備一覧のスクロール
 ======================================== */

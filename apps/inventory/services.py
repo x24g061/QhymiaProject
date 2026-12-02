@@ -89,19 +89,14 @@ def calculate_equipment_battle_power(
 # 特殊能力の抽選
 # ========================================
 
-SPECIAL_EFFECT_CHANCE = 1 / 3  # 約33.3%
+SPECIAL_EFFECT_CHANCE = 0.15
+SPECIAL_EFFECT_INHERITANCE_CHANCE = 0.50
 
 def determine_special_effect(
     equipments,
     new_level,
 ):
-    """
-    合成後の特殊能力を決定する。
-
-    ・既存の特殊能力は引き継ぐ
-    ・複数種類ある場合は1種類だけ選ぶ
-    ・未付与なら+6以上で0.1%抽選
-    """
+    """継承・全10種からの新規付与・無名を排他的に抽選する。"""
 
     existing_effects = sorted({
         equipment.special_effect
@@ -109,18 +104,30 @@ def determine_special_effect(
         if equipment.special_effect
     })
 
-    if existing_effects:
+    if not existing_effects and new_level < 6:
+        return ""
+
+    roll = random.random()
+    inheritance_chance = SPECIAL_EFFECT_INHERITANCE_CHANCE if existing_effects else 0
+    if roll < inheritance_chance:
         return random.choice(existing_effects)
+    if roll < inheritance_chance + SPECIAL_EFFECT_CHANCE:
+        return random.choice(OwnedEquipment.SpecialEffect.values)
+    return ""
 
-    if new_level < 6:
-        return ""
 
-    if random.random() >= SPECIAL_EFFECT_CHANCE:
-        return ""
-
-    return random.choice(
-        list(OwnedEquipment.SpecialEffect.values)
+def _lock_equipment_for_change(character, owned_equipment):
+    # 合成・出品と同じ順番でロックし、取得済みの素材が消費されていないか再確認する。
+    type(character).objects.select_for_update().get(pk=character.pk)
+    equipment = (
+        OwnedEquipment.objects.select_for_update(of=("self",))
+        .select_related("equipment")
+        .filter(pk=owned_equipment.pk, character=character)
+        .first()
     )
+    if equipment is None:
+        raise ValueError("この装備は所持していません。")
+    return equipment
 
 # ========================================
 # 装備する
@@ -138,14 +145,12 @@ def equip_item(
     すでに同部位の装備があれば先に外す。
     """
 
-    # 他人の装備は装着できない
-    if (
-        owned_equipment.character_id
-        != character.id
-    ):
-        raise ValueError(
-            "この装備は所持していません。"
-        )
+    owned_equipment = _lock_equipment_for_change(character, owned_equipment)
+    if MarketListing.objects.filter(
+        owned_equipment=owned_equipment,
+        status=MarketListing.Status.LISTED,
+    ).exists():
+        raise ValueError("出品中の装備は装備できません。")
 
     slot = (
         owned_equipment
@@ -202,13 +207,7 @@ def unequip_item(
     装備を外す。
     """
 
-    if (
-        owned_equipment.character_id
-        != character.id
-    ):
-        raise ValueError(
-            "この装備は所持していません。"
-        )
+    owned_equipment = _lock_equipment_for_change(character, owned_equipment)
 
     owned_equipment.is_equipped = False
 
@@ -227,7 +226,7 @@ def unequip_item(
 # 合成条件の確認
 # ========================================
 
-def validate_synthesis_equipments(equipments):
+def validate_synthesis_equipments(equipments, *, count=1):
     """
     装備合成に使う3つの装備が
     合成条件を満たしているか確認する。
@@ -237,8 +236,8 @@ def validate_synthesis_equipments(equipments):
     # 3つちょうど選択されているか
     # ========================================
 
-    if len(equipments) != 3:
-        return False, "合成には装備が3つ必要です。"
+    if len(equipments) != count * 3:
+        return False, "合成には1回につき装備が3つ必要です。"
 
     # ========================================
     # 同じ装備個体の重複を禁止
@@ -249,8 +248,8 @@ def validate_synthesis_equipments(equipments):
         for equipment in equipments
     ]
 
-    if len(set(equipment_instance_ids)) != 3:
-        return False, "異なる所持装備を3つ選んでください。"
+    if len(set(equipment_instance_ids)) != count * 3:
+        return False, "同じ所持装備は複数回選択できません。"
 
     # ========================================
     # 装備中の装備を除外
@@ -306,6 +305,30 @@ def validate_synthesis_equipments(equipments):
     # ========================================
 
     return True, ""
+
+
+def lock_synthesis_materials(character, requested_ids, *, count=1):
+    """キャラクター行のロック取得後に素材を再検証し、指定順で返す。"""
+    if len(requested_ids) != count * 3:
+        raise ValueError("合成には1回につき装備が3つ必要です。")
+    if len(set(requested_ids)) != len(requested_ids):
+        raise ValueError("同じ所持装備は複数回選択できません。")
+
+    by_id = {
+        material.pk: material
+        for material in OwnedEquipment.objects.select_for_update(of=("self",))
+        .select_related("equipment", "equipment__item")
+        .filter(pk__in=requested_ids, character=character)
+        .order_by("pk")
+    }
+    if len(by_id) != len(requested_ids):
+        raise ValueError("選択した装備はすでに消費されたか、所持していません。")
+
+    materials = [by_id[pk] for pk in requested_ids]
+    valid, message = validate_synthesis_equipments(materials, count=count)
+    if not valid:
+        raise ValueError(message)
+    return materials
 # ========================================
 # 合成失敗率
 # ========================================
@@ -478,60 +501,7 @@ def synthesize_equipments(
         .get(pk=character.pk)
     )
 
-    requested_ids = [
-        equipment.pk
-        for equipment in equipments
-    ]
-
-    if (
-        len(requested_ids) != 3
-        or len(set(requested_ids)) != 3
-    ):
-        raise ValueError(
-            "異なる所持装備を3つ選んでください。"
-        )
-
-    equipments = list(
-        OwnedEquipment.objects
-        .select_for_update()
-        .select_related(
-            "equipment",
-            "equipment__item",
-        )
-        .filter(
-            pk__in=requested_ids,
-            character=character,
-        )
-    )
-
-    if len(equipments) != 3:
-        raise ValueError(
-            "選択した装備はすでに消費されたか、"
-            "所持していません。"
-        )
-
-    # ========================================
-    # 合成条件の確認
-    # ========================================
-
-    is_valid, message = (
-        validate_synthesis_equipments(
-            equipments
-        )
-    )
-
-    if not is_valid:
-        raise ValueError(message)
-
-    # 他人の装備が混ざっていないか確認
-    if any(
-        equipment.character_id
-        != character.id
-        for equipment in equipments
-    ):
-        raise ValueError(
-            "この装備は所持していません。"
-        )
+    equipments = lock_synthesis_materials(character, [item.pk for item in equipments])
 
     # ========================================
     # 合成成功保証書の所持確認

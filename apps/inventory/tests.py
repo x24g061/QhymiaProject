@@ -1067,7 +1067,8 @@ from types import SimpleNamespace
 
 class SpecialEffectInheritanceTests(TestCase):
 
-    def test_special_effect_is_inherited(self):
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_special_effect_is_inherited(self, mock_random):
         """特殊能力付きの素材から能力を引き継ぐ"""
 
         equipments = [
@@ -1083,8 +1084,9 @@ class SpecialEffectInheritanceTests(TestCase):
 
         self.assertEqual(result, "poison")
 
-    def test_effect_is_inherited_below_plus_six(self):
-        """既存の能力は強化値に関係なく引き継ぐ"""
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_effect_is_inherited_below_plus_six(self, mock_random):
+        """継承に当選すると強化値に関係なく能力を引き継ぐ"""
 
         equipments = [
             SimpleNamespace(special_effect="agility_up"),

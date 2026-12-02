@@ -205,15 +205,15 @@ class SkillCompletionStage2Tests(TestCase):
                         self.assertEqual(target.poison_turns, ticks_left if poison else 0)
                         self.assertEqual(target.dex_debuff_rate, 0.03 if ticks_left else 0)
 
-    def test_poison_dagger_refresh_and_weaker_equipment_debuff(self):
+    def test_poison_dagger_refresh_and_purification(self):
         actor, action, target_turn, arena = self.battle("poison_dagger", "arena_challenger")
         target = arena.defender_actor
         base_dex = target.get_player_stat("dexterity")
         for _ in range(2):
             with patch.object(actor, "roll_percent", side_effect=[True, True, False, False]):
                 action()
-            target.player_combatant.equipment_dex_debuff_rate = 0.01
-            self.assertAlmostEqual(target.get_player_stat("dexterity"), base_dex * 0.97)
+            target.player_combatant.equipment_dex_debuff_rate = 0.05
+            self.assertAlmostEqual(target.get_player_stat("dexterity"), base_dex * 0.92)
             self.assertEqual(target.player_combatant.dex_debuff_turns, 5)
             target.player_combatant.sleep_turns = 1
             target_turn()
@@ -227,6 +227,61 @@ class SkillCompletionStage2Tests(TestCase):
         self.assertEqual(target.player_combatant.dex_debuff_turns, 0)
         self.assertEqual(target.player_combatant.poison_turns, 5)
         self.assertFalse(target.purification_guard)
+
+    def test_dex_debuffs_stack_and_expire_independently_in_all_routes(self):
+        gear = self.equip("dex_down")
+        boss = Enemy.objects.get(floor=10, is_boss=True)
+        for route in ROUTES:
+            with self.subTest(route=route):
+                gear.character = self.characters[1] if route == "arena_defender" else self.characters[0]
+                gear.save(update_fields=["character"])
+                # 装備はプレイヤーが発動するため、ボス経路ではボスを対象にする。
+                actor, _, target_turn, _ = self.battle(
+                    "poison_dagger", "exploration" if route == "boss" else route,
+                    boss=boss if route == "boss" else None,
+                )
+                target = actor.enemy_combatant
+                base_dex = actor.get_enemy_stat("dexterity")
+                with patch.object(actor, "roll_percent", return_value=True) as roll:
+                    actor.apply_equipment_status_effects()
+                    actor.apply_equipment_status_effects()
+                self.assertEqual(roll.call_args_list, [call(2), call(2)])
+                self.assertAlmostEqual(actor.get_enemy_stat("dexterity"), base_dex * 0.95)
+                for _ in range(2):
+                    with patch.object(actor, "roll_percent", side_effect=[True, False, False, False]):
+                        actor.skill_poison_dagger()
+                    self.assertEqual((target.dex_debuff_turns, target.dex_debuff_rate), (5, 0.03))
+
+                self.assertAlmostEqual(actor.get_enemy_stat("dexterity"), base_dex * 0.92)
+                for remaining in (4, 3, 2, 1, 0):
+                    target.sleep_turns = 1
+                    target_turn()
+                    self.assertEqual(target.dex_debuff_turns, remaining)
+                    self.assertEqual(target.equipment_dex_debuff_rate, 0)
+                    self.assertAlmostEqual(actor.get_enemy_stat("dexterity"), base_dex * (0.97 if remaining else 1))
+
+    def test_purification_removes_and_blocks_each_dex_debuff_separately(self):
+        self.equip("dex_down")
+        source, _, _, arena = self.battle("poison_dagger", "arena_challenger")
+        target = arena.defender_actor
+        combatant = target.player_combatant
+        base_dex = target.get_player_stat("dexterity")
+        for removed, remaining in (("dex_debuff_rate", 0.95), ("equipment_dex_debuff_rate", 0.97)):
+            with self.subTest(removed=removed):
+                combatant.dex_debuff_rate, combatant.dex_debuff_turns = 0.03, 5
+                combatant.equipment_dex_debuff_rate = 0.05
+                with patch("apps.battle.engine.state.random.choice", return_value=removed):
+                    target.skill_purification()
+                self.assertAlmostEqual(target.get_player_stat("dexterity"), base_dex * remaining)
+                if removed == "dex_debuff_rate":
+                    with patch.object(source, "roll_percent", side_effect=[True, False, False, False]):
+                        source.skill_poison_dagger()
+                    self.assertEqual(combatant.dex_debuff_turns, 0)
+                else:
+                    with patch.object(source, "roll_percent", return_value=True):
+                        source.apply_equipment_status_effects()
+                self.assertFalse(target.purification_guard)
+                self.assertAlmostEqual(target.get_player_stat("dexterity"), base_dex * remaining)
 
     def test_dex_debuff_still_applies_during_the_fifth_action(self):
         actor, action, target_turn, arena = self.battle("poison_dagger", "arena_challenger")
