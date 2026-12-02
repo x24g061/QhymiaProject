@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ target_character.name|default:"個人チャット" }} | Qhymia
+{% endblock %}
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/direct_chat.css' %}?v=1"
+>
+
+<div
+    id="direct-chat-app"
+    class="direct-chat-page"
+    data-target-user-id="{{ target_user.id }}"
+>
+
+    <!-- ========================================
+         ヘッダー
+    ======================================== -->
+
+    <header class="direct-chat-header">
+
+        <a
+            href="{% url 'chat:direct_chat_list' %}"
+            class="direct-chat-back"
+        >
+            ←
+        </a>
+
+
+        <div class="direct-chat-user">
+
+            {% if target_character %}
+
+                {% if target_character.character_image_path %}
+
+                <img
+                    src="{% static target_character.character_image_path %}"
+                    alt="{{ target_character.name }}"
+                    class="direct-chat-avatar"
+                >
+
+                {% endif %}
+
+
+                <div class="direct-chat-user-info">
+
+                    <strong>
+                        {{ target_character.name }}
+                    </strong>
+
+                    <span>
+                        {{ target_user.user_id }}
+                    </span>
+
+                </div>
+
+            {% else %}
+
+                <div class="direct-chat-user-info">
+
+                    <strong>
+                        {{ target_user.user_id }}
+                    </strong>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <button
+            type="button"
+            id="direct-chat-favorite"
+            class="direct-chat-favorite{% if is_favorite %} active{% endif %}"
+            data-url="{% url 'chat:toggle_direct_chat_favorite' target_user.id %}"
+            aria-label="チャットお気に入り"
+        >
+
+            <span class="favorite-icon">
+                {% if is_favorite %}
+                    ★
+                {% else %}
+                    ☆
+                {% endif %}
+            </span>
+
+        </button>
+
+    </header>
+
+
+    <!-- ========================================
+         メッセージ
+    ======================================== -->
+
+    <main
+        id="direct-chat-messages"
+        class="direct-chat-messages"
+    >
+
+        {% for chat_message in direct_messages %}
+
+        <div
+            class="
+                direct-message-row
+                {% if chat_message.sender_id == request.user.id %}
+                    own
+                {% else %}
+                    other
+                {% endif %}
+            "
+        >
+
+            {% if chat_message.sender_id != request.user.id %}
+
+                {% if target_character and target_character.character_image_path %}
+
+                <img
+                    src="{% static target_character.character_image_path %}"
+                    alt=""
+                    class="direct-message-avatar"
+                >
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <div class="direct-message-content">
+
+                <div class="direct-message-bubble">
+                    {{ chat_message.message }}
+                </div>
+
+                <time class="direct-message-time">
+                    {{ chat_message.created_at|date:"Y/m/d H:i" }}
+                </time>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div
+            id="direct-chat-empty"
+            class="direct-chat-empty"
+        >
+            <strong>
+                まだメッセージはありません
+            </strong>
+
+            <span>
+                最初のメッセージを送ってみましょう。
+            </span>
+        </div>
+
+        {% endfor %}
+
+    </main>
+
+
+    <!-- ========================================
+         入力
+    ======================================== -->
+
+    <footer class="direct-chat-input-area">
+
+        <textarea
+            id="direct-chat-input"
+            maxlength="500"
+            rows="1"
+            placeholder="メッセージを入力"
+        ></textarea>
+
+        <button
+            type="button"
+            id="direct-chat-send"
+        >
+            送信
+        </button>
+
+    </footer>
+
+
+    <div
+        id="direct-chat-error"
+        class="direct-chat-error"
+        hidden
+    ></div>
+
+</div>
+
+
+<script
+    src="{% static 'js/direct_chat.js' %}?v=1"
+></script>
+
+{% endblock %}

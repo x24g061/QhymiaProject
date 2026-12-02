@@ -114,3 +114,157 @@ class AdminSupportMessage(models.Model):
             f"{self.get_sender_type_display()}: "
             f"{self.message[:30]}"
         )
+
+        # ============================================================
+# チャット用お気に入り
+# ============================================================
+
+class DirectChatFavorite(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="direct_chat_favorites",
+    )
+
+    favorite_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="direct_chat_favorited_by",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "created_at",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "user",
+                    "favorite_user",
+                ],
+                name="unique_direct_chat_favorite",
+            ),
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.user.user_id} -> "
+            f"{self.favorite_user.user_id}"
+        )
+
+
+# ============================================================
+# プレイヤー個人チャット
+# ============================================================
+
+class DirectConversation(models.Model):
+
+    user1 = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="direct_conversations_as_user1",
+    )
+
+    user2 = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="direct_conversations_as_user2",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = [
+            "-updated_at",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "user1",
+                    "user2",
+                ],
+                name="unique_direct_conversation",
+            ),
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.user1.user_id} "
+            f"<-> "
+            f"{self.user2.user_id}"
+        )
+
+    def get_other_user(
+        self,
+        user,
+    ):
+
+        if self.user1_id == user.id:
+            return self.user2
+
+        return self.user1
+
+
+# ============================================================
+# プレイヤー個人メッセージ
+# ============================================================
+
+class DirectMessage(models.Model):
+
+    conversation = models.ForeignKey(
+        DirectConversation,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sent_direct_messages",
+    )
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="received_direct_messages",
+    )
+
+    message = models.CharField(
+        max_length=500,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    is_read = models.BooleanField(
+        default=False,
+    )
+
+    class Meta:
+        ordering = [
+            "created_at",
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.sender.user_id} -> "
+            f"{self.recipient.user_id}: "
+            f"{self.message[:20]}"
+        )

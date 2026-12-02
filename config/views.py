@@ -37,6 +37,9 @@ from apps.accounts.growth import (
 from apps.chat.models import (
     AdminSupportConversation,
     AdminSupportMessage,
+    DirectConversation,
+    DirectMessage,
+    DirectChatFavorite,
 )
 
 from apps.sns.models import Post
@@ -204,17 +207,24 @@ def player_search(request):
     )
 
 @login_required
-def player_detail(request, character_id):
-    from apps.achievements.services import get_public_title
-
-    """検索したプレイヤーのプロフィールを表示"""
+def player_detail(
+    request,
+    character_id,
+):
+    from apps.achievements.services import (
+        get_public_title,
+    )
 
     character = get_object_or_404(
-        Character,
+        Character.objects.select_related(
+            "user",
+        ),
         pk=character_id,
     )
 
-    attribute = character.get_main_attribute()
+    attribute = (
+        character.get_main_attribute()
+    )
 
     attribute_values = {
         "fire": character.fire,
@@ -225,23 +235,68 @@ def player_detail(request, character_id):
         "dark": character.dark,
     }
 
-    main_attribute_value = attribute_values.get(
-        attribute,
-        None,
+    main_attribute_value = (
+        attribute_values.get(
+            attribute,
+            None,
+        )
     )
+
+
+    # ========================================
+    # 個人チャット
+    # ========================================
+
+    target_user = character.user
+
+    is_self_profile = (
+        target_user.pk
+        == request.user.pk
+    )
+
+
+    is_chat_favorite = False
+
+    if not is_self_profile:
+
+        is_chat_favorite = (
+            DirectChatFavorite.objects
+            .filter(
+                user=request.user,
+                favorite_user=target_user,
+            )
+            .exists()
+        )
+
 
     return render(
         request,
         "profile.html",
         {
-            "character": character,
-            "is_other_profile": True,
-            "equipped_title": get_public_title(character),
-            "main_attribute_value": main_attribute_value,
+            "character":
+                character,
+
+            "is_other_profile":
+                True,
+
+            "equipped_title":
+                get_public_title(
+                    character
+                ),
+
+            "main_attribute_value":
+                main_attribute_value,
+
+            "target_user":
+                target_user,
+
+            "is_self_profile":
+                is_self_profile,
+
+            "is_chat_favorite":
+                is_chat_favorite,
         },
     )
-
-
 
 # ========================================
 
@@ -2201,6 +2256,244 @@ def home(request):
             )
         )
 
+            # ========================================
+    # ホーム：個人チャット簡易一覧
+    # ========================================
+
+    home_chat_rows = []
+
+
+    # ========================================
+    # お気に入りプレイヤー
+    # 最大3人
+    # ========================================
+
+    favorite_relations = (
+        DirectChatFavorite.objects
+        .filter(
+            user=request.user,
+        )
+        .select_related(
+            "favorite_user",
+            "favorite_user__character",
+        )
+        .order_by(
+            "created_at",
+        )[:3]
+    )
+
+
+    added_user_ids = set()
+
+
+    for favorite in favorite_relations:
+
+        favorite_user = (
+            favorite.favorite_user
+        )
+
+
+        if (
+            favorite_user.pk
+            == request.user.pk
+        ):
+            continue
+
+
+        conversation = (
+            DirectConversation.objects
+            .filter(
+                Q(
+                    user1=request.user,
+                    user2=favorite_user,
+                )
+                |
+                Q(
+                    user1=favorite_user,
+                    user2=request.user,
+                )
+            )
+            .first()
+        )
+
+
+        last_message = None
+
+        unread_count = 0
+
+
+        if conversation:
+
+            last_message = (
+                conversation.messages
+                .order_by(
+                    "-created_at",
+                )
+                .first()
+            )
+
+
+            unread_count = (
+                conversation.messages
+                .filter(
+                    recipient=request.user,
+                    is_read=False,
+                )
+                .count()
+            )
+
+
+        favorite_character = getattr(
+            favorite_user,
+            "character",
+            None,
+        )
+
+
+        home_chat_rows.append(
+            {
+                "user":
+                    favorite_user,
+
+                "character":
+                    favorite_character,
+
+                "conversation":
+                    conversation,
+
+                "last_message":
+                    last_message,
+
+                "unread_count":
+                    unread_count,
+
+                "is_favorite":
+                    True,
+            }
+        )
+
+
+        added_user_ids.add(
+            favorite_user.pk
+        )
+
+
+    # ========================================
+    # 最近話したプレイヤー
+    # お気に入りと重複させない
+    # 合計最大5人
+    # ========================================
+
+    recent_conversations = (
+        DirectConversation.objects
+        .filter(
+            Q(
+                user1=request.user,
+            )
+            |
+            Q(
+                user2=request.user,
+            )
+        )
+        .select_related(
+            "user1",
+            "user2",
+            "user1__character",
+            "user2__character",
+        )
+        .order_by(
+            "-updated_at",
+        )
+    )
+
+
+    for conversation in recent_conversations:
+
+        if len(home_chat_rows) >= 5:
+            break
+
+
+        other_user = (
+            conversation.get_other_user(
+                request.user,
+            )
+        )
+
+
+        if (
+            other_user.pk
+            in added_user_ids
+        ):
+            continue
+
+
+        other_character = getattr(
+            other_user,
+            "character",
+            None,
+        )
+
+
+        last_message = (
+            conversation.messages
+            .order_by(
+                "-created_at",
+            )
+            .first()
+        )
+
+
+        unread_count = (
+            conversation.messages
+            .filter(
+                recipient=request.user,
+                is_read=False,
+            )
+            .count()
+        )
+
+
+        home_chat_rows.append(
+            {
+                "user":
+                    other_user,
+
+                "character":
+                    other_character,
+
+                "conversation":
+                    conversation,
+
+                "last_message":
+                    last_message,
+
+                "unread_count":
+                    unread_count,
+
+                "is_favorite":
+                    False,
+            }
+        )
+
+
+        added_user_ids.add(
+            other_user.pk
+        )
+
+
+    # ========================================
+    # ホーム全体の個人チャット未読件数
+    # ========================================
+
+    direct_chat_unread_total = (
+        DirectMessage.objects
+        .filter(
+            recipient=request.user,
+            is_read=False,
+        )
+        .count()
+    )
+
 
 
 
@@ -2251,6 +2544,12 @@ def home(request):
                 1,
                 MAX_EXPLORATION_FLOOR + 1,
             ),
+
+        "home_chat_rows":
+            home_chat_rows,
+
+        "direct_chat_unread_total":
+            direct_chat_unread_total,
 
     }
 

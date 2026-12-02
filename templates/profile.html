@@ -544,9 +544,95 @@
 
                 </div>
 
+                        </section>
+
+            {% endif %}
+
+
+            <!-- ========================================
+                 個人チャット
+            ========================================= -->
+
+            {% if is_other_profile and not is_self_profile %}
+
+            <section class="profile-chat-panel">
+
+                <div class="profile-chat-panel-header">
+
+                    <div>
+                        <span class="profile-chat-panel-label">
+                            DIRECT CHAT
+                        </span>
+
+                        <h2>
+                            チャット
+                        </h2>
+                    </div>
+
+                </div>
+
+
+                <div class="profile-chat-actions">
+
+                    <a
+                        href="{% url 'chat:direct_chat' target_user.id %}"
+                        class="profile-chat-button"
+                    >
+                        <span class="profile-chat-button-icon">
+                            ✉
+                        </span>
+
+                        チャットする
+                    </a>
+
+
+                    <button
+                        type="button"
+                        id="profile-chat-favorite"
+                        class="
+                            profile-chat-favorite-button
+                            {% if is_chat_favorite %}
+                                active
+                            {% endif %}
+                        "
+                        data-url="{% url 'chat:toggle_direct_chat_favorite' target_user.id %}"
+                    >
+
+                        <span class="profile-chat-favorite-icon">
+
+                            {% if is_chat_favorite %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+
+                        </span>
+
+                        <span class="profile-chat-favorite-text">
+
+                            {% if is_chat_favorite %}
+                                お気に入り済み
+                            {% else %}
+                                お気に入り
+                            {% endif %}
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+
+                <p
+                    id="profile-chat-error"
+                    class="profile-chat-error"
+                    hidden
+                ></p>
+
             </section>
 
             {% endif %}
+
 
         </main>
 
@@ -567,6 +653,7 @@
 
 
     <script src="{% static 'js/profile.js' %}"></script>
+    <script src="{% static 'js/profile_chat.js' %}"></script>
 
 </body>
 
