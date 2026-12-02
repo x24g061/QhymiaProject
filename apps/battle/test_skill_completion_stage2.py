@@ -245,7 +245,7 @@ class SkillCompletionStage2Tests(TestCase):
                 with patch.object(actor, "roll_percent", return_value=True) as roll:
                     actor.apply_equipment_status_effects()
                     actor.apply_equipment_status_effects()
-                self.assertEqual(roll.call_args_list, [call(2), call(2)])
+                self.assertEqual(roll.call_args_list, [call(5), call(5)])
                 self.assertAlmostEqual(actor.get_enemy_stat("dexterity"), base_dex * 0.95)
                 for _ in range(2):
                     with patch.object(actor, "roll_percent", side_effect=[True, False, False, False]):
@@ -420,7 +420,7 @@ class SkillCompletionStage2Tests(TestCase):
             (1.0, "water", 0, 0, False, 120),
             (1.0, "rock", 100, 0, False, 172),
             (1.0, "rock", 0, 100, False, 120),
-            (1.0, "rock", 0, 0, True, 151),
+            (1.0, "rock", 0, 0, True, 150),  # 150 × 1.005 を切り捨て
             (1.0, "neutral", 100, 0, False, 150),
         ):
             with self.subTest(uniform=uniform, attribute=attribute, fire_affinity=fire_affinity,

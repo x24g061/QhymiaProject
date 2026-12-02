@@ -84,8 +84,9 @@ class BattleAttacksMixin:
         """
         攻撃命中時に装備の状態異常を抽選する。
 
-        毒牙：2%で毒1ターン
-        痺れ刃：0.5%で麻痺1ターン
+        毒牙：0.5%で毒1行動
+        痺れ刃：0.5%で麻痺1行動
+        衰弱：5%でDEXを5%低下、1行動
 
         既存スキルの長い状態異常は
         短い効果で上書きしない。
@@ -114,7 +115,7 @@ class BattleAttacksMixin:
         # ===== 毒牙 =====
         if (
             "poison" in equipped_effects
-            and self.roll_percent(2)
+            and self.roll_percent(0.5)
         ):
             self.apply_target_debuff(
                 "poison_turns", max(self.enemy_poison_turns, 1),
@@ -134,7 +135,7 @@ class BattleAttacksMixin:
         # ===== 衰弱 =====
         if (
             "dex_down" in equipped_effects
-            and self.roll_percent(2)
+            and self.roll_percent(5)
         ):
             self.apply_target_debuff(
                 "equipment_dex_debuff_rate", EQUIPMENT_DEX_DEBUFF_RATE,

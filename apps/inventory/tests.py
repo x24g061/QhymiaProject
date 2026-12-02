@@ -1159,7 +1159,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
             get_equipment_special_multiplier(
                 self.character, "physical_damage"
             ),
-            1.01,
+            1.005,
         )
 
     def test_different_effect_does_not_apply(self):
@@ -1186,7 +1186,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
     # ========================================================
 
     def test_same_special_effect_stacks(self):
-        """猛攻を2つ装備すると1.01の2乗が適用される"""
+        """猛攻を2つ装備すると1.005の2乗が適用される"""
 
         # 1つ目の猛攻装備
         OwnedEquipment.objects.create(
@@ -1211,8 +1211,8 @@ class EquipmentSpecialMultiplierTests(TestCase):
             "physical_damage",
         )
 
-        # 1.01 × 1.01 = 1.0201
+        # 1.005 × 1.005 = 1.010025
         self.assertAlmostEqual(
             multiplier,
-            1.0201,
+            1.010025,
         )

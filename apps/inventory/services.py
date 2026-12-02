@@ -705,8 +705,8 @@ def synthesize_equipments(
 # ========================================
 
 SPECIAL_EFFECT_MULTIPLIERS = {
-    "physical_damage": 1.01,
-    "magic_damage": 1.01,
+    "physical_damage": 1.005,
+    "magic_damage": 1.005,
     "damage_reduction": 0.99,
 }
 
