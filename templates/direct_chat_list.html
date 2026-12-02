@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+チャット一覧 | Qhymia
+{% endblock %}
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/direct_chat_list.css' %}?v=1"
+>
+
+<div class="direct-chat-list-page">
+
+    <header class="direct-chat-list-header">
+
+        <div>
+
+            <p class="direct-chat-list-label">
+                DIRECT CHAT
+            </p>
+
+            <h1>
+                チャット
+            </h1>
+
+            <p>
+                これまでの個人チャットを確認できます。
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'home' %}"
+            class="direct-chat-list-home"
+        >
+            ← ホームへ戻る
+        </a>
+
+    </header>
+
+
+    <section class="direct-chat-list-panel">
+
+        {% for row in chat_rows %}
+
+        <a
+            href="{% url 'chat:direct_chat' row.user.id %}"
+            class="direct-chat-list-item"
+        >
+
+            <div class="direct-chat-list-avatar">
+
+                {% if row.character and row.character.character_image_path %}
+
+                <img
+                    src="{% static row.character.character_image_path %}"
+                    alt="{{ row.character.name }}"
+                >
+
+                {% else %}
+
+                <span>
+                    ?
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="direct-chat-list-content">
+
+                <div class="direct-chat-list-name-row">
+
+                    <strong>
+
+                        {% if row.character %}
+
+                            {{ row.character.name }}
+
+                        {% else %}
+
+                            {{ row.user.user_id }}
+
+                        {% endif %}
+
+                    </strong>
+
+
+                    {% if row.is_favorite %}
+
+                    <span class="direct-chat-list-favorite">
+                        ★
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="direct-chat-list-preview">
+
+                    {% if row.last_message %}
+
+                        {% if row.last_message.sender_id == request.user.id %}
+
+                        <span class="direct-chat-list-own">
+                            あなた:
+                        </span>
+
+                        {% endif %}
+
+                        {{ row.last_message.message|truncatechars:50 }}
+
+                    {% else %}
+
+                        まだメッセージはありません
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="direct-chat-list-meta">
+
+                {% if row.last_message %}
+
+                <time>
+                    {{ row.last_message.created_at|date:"Y/m/d H:i" }}
+                </time>
+
+                {% endif %}
+
+
+                {% if row.unread_count > 0 %}
+
+                <span class="direct-chat-list-unread">
+                    {{ row.unread_count }}
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </a>
+
+        {% empty %}
+
+        <div class="direct-chat-list-empty">
+
+            <strong>
+                まだチャット履歴はありません
+            </strong>
+
+            <span>
+                プレイヤーと個人チャットを開始すると、ここに表示されます。
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
