@@ -82,11 +82,11 @@ class RaidBuffTests(SimpleTestCase):
         )
 
         self.assertEqual(
-            effects["defense_ignore_percent"], 50
+            effects["defense_ignore_percent"], 100
         )
 
         self.assertEqual(
-            effects["damage_percent"], 200
+            effects["damage_percent"], 150
         )
 
         self.assertEqual(
@@ -110,7 +110,7 @@ class RaidBuffTests(SimpleTestCase):
         )
 
         self.assertEqual(
-            effects["critical_rate_bonus"], 30
+            effects["critical_rate_bonus"], 60
         )
 
     def test_survival_build(self):

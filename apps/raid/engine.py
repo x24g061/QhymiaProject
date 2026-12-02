@@ -38,11 +38,12 @@ from .part_effects import (
 from .skills import RAID_SKILLS
 
 from .balance import (
-    RAID_BASE_STAT_PERCENT,
-    RAID_BASE_HP_PERCENT,
-    RAID_BASE_DAMAGE_PERCENT,
+    boost_raid_stat,
+    boost_raid_hp,
+    boost_raid_damage,
     RAID_BOSS_DEFENSE_PERCENT,
-    RAID_MIN_PLAYER_GAUGE_GAIN,
+    calculate_raid_player_gauge_gain,
+    scale_raid_boss_damage,
 )
 
 
@@ -201,10 +202,9 @@ class RaidBattleEngine(BattleEngine):
         )
 
         return (
-            base
+            boost_raid_stat(base, stat_name)
             * percent
-            * RAID_BASE_STAT_PERCENT.get(stat_name, 100)
-            / 10000
+            / 100
         )
 
     def get_player_max_hp(self):
@@ -213,10 +213,11 @@ class RaidBattleEngine(BattleEngine):
 
         return max(
             1,
-            hp
-            * self.buff_effects["max_hp_percent"]
-            * RAID_BASE_HP_PERCENT
-            // 10000,
+            int(
+                boost_raid_hp(hp)
+                * self.buff_effects["max_hp_percent"]
+                / 100
+            ),
         )
 
     # ========================================
@@ -255,6 +256,29 @@ class RaidBattleEngine(BattleEngine):
     # クリティカル率補正
     # ========================================
 
+    def adjust_target_hit_rate(self, hit_rate):
+
+        rate = super().adjust_target_hit_rate(
+            hit_rate
+        )
+
+        return min(
+            99,
+            rate + self.buff_effects["hit_rate_bonus"],
+        )
+
+    def calculate_critical_multiplier(self, luck):
+
+        multiplier = (
+            super().calculate_critical_multiplier(luck)
+        )
+
+        return (
+            multiplier
+            * self.buff_effects["critical_damage_percent"]
+            / 100
+        )
+
     def calculate_critical_rate(
         self,
         attacker_luck,
@@ -289,13 +313,12 @@ class RaidBattleEngine(BattleEngine):
 
         damage = max(
             1,
-            int(damage)
+            int(boost_raid_damage(damage))
             * self.buff_effects["damage_percent"]
             * self.part_effects[
                 "damage_taken_percent"
             ]
-            * RAID_BASE_DAMAGE_PERCENT
-            // 1000000,
+            // 10000,
         )
 
         # 理外結界
@@ -330,6 +353,113 @@ class RaidBattleEngine(BattleEngine):
         # レイドボスには装備由来の
         # 毒・麻痺・衰弱を付与しない。
         return
+
+    def log_boss_status_immunity(self, status_name):
+
+        self.logs.append(
+            f"{self.enemy.name}は"
+            f"完全耐性により{status_name}を無効化した！"
+        )
+
+    def skill_sleep_arrow(self):
+
+        hit = self.player_physical_skill_hit(
+            skill_name="睡眠矢",
+            base_damage=(
+                self.get_player_stat("strength") * 1.8
+            ),
+            attribute="water",
+        )
+
+        if hit and self.enemy_hp > 0:
+            if self.roll_percent(35):
+                self.log_boss_status_immunity("睡眠")
+
+    def skill_poison_arrow(self):
+
+        hit = self.player_physical_skill_hit(
+            skill_name="毒矢",
+            base_damage=(
+                self.get_player_stat("strength") * 1.5
+            ),
+            attribute="dark",
+        )
+
+        if hit and self.enemy_hp > 0:
+            if self.roll_percent(50):
+                self.log_boss_status_immunity("毒")
+
+    def skill_poison_dagger(self):
+
+        hit = self.player_physical_skill_hit(
+            skill_name="ポイズンダガー",
+            base_damage=(
+                self.get_player_stat("strength") * 1.2
+            ),
+            attribute="grass",
+        )
+
+        if not hit or self.enemy_hp <= 0:
+            return
+
+        self.log_boss_status_immunity("DEX低下")
+
+        if self.roll_percent(60):
+            self.log_boss_status_immunity("毒")
+
+    def skill_judgement(self):
+
+        hit = self.player_magic_skill_hit(
+            skill_name="ジャッジメント",
+            base_damage=(
+                self.get_player_stat("intelligence")
+                * 2.0
+                * random.uniform(0.75, 1.0)
+            ),
+            attribute="fire",
+        )
+
+        if hit and self.enemy_hp > 0:
+            if self.roll_percent(50):
+                self.log_boss_status_immunity("麻痺")
+
+    def skill_purification(self):
+
+        had_chrono = self.chrono_ticks > 0
+
+        self.chrono_ticks = 0
+        self.purification_guard = True
+
+        if had_chrono:
+
+            self.logs.append(
+                "浄化！ 時空侵蝕を解除した！"
+            )
+
+        else:
+
+            self.logs.append("浄化！")
+
+        self.logs.append(
+            "次に受ける時空侵蝕を"
+            "1回無効化する！"
+        )
+
+    def skill_flashbang(self):
+
+        if self.enemy_hp <= 0:
+            return
+
+        self.logs.append("フラッシュバング！")
+
+        if self.roll_percent(50):
+            # 既存スキルと乱数消費を揃える。
+            random.randint(1, 3)
+            self.log_boss_status_immunity("麻痺")
+        else:
+            self.logs.append(
+                f"{self.enemy.name}には効かなかった！"
+            )
 
     def clear_boss_status(self):
 
@@ -466,6 +596,9 @@ class RaidBattleEngine(BattleEngine):
                     f"{skill_name}！ しかし攻撃は外れた！"
                 )
                 return
+
+            # レイド専用攻撃ダメージ補正
+            damage = scale_raid_boss_damage(damage)
 
             if (
                 not magic
@@ -669,6 +802,17 @@ class RaidBattleEngine(BattleEngine):
 
             else:
 
+                if self.purification_guard:
+
+                    self.purification_guard = False
+
+                    self.logs.append(
+                        "浄化の効果により"
+                        "時空侵蝕を無効化！"
+                    )
+
+                    return
+
                 self.player_initiative *= 0.5
                 self.chrono_ticks = 3
 
@@ -762,14 +906,11 @@ class RaidBattleEngine(BattleEngine):
             player_before = self.player_initiative
             enemy_before = self.enemy_initiative
 
-            player_gain = calculate_gauge_gain(
-                player_agi,
-                reference_agi,
-            )
-
-            player_gain = max(
-                RAID_MIN_PLAYER_GAUGE_GAIN,
-                player_gain,
+            player_gain = (
+                calculate_raid_player_gauge_gain(
+                    player_agi,
+                    reference_agi,
+                )
             )
 
             enemy_gain = calculate_gauge_gain(

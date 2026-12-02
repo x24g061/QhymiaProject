@@ -40,7 +40,7 @@ RAID_BUFFS = {
         code="godspeed",
         name="神速の刻印",
         category="speed",
-        description="AGIが3倍になる。",
+        description="AGIが3倍になり、命中率が25ポイント上昇する。",
     ),
 
     "immortal_body": RaidBuff(
@@ -54,14 +54,14 @@ RAID_BUFFS = {
         code="abyss_eye",
         name="深淵の眼",
         category="attack",
-        description="敵の防御力を50%無視する。",
+        description="敵の物理・魔法防御力を100%無視する。",
     ),
 
     "fortune": RaidBuff(
         code="fortune",
         name="運命の寵愛",
         category="special",
-        description="クリティカル率が30ポイント上昇する。",
+        description="クリティカル率が60ポイント上昇し、会心威力が1.5倍になる。",
     ),
 
     "life_cycle": RaidBuff(
@@ -75,7 +75,7 @@ RAID_BUFFS = {
         code="limit_break",
         name="限界突破",
         category="attack",
-        description="最終与ダメージが2倍になる。",
+        description="最終与ダメージが1.5倍になる。",
     ),
 
     "soul_echo": RaidBuff(
@@ -148,16 +148,22 @@ def get_raid_buff_effects(buff_codes):
             400 if "immortal_body" in selected else 100,
 
         "defense_ignore_percent":
-            50 if "abyss_eye" in selected else 0,
+            100 if "abyss_eye" in selected else 0,
 
         "critical_rate_bonus":
-            30 if "fortune" in selected else 0,
+            60 if "fortune" in selected else 0,
+
+        "hit_rate_bonus":
+            25 if "godspeed" in selected else 0,
+
+        "critical_damage_percent":
+            150 if "fortune" in selected else 100,
 
         "heal_per_action_percent":
             20 if "life_cycle" in selected else 0,
 
         "damage_percent":
-            200 if "limit_break" in selected else 100,
+            150 if "limit_break" in selected else 100,
 
         "revive_count":
             1 if "soul_echo" in selected else 0,
