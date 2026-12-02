@@ -390,11 +390,13 @@ def create_equipment_listing(
     # 所持装備取得・ロック
     # ========================================================
 
+    # 装備変更・合成と同じ順番でロックする。
+    character = Character.objects.select_for_update().get(pk=character.pk)
     try:
 
         owned_equipment = (
             OwnedEquipment.objects
-            .select_for_update()
+            .select_for_update(of=("self",))
             .select_related(
                 "equipment",
                 "equipment__item",

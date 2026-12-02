@@ -424,10 +424,10 @@ class ArenaBattleEngineTests(TestCase):
         ):
             engine.challenger_normal_attack()
 
-        # DEX100の1%低下 = 99
+        # DEX100の5%低下 = 95
         self.assertEqual(
             mock_hit_rate.call_args.kwargs["attacker_dex"],
-            99,
+            95,
         )
 
         # 行動後に衰弱を解除
@@ -716,6 +716,7 @@ class ArenaBattleEngineTests(TestCase):
         attacker_multiplier=1.0,
         defender_multiplier=1.0,
         defender_attacks=False,
+        base_damage=100,
     ):
         """闘技場のダメージを固定条件で計算する"""
 
@@ -737,15 +738,15 @@ class ArenaBattleEngineTests(TestCase):
 
         with (
             # HP下限の影響を除き、特殊能力倍率による差だけを検証する。
-            patch.object(engine.challenger_combatant, "hp", 200),
-            patch.object(engine.defender_combatant, "hp", 200),
+            patch.object(engine.challenger_combatant, "hp", base_damage + 100),
+            patch.object(engine.defender_combatant, "hp", base_damage + 100),
             patch(
                 "apps.battle.arena_engine.roll_percent",
                 side_effect=[True, False],
             ),
             patch(
                 "apps.battle.arena_engine.calculate_physical_damage",
-                return_value=100,
+                return_value=base_damage,
             ),
             patch(
                 "apps.battle.arena_engine.apply_character_damage_race_bonus",
@@ -796,16 +797,17 @@ class ArenaBattleEngineTests(TestCase):
     # ========================================
 
     def test_arena_challenger_physical_special_effect(self):
-        """挑戦者の猛攻で与ダメージが1%増加する"""
+        """挑戦者の猛攻で与ダメージが0.5%増加する"""
 
-        normal_damage = self._get_arena_special_effect_damage()
+        normal_damage = self._get_arena_special_effect_damage(base_damage=250)
 
         special_damage = self._get_arena_special_effect_damage(
-            attacker_multiplier=1.01,
+            attacker_multiplier=1.005,
+            base_damage=250,
         )
 
-        self.assertEqual(normal_damage, 100)
-        self.assertEqual(special_damage, 101)
+        self.assertEqual(normal_damage, 250)
+        self.assertEqual(special_damage, 251)
 
     # ========================================
     # テスト2：防衛者の堅守
@@ -828,19 +830,21 @@ class ArenaBattleEngineTests(TestCase):
     # ========================================
 
     def test_arena_defender_physical_special_effect(self):
-        """防衛者の猛攻でも与ダメージが1%増加する"""
+        """防衛者の猛攻でも与ダメージが0.5%増加する"""
 
         normal_damage = self._get_arena_special_effect_damage(
             defender_attacks=True,
+            base_damage=250,
         )
 
         special_damage = self._get_arena_special_effect_damage(
-            attacker_multiplier=1.01,
+            attacker_multiplier=1.005,
             defender_attacks=True,
+            base_damage=250,
         )
 
-        self.assertEqual(normal_damage, 100)
-        self.assertEqual(special_damage, 101)
+        self.assertEqual(normal_damage, 250)
+        self.assertEqual(special_damage, 251)
 
     # ========================================
     # テスト4：挑戦者の堅守
@@ -911,7 +915,7 @@ class BattleEngineTests(TestCase):
     # ========================================================
 
     def test_equipment_poison_effect(self):
-        """毒牙：2%抽選で毒1ターンを付与する"""
+        """毒牙：0.5%抽選で毒1ターンを付与する"""
 
         engine = BattleEngine(
             self.character,
@@ -937,7 +941,7 @@ class BattleEngineTests(TestCase):
                 1,
             )
 
-            mock_roll.assert_called_once_with(2)
+            mock_roll.assert_called_once_with(0.5)
 
     def test_equipment_paralysis_effect(self):
         """痺れ刃：0.5%抽選で麻痺1ターンを付与する"""
@@ -969,7 +973,7 @@ class BattleEngineTests(TestCase):
             mock_roll.assert_called_once_with(0.5)
 
     def test_equipment_dex_down_effect(self):
-        """衰弱：2%抽選でDEXを1%低下させる"""
+        """衰弱：5%抽選でDEXを5%低下させる"""
 
         engine = BattleEngine(
             self.character,
@@ -992,10 +996,10 @@ class BattleEngineTests(TestCase):
 
             self.assertEqual(
                 engine.enemy_combatant.equipment_dex_debuff_rate,
-                0.01,
+                0.05,
             )
 
-            mock_roll.assert_called_once_with(2)
+            mock_roll.assert_called_once_with(5)
 
     def test_equipment_status_does_not_overwrite_longer_effect(self):
         """毒牙・痺れ刃は長い状態異常を上書きしない"""
@@ -1044,11 +1048,11 @@ class BattleEngineTests(TestCase):
         )
 
         # 衰弱が発動した状態を再現
-        engine.enemy_combatant.equipment_dex_debuff_rate = 0.01
+        engine.enemy_combatant.equipment_dex_debuff_rate = 0.05
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
         # 敵の攻撃処理を固定してテスト
@@ -1063,7 +1067,7 @@ class BattleEngineTests(TestCase):
 
 
     def test_physical_special_effect_increases_normal_attack_damage(self):
-        """猛攻によって通常攻撃の最終ダメージが1%増加する"""
+        """猛攻によって通常攻撃の最終ダメージが0.5%増加する"""
 
         engine = self.engine
         engine.enemy_hp = 500
@@ -1077,7 +1081,7 @@ class BattleEngineTests(TestCase):
             patch.object(
                 engine,
                 "apply_player_damage_race_bonus",
-                return_value=100,
+                return_value=250,
             ),
             patch.object(
                 engine,
@@ -1085,14 +1089,14 @@ class BattleEngineTests(TestCase):
             ),
             patch(
                 "apps.battle.engine.attacks.get_equipment_special_multiplier",
-                return_value=1.01,
+                return_value=1.005,
             ) as mock_multiplier,
         ):
             engine.player_normal_attack()
 
         self.assertEqual(
             engine.enemy_hp,
-            399,
+            249,
         )
 
         mock_multiplier.assert_called_once_with(
@@ -1101,7 +1105,7 @@ class BattleEngineTests(TestCase):
         )
 
     def test_magic_special_effect_increases_damage(self):
-        """魔導によって魔法ダメージが1%増加する"""
+        """魔導によって魔法ダメージが0.5%増加する"""
 
         engine = self.engine
         engine.enemy_hp = 500
@@ -1120,7 +1124,7 @@ class BattleEngineTests(TestCase):
             patch.object(
                 engine,
                 "apply_player_damage_race_bonus",
-                return_value=100,
+                return_value=250,
             ),
             patch.object(
                 engine,
@@ -1128,7 +1132,7 @@ class BattleEngineTests(TestCase):
             ),
             patch(
                 "apps.battle.engine.attacks.get_equipment_special_multiplier",
-                return_value=1.01,
+                return_value=1.005,
             ) as mock_multiplier,
         ):
             result = engine.player_magic_skill_hit(
@@ -1139,8 +1143,8 @@ class BattleEngineTests(TestCase):
 
         self.assertTrue(result)
 
-        # 100 × 1.01 = 101
-        self.assertEqual(engine.enemy_hp, 399)
+        # 250 × 1.005 = 251.25 を切り捨て
+        self.assertEqual(engine.enemy_hp, 249)
 
         mock_multiplier.assert_called_once_with(
             self.character,
@@ -1188,7 +1192,7 @@ class BattleEngineTests(TestCase):
 
 
     def test_physical_special_effect_increases_skill_damage(self):
-        """猛攻によって物理スキルのダメージが1%増加する"""
+        """猛攻によって物理スキルのダメージが0.5%増加する"""
 
         engine = self.engine
         engine.enemy_hp = 500
@@ -1207,7 +1211,7 @@ class BattleEngineTests(TestCase):
             patch.object(
                 engine,
                 "apply_player_damage_race_bonus",
-                return_value=100,
+                return_value=250,
             ),
             patch.object(
                 engine,
@@ -1215,7 +1219,7 @@ class BattleEngineTests(TestCase):
             ),
             patch(
                 "apps.battle.engine.attacks.get_equipment_special_multiplier",
-                return_value=1.01,
+                return_value=1.005,
             ) as mock_multiplier,
         ):
             result = engine.player_physical_skill_hit(
@@ -1227,10 +1231,10 @@ class BattleEngineTests(TestCase):
 
         self.assertTrue(result)
 
-        # 100 × 1.01 = 101ダメージ
+        # 250 × 1.005 = 251.25 を切り捨て
         self.assertEqual(
             engine.enemy_hp,
-            399,
+            249,
         )
 
         mock_multiplier.assert_called_once_with(
@@ -1285,7 +1289,7 @@ class BattleEngineTests(TestCase):
                 patch.object(
                     engine,
                     "apply_player_damage_race_bonus",
-                    return_value=100,
+                    return_value=250,
                 ),
                 patch.object(
                     engine,
@@ -1297,19 +1301,19 @@ class BattleEngineTests(TestCase):
             return 500 - engine.enemy_hp
 
         # 所持しているだけでは補正なし
-        self.assertEqual(attack_damage(), 100)
+        self.assertEqual(attack_damage(), 250)
 
-        # 装備すると1%増加
+        # 装備すると0.5%増加
         owned.is_equipped = True
         owned.save(update_fields=["is_equipped"])
 
-        self.assertEqual(attack_damage(), 101)
+        self.assertEqual(attack_damage(), 251)
 
         # 外すと元に戻る
         owned.is_equipped = False
         owned.save(update_fields=["is_equipped"])
 
-        self.assertEqual(attack_damage(), 100)
+        self.assertEqual(attack_damage(), 250)
 
 
     def test_equipped_magic_effect_changes_actual_damage(self):
@@ -1350,7 +1354,7 @@ class BattleEngineTests(TestCase):
                 patch.object(
                     engine,
                     "apply_player_damage_race_bonus",
-                    return_value=100,
+                    return_value=250,
                 ),
                 patch.object(engine, "apply_equipment_status_effects"),
             ):
@@ -1363,15 +1367,15 @@ class BattleEngineTests(TestCase):
             self.assertTrue(result)
             return 500 - engine.enemy_hp
 
-        self.assertEqual(attack_damage(), 100)
+        self.assertEqual(attack_damage(), 250)
 
         owned.is_equipped = True
         owned.save(update_fields=["is_equipped"])
-        self.assertEqual(attack_damage(), 101)
+        self.assertEqual(attack_damage(), 251)
 
         owned.is_equipped = False
         owned.save(update_fields=["is_equipped"])
-        self.assertEqual(attack_damage(), 100)
+        self.assertEqual(attack_damage(), 250)
 
     def test_equipped_defense_effect_changes_actual_damage(self):
         """堅守の装備状態が被ダメージに反映される"""
@@ -1488,7 +1492,7 @@ class BattleEngineTests(TestCase):
                 get_character_base_combat_stat(
                     self.character, "agility"
                 ),
-                base_agi * 1.01,
+                base_agi * 1.005,
             )
 
             # 幸運の特殊能力に変更
@@ -1514,7 +1518,7 @@ class BattleEngineTests(TestCase):
             )
 
     def test_equipment_max_hp_and_mp_special_effects(self):
-        """生命・精神が最大HP・MPを1%増加させる"""
+        """生命で最大HPが0.5%、精神で最大MPが1%増加する"""
 
         import math
 
@@ -1524,7 +1528,7 @@ class BattleEngineTests(TestCase):
         from apps.inventory.models import Item, Equipment, OwnedEquipment
 
         # 数値を分かりやすく固定
-        self.character.max_hp = 100
+        self.character.max_hp = 1000
         self.character.max_mp = 100
         self.character.save(update_fields=["max_hp", "max_mp"])
 
@@ -1549,7 +1553,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             get_character_battle_max_resource(self.character, "hp"),
-            100,
+            1000,
         )
 
         owned.is_equipped = True
@@ -1557,7 +1561,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             get_character_battle_max_resource(self.character, "hp"),
-            math.ceil(100 * 1.01),
+            math.ceil(1000 * 1.005),
         )
 
         owned.special_effect = "max_mp_up"
@@ -1752,7 +1756,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
         # ========================================
@@ -1794,7 +1798,7 @@ class BattleEngineTests(TestCase):
 
         self.assertEqual(
             engine.enemy_combatant.equipment_dex_debuff_rate,
-            0.01,
+            0.05,
         )
 
 

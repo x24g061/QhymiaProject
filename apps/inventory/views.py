@@ -26,6 +26,7 @@ from .models import (
 )
 from .services import (
     equip_item,
+    lock_synthesis_materials,
     synthesize_equipments,
     unequip_item,
 )
@@ -242,6 +243,18 @@ def inventory(request):
 # 装備合成
 # ============================================================
 
+def _parse_synthesis_material_ids(raw_ids):
+    if any(
+        not value.isascii()
+        or not value.isdecimal()
+        or len(value) > 19
+        or not 0 < int(value) < 2**63
+        for value in raw_ids
+    ):
+        raise ValueError("装備の選択が不正です。")
+    return [int(value) for value in raw_ids]
+
+
 @login_required
 def synthesis(request):
     """
@@ -289,33 +302,25 @@ def synthesis(request):
                 if not 1 <= count <= 10:
                     raise ValueError("合成回数は1〜10回で指定してください。")
 
-                if len(selected_materials) != 1 or selected_ids:
+                mode = request.POST.get("material_mode", "auto")
+                if mode == "individual" and not selected_materials:
+                    raw_ids = selected_ids
+                    if len(raw_ids) != count * 3:
+                        raise ValueError("合成には1回につき装備が3つ必要です。")
+                    expected_group = request.POST.get("material_group", "")
+                    expected_effects = request.POST.getlist("material_effects")
+                    if len(expected_effects) != count * 3:
+                        raise ValueError("素材の特殊能力を確認してから合成してください。")
+                elif mode == "auto" and len(selected_materials) == 1 and not selected_ids:
+                    raw_ids = selected_materials[0].split(",", 30)
+                else:
                     raise ValueError("装備の選択が不正です。")
 
-                raw_ids = selected_materials[0].split(",")
-
-                if (
-                    len(raw_ids) > 30
-                    or any(
-                        not value.isascii()
-                        or not value.isdecimal()
-                        or len(value) > 19
-                        or not 0 < int(value) < 2**63
-                        for value in raw_ids
-                    )
-                ):
+                if len(raw_ids) > 30:
                     raise ValueError("装備の選択が不正です。")
-
-                material_ids = [
-                    int(value)
-                    for value in raw_ids[:count * 3]
-                ]
-
-                if (
-                    len(material_ids) != count * 3
-                    or len(set(material_ids)) != count * 3
-                ):
-                    raise ValueError("合成素材が不足しています。")
+                material_ids = _parse_synthesis_material_ids(raw_ids)
+                if mode == "auto":
+                    material_ids = material_ids[:count * 3]
 
                 use_guarantee = (
                     request.POST.get("use_guarantee") == "on"
@@ -330,33 +335,17 @@ def synthesis(request):
                         .get(pk=character.pk)
                     )
 
-                    materials = list(
-                        OwnedEquipment.objects
-                        .select_for_update()
-                        .select_related("equipment", "equipment__item")
-                        .filter(
-                            character=locked_character,
-                            pk__in=material_ids,
-                            is_equipped=False,
-                        )
+                    materials = lock_synthesis_materials(
+                        locked_character, material_ids, count=count,
                     )
 
-                    if len(materials) != count * 3:
-                        raise ValueError("合成可能な素材が不足しています。")
-
-                    if MarketListing.objects.filter(
-                        owned_equipment_id__in=material_ids,
-                        status=MarketListing.Status.LISTED,
-                    ).exists():
-                        raise ValueError("出品中の装備は合成できません。")
-
-                    groups = {
-                        (item.equipment_id, item.enhancement_level)
-                        for item in materials
-                    }
-
-                    if len(groups) != 1:
-                        raise ValueError("同じ装備・同じ強化値を選択してください。")
+                    if mode == "individual":
+                        first = materials[0]
+                        if (
+                            expected_group != f"{first.equipment_id}:{first.enhancement_level}"
+                            or expected_effects != [item.special_effect for item in materials]
+                        ):
+                            raise ValueError("選択した素材が変更されています。素材を選び直してください。")
 
                     locked_character.reset_daily_synthesis_count_if_needed()
 
@@ -366,6 +355,10 @@ def synthesis(request):
                     )
 
                     total_cost = max(0, count - free_count) * 10
+
+                    confirmed_cost = request.POST.get("confirmed_cost")
+                    if confirmed_cost is not None and confirmed_cost != str(total_cost):
+                        raise ValueError("合成料金が変わりました。消費Qを確認してください。")
 
                     if locked_character.gold < total_cost:
                         raise ValueError("合成に必要なQが不足しています。")
@@ -384,22 +377,10 @@ def synthesis(request):
                         if not guarantee or guarantee.quantity < count:
                             raise ValueError("合成成功保証書が不足しています。")
 
-                    material_map = {
-                        item.pk: item for item in materials
-                    }
-
-                    # 画面表示時に確定した素材だけを使用する
-                    for index in range(count):
-                        batch_ids = material_ids[index * 3:index * 3 + 3]
-
-                        batch = [
-                            material_map[pk]
-                            for pk in batch_ids
-                        ]
-
+                    for offset in range(0, len(materials), 3):
                         result = synthesize_equipments(
                             locked_character,
-                            batch,
+                            materials[offset:offset + 3],
                             use_guarantee=use_guarantee,
                         )
 
@@ -481,27 +462,16 @@ def synthesis(request):
 
             return redirect("inventory:synthesis")
 
+        if request.POST.get("material_mode") not in (None, "auto"):
+            messages.error(request, "装備の選択が不正です。")
+            return redirect("inventory:synthesis")
+
         if selected_materials:
             if len(selected_materials) != 1 or selected_ids:
                 messages.error(request, "装備の選択が不正です。")
                 return redirect("inventory:synthesis")
 
             selected_ids = selected_materials[0].split(",")
-
-            if (
-                len(selected_ids) != 3
-                or any(
-                    not value.isascii()
-                    or not value.isdecimal()
-                    or len(value) > 19
-                    or not 0 < int(value) < 2**63
-                    for value in selected_ids
-                )
-            ):
-                messages.error(request, "装備の選択が不正です。")
-                return redirect("inventory:synthesis")
-
-            selected_ids = [int(value) for value in selected_ids]
 
         # 3つ選択されているか確認
         if len(selected_ids) != 3:
@@ -515,6 +485,11 @@ def synthesis(request):
                 "inventory:synthesis"
             )
 
+        try:
+            selected_ids = _parse_synthesis_material_ids(selected_ids)
+        except ValueError as error:
+            messages.error(request, str(error))
+            return redirect("inventory:synthesis")
 
         # ====================================================
         # 自分が所持している装備だけ取得
@@ -804,6 +779,7 @@ def synthesis(request):
     # ========================================================
 
     synthesis_groups = []
+    material_catalog = {}
 
     for (equipment_id, level), group in grouped_equipments.items():
 
@@ -827,20 +803,24 @@ def synthesis(request):
             str(owned.pk) for owned in materials
         )
 
-        selected_effects = [
-            owned.get_special_effect_display()
-            for owned in materials
-            if owned.special_effect
-        ]
+        group_key = f"{equipment_id}:{level}"
+        material_catalog[group_key] = {
+            "name": equipment.item.name,
+            "level": level,
+            "materials": [
+                {
+                    "id": str(owned.pk),
+                    "effect": owned.special_effect,
+                    "effectLabel": owned.get_special_effect_display() if owned.special_effect else "無名",
+                }
+                for owned in group
+            ],
+        }
 
         synthesis_groups.append({
             "max_synthesis_count": min(10, len(group) // 3),
-            "normal_material_count": sum(
-                1 for owned in materials
-                if not owned.special_effect
-            ),
+            "key": group_key,
             "selected_material_ids": selected_material_ids,
-            "selected_effects": selected_effects,
             "equipment_id": equipment_id,
             "equipment": equipment,
             "level": level,
@@ -855,9 +835,10 @@ def synthesis(request):
     # 次回の合成料金
     # ========================================================
 
-    synthesis_cost = (
-        character.get_synthesis_cost()
+    daily_synthesis_count = (
+        character.daily_synthesis_count if character.last_synthesis_date == timezone.localdate() else 0
     )
+    synthesis_cost = 0 if daily_synthesis_count < 3 else 10
 
     # ========================================================
     # SNS共有確認
@@ -904,6 +885,8 @@ def synthesis(request):
 
             "synthesis_groups":
                 synthesis_groups,
+            "material_catalog": material_catalog,
+            "daily_synthesis_count": daily_synthesis_count,
 
             "synthesis_cost":
                 synthesis_cost,
@@ -944,10 +927,11 @@ def equip_equipment(
         )
     )
 
-    equip_item(
-        character,
-        owned_equipment,
-    )
+    try:
+        equip_item(character, owned_equipment)
+    except ValueError as error:
+        messages.error(request, str(error))
+        return redirect("inventory:inventory")
 
     messages.success(
         request,
@@ -990,10 +974,11 @@ def unequip_equipment(
         )
     )
 
-    unequip_item(
-        character,
-        owned_equipment,
-    )
+    try:
+        unequip_item(character, owned_equipment)
+    except ValueError as error:
+        messages.error(request, str(error))
+        return redirect("inventory:inventory")
 
     messages.success(
         request,

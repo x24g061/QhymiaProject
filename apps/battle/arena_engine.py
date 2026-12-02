@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from apps.battle.services import BattleEngine
-from apps.battle.combatants import PlayerCombatant
+from apps.battle.combatants import EQUIPMENT_DEX_DEBUFF_RATE, PlayerCombatant
 from apps.battle.timeline import arena_turn_snapshot
 from apps.battle.initiative import calculate_gauge_gain, action_priority
 from apps.inventory.services import get_equipment_special_multiplier
@@ -33,7 +33,9 @@ class ArenaStatus:
         return int(bool(value)) if key == "dex_down" else value
 
     def __setitem__(self, key, value):
-        setattr(self.combatant, self.fields[key], 0.01 if key == "dex_down" and value else value)
+        if key == "dex_down" and value:
+            value = EQUIPMENT_DEX_DEBUFF_RATE
+        setattr(self.combatant, self.fields[key], value)
 
 
 class ArenaSkillActor(BattleEngine):
@@ -174,12 +176,9 @@ class ArenaBattleEngine:
 
     def take_turn(self, combatant):
         actor = combatant.skill_actor
-        try:
-            code = actor.player_turn()
-            actor.finish_player_action(code)
-            return code
-        finally:
-            combatant.equipment_dex_debuff_rate = 0.0
+        code = actor.player_turn()
+        actor.finish_player_action(code)
+        return code
 
     def challenger_turn(self):
         return self.take_turn(self.challenger_combatant)
@@ -198,7 +197,6 @@ class ArenaBattleEngine:
         else:
             code = "skip"
         actor.finish_player_action(code)
-        attacker_combatant.equipment_dex_debuff_rate = 0.0
         damage = max(0, before - defender_combatant.hp)
         return {"hit": damage > 0, "damage": damage,
                 "critical": any("クリティカル" in log for log in self.logs[log_start:])}

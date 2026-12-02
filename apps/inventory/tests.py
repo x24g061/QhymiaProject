@@ -1067,7 +1067,8 @@ from types import SimpleNamespace
 
 class SpecialEffectInheritanceTests(TestCase):
 
-    def test_special_effect_is_inherited(self):
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_special_effect_is_inherited(self, mock_random):
         """特殊能力付きの素材から能力を引き継ぐ"""
 
         equipments = [
@@ -1083,8 +1084,9 @@ class SpecialEffectInheritanceTests(TestCase):
 
         self.assertEqual(result, "poison")
 
-    def test_effect_is_inherited_below_plus_six(self):
-        """既存の能力は強化値に関係なく引き継ぐ"""
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_effect_is_inherited_below_plus_six(self, mock_random):
+        """継承に当選すると強化値に関係なく能力を引き継ぐ"""
 
         equipments = [
             SimpleNamespace(special_effect="agility_up"),
@@ -1157,7 +1159,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
             get_equipment_special_multiplier(
                 self.character, "physical_damage"
             ),
-            1.01,
+            1.005,
         )
 
     def test_different_effect_does_not_apply(self):
@@ -1184,7 +1186,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
     # ========================================================
 
     def test_same_special_effect_stacks(self):
-        """猛攻を2つ装備すると1.01の2乗が適用される"""
+        """猛攻を2つ装備すると1.005の2乗が適用される"""
 
         # 1つ目の猛攻装備
         OwnedEquipment.objects.create(
@@ -1209,8 +1211,8 @@ class EquipmentSpecialMultiplierTests(TestCase):
             "physical_damage",
         )
 
-        # 1.01 × 1.01 = 1.0201
+        # 1.005 × 1.005 = 1.010025
         self.assertAlmostEqual(
             multiplier,
-            1.0201,
+            1.010025,
         )

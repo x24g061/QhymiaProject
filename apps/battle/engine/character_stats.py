@@ -110,26 +110,22 @@ def get_character_base_combat_stat(
     # 装備特殊能力によるステータス補正
     # ========================================
 
-    special_effect_codes = {
-        "agility": "agility_up",
-        "luck": "luck_up",
+    special_effects = {
+        "agility": ("agility_up", 1.005),
+        "luck": ("luck_up", 1.01),
     }
 
-    effect_code = special_effect_codes.get(
-        stat_name
-    )
-
-    if effect_code:
+    if stat_name in special_effects:
         from apps.inventory.models import OwnedEquipment
 
+        effect_code, multiplier = special_effects[stat_name]
         effect_count = OwnedEquipment.objects.filter(
             character=character,
             is_equipped=True,
             special_effect=effect_code,
         ).count()
 
-        # 1個につき+1%、複数なら重複適用
-        value *= 1.01 ** effect_count
+        value *= multiplier ** effect_count
 
     # ========================================
     # 常時発動型の種族補正
@@ -381,7 +377,8 @@ def get_character_battle_max_resource(
     戦闘中の最大HP・MPを計算する。
 
     プリースト：+5%
-    生命・精神：装備1個につき+1%
+    生命：装備1個につき最大HP+0.5%
+    精神：装備1個につき最大MP+1%
 
     結果は切り上げ。
     """
@@ -389,12 +386,12 @@ def get_character_battle_max_resource(
     import math
     from apps.inventory.models import OwnedEquipment
 
-    effect_codes = {
-        "hp": "max_hp_up",
-        "mp": "max_mp_up",
+    special_effects = {
+        "hp": ("max_hp_up", 1.005),
+        "mp": ("max_mp_up", 1.01),
     }
 
-    if resource_name not in effect_codes:
+    if resource_name not in special_effects:
         raise ValueError("未対応のリソースです。")
 
     value = getattr(
@@ -407,10 +404,11 @@ def get_character_battle_max_resource(
         value = math.ceil(value * 1.05)
 
     # 特殊能力の装備数
+    effect_code, multiplier = special_effects[resource_name]
     count = OwnedEquipment.objects.filter(
         character=character,
         is_equipped=True,
-        special_effect=effect_codes[resource_name],
+        special_effect=effect_code,
     ).count()
 
-    return math.ceil(value * (1.01 ** count))
+    return math.ceil(value * (multiplier ** count))

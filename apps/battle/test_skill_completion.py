@@ -71,7 +71,7 @@ class SkillCompletionTests(TestCase):
     def test_purification_can_remove_each_external_debuff_and_keeps_self_effects(self):
         effects = {
             "poison_turns": 5, "sleep_turns": 3, "paralysis_turns": 5,
-            "dex_debuff_rate": 0.03, "equipment_dex_debuff_rate": 0.01,
+            "dex_debuff_rate": 0.03, "equipment_dex_debuff_rate": 0.05,
         }
         battle = self.exploration()
         combatant = battle.player_combatant
@@ -111,13 +111,13 @@ class SkillCompletionTests(TestCase):
                 boss.skill_purification()
                 with patch.object(battle, "roll_percent", side_effect=flags) as roll:
                     battle.apply_equipment_status_effects()
-                self.assertEqual(roll.call_args_list, [call(2), call(0.5), call(2)])
+                self.assertEqual(roll.call_args_list, [call(0.5), call(0.5), call(5)])
                 self.assertEqual(getattr(combatant, blocked), 0)
                 self.assertFalse(boss.purification_guard)
                 with patch.object(battle, "roll_percent", return_value=True):
                     battle.apply_equipment_status_effects()
                 self.assertEqual((combatant.poison_turns, combatant.paralysis_turns,
-                                  combatant.equipment_dex_debuff_rate), (1, 1, 0.01))
+                                  combatant.equipment_dex_debuff_rate), (1, 1, 0.05))
 
     def test_resurrection_attempt_and_budget_are_shared_across_slots(self):
         for activated in (False, True):
@@ -228,7 +228,7 @@ class SkillCompletionTests(TestCase):
         battle = self.exploration("strike_core")
         battle.enemy_sleep_turns = 3
         base = (battle.get_player_stat("strength") + battle.get_player_stat("luck") * 1.2) * 0.75
-        expected = int((base - battle.get_enemy_stat("vitality") * 0.5) * 1.20 * 1.20 * 1.10 * 1.01)
+        expected = int((base - battle.get_enemy_stat("vitality") * 0.5) * 1.20 * 1.20 * 1.10 * 1.005)
         with patch.object(battle, "roll_percent", side_effect=[True, True, False, True]):
             with patch("apps.battle.engine.skills.wanderer.random.uniform", return_value=0.75) as uniform:
                 self.assertEqual(battle.player_turn(), "strike_core")
