@@ -94,9 +94,13 @@ class RaidConcurrencyTests(TransactionTestCase):
             job="wanderer",
         )
 
+        # 並行処理検証用の固定HP
+        RaidBoss.objects.filter(
+            code="acherodia",
+        ).update(max_hp=1_000_000_000)
+
         self.raid = summon_raid_boss(
             user=self.user1,
-            max_hp=1000000000,
         )
 
         self.buffs = [
@@ -786,6 +790,9 @@ class RaidConcurrencyTests(TransactionTestCase):
 
     def test_heal_during_battle(self):
 
+        self.raid.is_test = True
+        self.raid.save(update_fields=["is_test"])
+
         results = self.parallel_admin_action(
             "heal",
         )
@@ -847,6 +854,56 @@ class RaidConcurrencyTests(TransactionTestCase):
         )
 
     # 12: 討伐中のHP回復
+
+
+    def test_official_heal_during_battle_rejected(self):
+
+        initial_hp = self.raid.current_hp
+
+        results = self.parallel_admin_action(
+            "heal",
+        )
+
+        self.assertEqual(
+            results,
+            ["ok", "rejected"],
+        )
+
+        self.raid.refresh_from_db()
+
+        self.assertFalse(self.raid.is_test)
+
+        self.assertEqual(
+            self.raid.status,
+            RaidSession.Status.ACTIVE,
+        )
+
+        self.assertEqual(
+            self.raid.current_hp,
+            initial_hp - 100000,
+        )
+
+        participant = RaidParticipant.objects.get(
+            session=self.raid,
+        )
+
+        self.assertEqual(
+            participant.total_damage,
+            100000,
+        )
+
+        self.assertEqual(
+            RaidBattleHistory.objects.filter(
+                participant__session=self.raid,
+            ).count(),
+            1,
+        )
+
+        self.assertFalse(
+            RaidReward.objects.filter(
+                participant__session=self.raid,
+            ).exists()
+        )
 
     def test_heal_during_final_attack(self):
 

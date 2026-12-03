@@ -165,16 +165,7 @@
 
     {% endif %}
 
-    {% if result.boss_defeated %}
 
-    <a href="{% url 'raid:history_detail' result.session_id %}"
-       class="raid-link-button">
-
-        最終ランキングを確認する
-
-    </a>
-
-    {% endif %}
 
     <a href="{% url 'raid:home' %}" class="raid-link-button">
         レイド画面へ戻る

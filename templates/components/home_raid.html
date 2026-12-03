@@ -35,6 +35,12 @@
 
         {% if home_raid %}
 
+        {% if home_raid.is_test %}
+        <p class="home-raid-test-notice">
+            テスト召喚中・報酬なし
+        </p>
+        {% endif %}
+
         <div class="home-raid-boss">
 
             <p class="home-raid-epithet">

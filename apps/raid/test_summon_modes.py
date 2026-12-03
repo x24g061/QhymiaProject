@@ -82,6 +82,16 @@ class RaidSummonModeTests(TestCase):
 
         self.assertEqual(
             raid.max_hp,
+            10_000_000_000,
+        )
+
+        self.assertEqual(
+            raid.current_hp,
+            raid.max_hp,
+        )
+
+        self.assertEqual(
+            raid.max_hp,
             RaidBoss.objects.get(
                 code="acherodia",
             ).max_hp,

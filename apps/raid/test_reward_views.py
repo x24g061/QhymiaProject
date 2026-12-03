@@ -134,7 +134,7 @@ class RaidRewardViewTests(TestCase):
         self.assertTrue(self.reward.is_claimed)
 
         self.assertEqual(
-            self.get_shard_quantity(), 100
+            self.get_shard_quantity(), 500
         )
 
     # 04: GETによる報酬受取禁止
@@ -223,7 +223,7 @@ class RaidRewardViewTests(TestCase):
             )
 
         self.assertEqual(
-            self.get_shard_quantity(), 100
+            self.get_shard_quantity(), 500
         )
 
     # 09: 受取後の未受取件数

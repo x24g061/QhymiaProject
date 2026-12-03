@@ -28,6 +28,13 @@ class RaidBattleEngineTests(TestCase):
             job="wanderer",
         )
 
+        from .models import RaidBoss
+
+        # 戦闘・報酬処理の固定テスト条件
+        RaidBoss.objects.filter(
+            code="acherodia",
+        ).update(max_hp=1_000_000_000)
+
         self.raid = summon_raid_boss(
             user=self.user
         )

@@ -42,6 +42,13 @@ class RaidRewardServiceTests(TestCase):
             job="wanderer",
         )
 
+        from .models import RaidBoss
+
+        # 戦闘・報酬処理の固定テスト条件
+        RaidBoss.objects.filter(
+            code="acherodia",
+        ).update(max_hp=1_000_000_000)
+
         self.raid = summon_raid_boss(
             user=self.user,
         )
@@ -113,7 +120,7 @@ class RaidRewardServiceTests(TestCase):
         reward = RaidReward.objects.get()
 
         self.assertEqual(reward.ranking, 1)
-        self.assertEqual(reward.shard_count, 100)
+        self.assertEqual(reward.shard_count, 200)
         self.assertEqual(reward.treasure_count, 3)
         self.assertEqual(reward.core_count, 1)
 

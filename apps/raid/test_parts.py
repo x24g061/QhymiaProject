@@ -37,11 +37,11 @@ class RaidPartTests(TestCase):
     def test_part_hp_ratio(self):
 
         expected = {
-            "abyss_eye": 100000000,
-            "left_arm": 50000000,
-            "right_arm": 50000000,
-            "outer_shell": 100000000,
-            "origin_core": 200000000,
+            "abyss_eye": 1_000_000_000,
+            "left_arm": 500_000_000,
+            "right_arm": 500_000_000,
+            "outer_shell": 1_000_000_000,
+            "origin_core": 2_000_000_000,
         }
 
         for part in self.raid.parts.all():
@@ -63,6 +63,7 @@ class RaidPartTests(TestCase):
         raid = summon_raid_boss(
             user=None,
             max_hp=2000000000,
+            is_test=True,
         )
 
         part = raid.parts.get(

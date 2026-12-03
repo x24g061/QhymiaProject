@@ -19,7 +19,7 @@ class RaidBoss(models.Model):
     level = models.PositiveIntegerField(default=9999)
 
     max_hp = models.PositiveBigIntegerField(
-        default=1000000000,
+        default=10_000_000_000,
     )
 
     max_mp = models.PositiveBigIntegerField(

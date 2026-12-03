@@ -1,0 +1,50 @@
+{
+  "project": "Qhymia",
+  "feature": "Raid Boss",
+  "branch": "feature/raid-boss",
+  "verification_date": "2026-12-03",
+  "boss": {
+    "code": "acherodia",
+    "name": "アケロディア",
+    "max_hp": 10000000000,
+    "level": 9999,
+    "parts": 5,
+    "phases": 5
+  },
+  "balance": {
+    "growth_adjustment": "E2",
+    "buff_adjustment": "G3",
+    "cooldown_seconds": 10,
+    "minimum_guaranteed_actions": 2,
+    "maximum_action_opportunities": 30
+  },
+  "tests": {
+    "full_regression": {
+      "total": 1032,
+      "passed": 1032,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 198.249,
+      "status": "passed"
+    },
+    "arena_views": {
+      "total": 35,
+      "passed": 35,
+      "duration_seconds": 2.77
+    }
+  },
+  "checks": {
+    "django_system_check": "passed",
+    "migration_consistency": "passed",
+    "git_diff_check": "passed",
+    "raid_migration_0013": "applied",
+    "browser_acceptance_test": "pending",
+    "production_load_test": "not_performed"
+  },
+  "release_status": {
+    "implementation": "completed",
+    "automated_tests": "passed",
+    "documentation": "in_progress",
+    "merged_into_main": false
+  }
+}

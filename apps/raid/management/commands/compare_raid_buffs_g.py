@@ -182,6 +182,15 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
 
+        raise CommandError(
+            "旧バランス比較コマンドは停止されています。"
+            "現在の正式エンジンでは過去の比較条件を"
+            "正確に再現できません。"
+            "simulate_raid または "
+            "simulate_raid_strategy を使用してください。"
+        )
+
+
         if not options["isolated_test_db"]:
             raise CommandError(
                 "隔離DB指定が必須です"

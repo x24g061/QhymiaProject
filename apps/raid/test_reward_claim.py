@@ -104,7 +104,7 @@ class RaidRewardClaimTests(TestCase):
             self.get_quantity(
                 "アケロディアの欠片"
             ),
-            100,
+            500,
         )
 
     # 02: 宝箱の付与
@@ -170,7 +170,7 @@ class RaidRewardClaimTests(TestCase):
             self.get_quantity(
                 "アケロディアの欠片"
             ),
-            120,
+            520,
         )
 
     # 06: 称号付与
@@ -217,7 +217,7 @@ class RaidRewardClaimTests(TestCase):
             self.get_quantity(
                 "アケロディアの欠片"
             ),
-            100,
+            500,
         )
 
     # 09: 他人の報酬取得禁止

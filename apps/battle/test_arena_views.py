@@ -591,6 +591,75 @@ class ArenaScreenTests(TestCase):
         self.assertIn(history.gained_exp, range(8, 14))
 
 
+    def test_arena_drop_excludes_raid_and_fishing_items(self):
+        excluded_names = (
+            "コモンの魚",
+            "レアの魚",
+            "エピックの魚",
+            "レジェンドの魚",
+            "アケロディアの欠片",
+            "アケロディアの破片",
+            "アケロディアの心核",
+            "深淵の宝箱",
+        )
+
+        # カテゴリーが素材でも抽選されないことを確認
+        for name in excluded_names:
+            Item.objects.update_or_create(
+                name=name,
+                defaults={
+                    "category": Item.Category.MATERIAL,
+                },
+            )
+
+        normal_item = Item.objects.create(
+            name="通常ドロップ検証素材",
+            category=Item.Category.MATERIAL,
+        )
+
+        def inspect_candidates(candidates):
+            names = {item.name for item in candidates}
+
+            self.assertTrue(
+                names.isdisjoint(excluded_names)
+            )
+
+            self.assertIn(normal_item.name, names)
+
+            return normal_item
+
+        with patch(
+            "apps.battle.drops.random.choice",
+            side_effect=inspect_candidates,
+        ) as choose:
+            result = grant_arena_drop(
+                character=self.character,
+                win_streak=0,
+                guaranteed=True,
+            )
+
+        choose.assert_called_once()
+
+        self.assertEqual(
+            result["name"],
+            normal_item.name,
+        )
+
+        self.assertEqual(
+            InventoryItem.objects.get(
+                character=self.character,
+                item=normal_item,
+            ).quantity,
+            1,
+        )
+
+        self.assertFalse(
+            InventoryItem.objects.filter(
+                character=self.character,
+                item__name__in=excluded_names,
+            ).exists()
+        )
+
     def test_win_can_grant_arena_material_drop(self):
         item = Item.objects.create(
             name="闘技場テスト素材",

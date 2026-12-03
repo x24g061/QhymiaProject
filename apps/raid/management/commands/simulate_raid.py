@@ -332,6 +332,8 @@ class Command(BaseCommand):
                 journal.open("a") as destination,
             ):
 
+                sim.require_isolation()
+
                 session = summon_raid_boss(
                     user=None,
                     is_test=True,

@@ -218,3 +218,17 @@
     );
     border-color: #af8c4e;
 }
+
+
+/* テスト召喚の注意事項 */
+.home-raid-test-notice {
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #ab894d;
+    border-radius: 8px;
+    background: #493820;
+    color: #efd18b !important;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+}

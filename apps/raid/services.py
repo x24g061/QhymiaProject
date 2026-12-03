@@ -47,9 +47,14 @@ def summon_raid_boss(
             "召喚モードが不正です。"
         )
 
+    if not is_test and max_hp is not None:
+        raise RaidError(
+            "正式召喚では最大HPを指定できません。"
+        )
+
     hp = boss.max_hp if max_hp is None else max_hp
 
-    if not isinstance(hp, int) or not 1 <= hp <= 10**15:
+    if type(hp) is not int or not 1 <= hp <= 10**15:
         raise RaidError(
             "最大HPは1以上、1000兆以下で指定してください。"
         )
@@ -142,6 +147,12 @@ def heal_raid_boss(session_id):
     if session is None:
         raise RaidError(
             "対象のレイドボスは召喚されていません。"
+        )
+
+    if not session.is_test:
+        raise RaidError(
+            "正式召喚中はHPを回復できません。"
+            "HP全回復はテスト召喚専用です。"
         )
 
     session.current_hp = session.max_hp

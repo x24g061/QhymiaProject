@@ -76,7 +76,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--boss-hp",
             type=int,
-            default=1000000000,
+            default=10_000_000_000,
         )
 
         parser.add_argument(
@@ -110,7 +110,7 @@ class Command(BaseCommand):
         if not 1 <= maximum <= 100000:
             raise CommandError("挑戦回数上限が不正です")
 
-        if not 100 <= boss_hp <= 1000000000:
+        if not 100 <= boss_hp <= 10**15:
             raise CommandError("ボスHPが不正です")
 
         populations = list(dict.fromkeys(
@@ -213,6 +213,8 @@ class Command(BaseCommand):
                 (output / "campaigns.jsonl").open("x")
                 as journal,
             ):
+
+                sim.require_isolation()
 
                 for population in populations:
 
