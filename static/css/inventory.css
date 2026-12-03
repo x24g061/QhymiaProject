@@ -846,6 +846,24 @@ main {
     line-height: 1.5;
 }
 
+.equipment-stat-bonuses {
+    margin-top: 4px;
+}
+
+.equipment-stat-bonuses summary {
+    cursor: pointer;
+}
+
+.equipment-stat-bonus-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+}
+
+.equipment-stat-bonus-values span {
+    white-space: nowrap;
+}
+
 
 /* =========================================================
    CATEGORY TAG

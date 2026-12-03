@@ -1,4 +1,6 @@
 """ランク別の強化境界と、属性成長が実ダメージへ反映される経路。"""
+from fractions import Fraction
+from math import floor
 from unittest.mock import patch
 from django.test import SimpleTestCase, TestCase
 from apps.accounts.models import User, Character
@@ -30,8 +32,8 @@ def enhancement(self,rank):
             self.assertEqual(power,expected)
             self.assertGreaterEqual(power,previous);previous=power
             owned=OwnedEquipment(equipment=master,battle_power=power,enhancement_level=level)
-            self.assertEqual(owned.get_stat_bonus("strength"),power*55//200)
-            self.assertEqual(owned.get_stat_bonus("dexterity"),power*20//200)
+            self.assertEqual(owned.get_stat_bonus("strength"), floor(expected * Fraction(11, 25)))
+            self.assertEqual(owned.get_stat_bonus("dexterity"), floor(expected * Fraction(4, 25)))
             self.assertEqual(owned.get_stat_bonus("intelligence"),0)
 
 

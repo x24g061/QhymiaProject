@@ -3110,8 +3110,8 @@ class CombatantTests(TestCase):
         )
 
         # 元STR5
-        # 装備補正+36
-        # = 41
+        # 装備補正+57（120 × 0.8 × 0.6 の小数部を切り捨て）
+        # = 62
         #
         # テストキャラがwandererなので
         # STRには職業補正なし。
@@ -3125,7 +3125,7 @@ class CombatantTests(TestCase):
             engine.get_player_stat(
                 "strength"
             ),
-            41,
+            62,
         )
 
 
