@@ -4,6 +4,9 @@ from apps.battle.engine.character_stats import (
 import math
 
 
+EQUIPMENT_DEX_DEBUFF_RATE = 0.05
+
+
 # ============================================================
 # 戦闘参加者の共通クラス
 # ============================================================
@@ -62,13 +65,27 @@ class Combatant:
         self.poison_turns = 0
         self.paralysis_turns = 0
         self.dex_debuff_rate = 0.0
+        self.dex_debuff_turns = 0
         self.equipment_dex_debuff_rate = 0.0
+        self.resurrection_active = False
 
 
     def consume_stamina(self, amount):
         # ST未導入の通常敵・既存データでは消費しない。
         if getattr(self, "stamina", None) is not None:
             self.stamina = max(0, self.stamina - amount)
+
+    def tick_dex_debuff(self):
+        if self.dex_debuff_turns > 0:
+            self.dex_debuff_turns -= 1
+            if self.dex_debuff_turns == 0:
+                self.dex_debuff_rate = 0.0
+        # 装備衰弱の有効期間は対象の次の1行動。
+        self.equipment_dex_debuff_rate = 0.0
+
+    def apply_dex_debuff(self, value):
+        rate = self.dex_debuff_rate + self.equipment_dex_debuff_rate
+        return max(0, value) * (1.0 - min(rate, 1.0))
 
     def is_alive(self):
         """
@@ -293,9 +310,3 @@ class EnemyCombatant(Combatant):
 
         # 麻痺
         self.paralysis_turns = 0
-
-        # DEX低下
-        self.dex_debuff_rate = 0.0
-        # 装備特殊能力「衰弱」
-        # 敵の次の1行動のみ有効
-        self.equipment_dex_debuff_rate = 0.0

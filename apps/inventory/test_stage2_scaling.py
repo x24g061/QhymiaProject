@@ -1,4 +1,6 @@
 """ランク別の強化境界と、属性成長が実ダメージへ反映される経路。"""
+from fractions import Fraction
+from math import floor
 from unittest.mock import patch
 from django.test import SimpleTestCase, TestCase
 from apps.accounts.models import User, Character
@@ -30,8 +32,8 @@ def enhancement(self,rank):
             self.assertEqual(power,expected)
             self.assertGreaterEqual(power,previous);previous=power
             owned=OwnedEquipment(equipment=master,battle_power=power,enhancement_level=level)
-            self.assertEqual(owned.get_stat_bonus("strength"),power*55//200)
-            self.assertEqual(owned.get_stat_bonus("dexterity"),power*20//200)
+            self.assertEqual(owned.get_stat_bonus("strength"), floor(expected * Fraction(11, 25)))
+            self.assertEqual(owned.get_stat_bonus("dexterity"), floor(expected * Fraction(4, 25)))
             self.assertEqual(owned.get_stat_bonus("intelligence"),0)
 
 
@@ -58,16 +60,25 @@ def attribute(self,field):
     apply_attribute_growth(self.character,field)
     self.assertEqual(getattr(self.character,field),6)
     self.assertEqual(self.character.get_main_attribute(),field)
-    for kind,expected in [("physical",1138),("magic",1143)]:
-        with self.subTest(kind=kind):
-            engine=BattleEngine(self.character,self.enemy)
-            before=engine.enemy_hp
-            # 命中のみ成功、物理クリティカルは失敗。計算式と装備/種族処理は実処理。
-            with patch.object(engine,"roll_percent",side_effect=[True,False] if kind=="physical" else [True]):
-                hit=getattr(engine,"player_"+kind+"_skill_hit")(
-                    skill_name="属性検証",base_damage=1000,attribute=field)
-            self.assertTrue(hit)
-            self.assertEqual(before-engine.enemy_hp,expected)
+    # 6属性それぞれで相性が等倍の有属性を選び、得意属性補正だけを検証する。
+    elemental_target = "water" if field == "dark" else "light"
+    for target_attribute, physical, magic in (
+        (elemental_target, 1138, 1143),
+        ("neutral", 990, 994),
+    ):
+        self.enemy.attribute = target_attribute
+        for kind, expected in (("physical", physical), ("magic", magic)):
+            with self.subTest(kind=kind, target_attribute=target_attribute):
+                engine = BattleEngine(self.character, self.enemy)
+                before = engine.enemy_hp
+                # 命中のみ成功、物理クリティカルは失敗。計算式と装備・種族処理は実処理。
+                rolls = [True, False] if kind == "physical" else [True]
+                with patch.object(engine, "roll_percent", side_effect=rolls):
+                    hit = getattr(engine, f"player_{kind}_skill_hit")(
+                        skill_name="属性検証", base_damage=1000, attribute=field,
+                    )
+                self.assertTrue(hit)
+                self.assertEqual(before - engine.enemy_hp, expected)
 
 
 for _field in ("fire","water","grass","rock","light","dark"):

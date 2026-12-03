@@ -11,6 +11,7 @@ from .views import (
     signup_view,
     settings_view,
     profile_view,
+    banned_view,
     terms_view,
     tokushoho_view,
     privacy_view,
@@ -32,6 +33,12 @@ urlpatterns = [
         "profile/",
         profile_view,
         name="profile",
+    ),
+    # BANについて
+    path(
+        "banned/",
+        banned_view,
+        name="banned",
     ),
 
     # 設定画面

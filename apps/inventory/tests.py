@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -154,6 +154,22 @@ class InventoryItemModelTests(TestCase):
             self.item.delete()
 
 
+class EquipmentStatBonusTests(SimpleTestCase):
+    def test_zero_and_full_allocation_have_no_minimum_bonus(self):
+        master = Equipment(strength_rate=100)
+        for power, strength in ((0, 0), (1, 0), (5, 4), (109, 87), (2_147_483_647, 1_717_986_917)):
+            with self.subTest(power=power):
+                owned = OwnedEquipment(equipment=master, battle_power=power)
+                self.assertEqual(owned.get_stat_bonus("strength"), strength)
+                self.assertEqual(owned.get_stat_bonus("luck"), 0)
+
+    def test_exact_integer_boundary_with_non_binary_allocation_rate(self):
+        master = Equipment(strength_rate=29, luck_rate=71)
+        owned = OwnedEquipment(equipment=master, battle_power=125)
+        self.assertEqual(owned.get_stat_bonus("strength"), 29)
+        self.assertEqual(owned.get_stat_bonus("luck"), 71)
+
+
 class EquipmentModelTests(TestCase):
 
     def setUp(self):
@@ -215,7 +231,7 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "strength"
             ),
-            36,
+            57,
         )
 
         self.assertEqual(
@@ -229,14 +245,14 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "dexterity"
             ),
-            12,
+            19,
         )
 
         self.assertEqual(
             owned.get_stat_bonus(
                 "agility"
             ),
-            6,
+            9,
         )
 
         self.assertEqual(
@@ -250,8 +266,23 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "luck"
             ),
-            6,
+            9,
         )
+
+    def test_equipment_details_show_each_bonus_for_owned_and_equipped_items(self):
+        self.client.force_login(self.user)
+        owned = OwnedEquipment.objects.create(
+            character=self.character, equipment=self.equipment, battle_power=120,
+        )
+        url = reverse("inventory:inventory")
+        self.assert_details_bonuses(self.client.get(url), count=1)
+        self.assertRedirects(self.client.post(reverse("inventory:equip_equipment", args=[owned.pk])), url)
+        self.assert_details_bonuses(self.client.get(url), count=2)
+
+    def assert_details_bonuses(self, response, count):
+        self.assertContains(response, "<summary>能力値加算</summary>", html=True, count=count)
+        for label, bonus in (("STR", 57), ("INT", 0), ("DEX", 19), ("AGI", 9), ("VIT", 0), ("LUK", 9)):
+            self.assertContains(response, f"<span>{label} +{bonus}</span>", html=True, count=count)
 
 
     def test_equipment_has_unlimited_enhancement_level(
@@ -1067,7 +1098,8 @@ from types import SimpleNamespace
 
 class SpecialEffectInheritanceTests(TestCase):
 
-    def test_special_effect_is_inherited(self):
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_special_effect_is_inherited(self, mock_random):
         """特殊能力付きの素材から能力を引き継ぐ"""
 
         equipments = [
@@ -1083,8 +1115,9 @@ class SpecialEffectInheritanceTests(TestCase):
 
         self.assertEqual(result, "poison")
 
-    def test_effect_is_inherited_below_plus_six(self):
-        """既存の能力は強化値に関係なく引き継ぐ"""
+    @patch("apps.inventory.services.random.random", return_value=0.0)
+    def test_effect_is_inherited_below_plus_six(self, mock_random):
+        """継承に当選すると強化値に関係なく能力を引き継ぐ"""
 
         equipments = [
             SimpleNamespace(special_effect="agility_up"),
@@ -1157,7 +1190,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
             get_equipment_special_multiplier(
                 self.character, "physical_damage"
             ),
-            1.01,
+            1.005,
         )
 
     def test_different_effect_does_not_apply(self):
@@ -1184,7 +1217,7 @@ class EquipmentSpecialMultiplierTests(TestCase):
     # ========================================================
 
     def test_same_special_effect_stacks(self):
-        """猛攻を2つ装備すると1.01の2乗が適用される"""
+        """猛攻を2つ装備すると1.005の2乗が適用される"""
 
         # 1つ目の猛攻装備
         OwnedEquipment.objects.create(
@@ -1209,8 +1242,8 @@ class EquipmentSpecialMultiplierTests(TestCase):
             "physical_damage",
         )
 
-        # 1.01 × 1.01 = 1.0201
+        # 1.005 × 1.005 = 1.010025
         self.assertAlmostEqual(
             multiplier,
-            1.0201,
+            1.010025,
         )

@@ -8,6 +8,7 @@ from django.core.management.base import CommandError
 from django.db import connection, transaction
 from django.test import TestCase, SimpleTestCase
 from apps.accounts.models import Character
+from apps.battle.engine.character_stats import get_character_base_combat_stat
 from apps.battle.models import Enemy
 from apps.battle import simulation_v2 as sim
 
@@ -117,3 +118,15 @@ class ObservationContractTests(TestCase):
             for side in ("player", "boss"):
                 self.assertEqual(run["initial"][side]["hp"] + sum(run[side]["healing"].values())
                                  - sum(run[side]["damage_taken"].values()), run["final"][side]["hp"])
+
+    def test_historical_combat_uses_original_equipment_conversion(self):
+        with self.isolated():
+            row = self.row()
+            character = sim.prepare_profile(row, "B")
+            boss = Enemy.objects.get(floor=row["floor"], is_boss=True)
+            agi = get_character_base_combat_stat(character, "agility")
+            self.assertGreater(agi, row["combat_start"]["agility"])
+            run = sim.measure(character, boss, 20261117, detail=True)
+            first_player_action = next(action for action in run["actions"] if action["side"] == "player")
+            self.assertAlmostEqual(first_player_action["gauge"]["agi"], row["combat_start"]["agility"])
+            self.assertEqual(get_character_base_combat_stat(character, "agility"), agi)

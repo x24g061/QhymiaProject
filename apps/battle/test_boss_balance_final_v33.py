@@ -19,6 +19,24 @@ from apps.battle.services import BattleEngine
 V1 = "0017_boss_balance_v1"
 SKILL_DESCRIPTIONS = "0018_update_skill_descriptions"
 V33 = "0019_boss_balance_final_v33"
+COMPLETE_SKILL_DESCRIPTIONS = "0020_complete_skill_descriptions"
+STAGE2_SKILL_DESCRIPTIONS = "0021_stage2_skill_descriptions"
+COMPLETE_PLAYER_DESCRIPTIONS = {
+    "frost_armor": "一定期間、受ける魔法ダメージを軽減する。水属性が有利な魔法に対しては、さらに軽減効果が高まる。",
+    "purification": "自身に付与された弱体効果をランダムに一つ解除し、次に受ける弱体効果を無効化する。",
+    "resurrection": "自身に復活効果を付与し、戦闘不能時に一定量のHPで復活する。一度の戦闘で発動を試みられるのは一回のみ。",
+    "surprise_attack": "一定確率で強力な物理攻撃を行う。失敗すると自身がダメージを受け、戦闘不能になると攻撃を終了する。",
+}
+STAGE2_PLAYER_DESCRIPTIONS = {
+    "solid_stance": "一定期間、自身が受ける物理ダメージを軽減する。",
+    "one_hit_kill": "強力な物理攻撃を行うが、次の行動を反動で休む。他の行動不能効果と反動は同時に消化される。",
+    "stealth": "戦闘終了まで自身の回避率を上昇させる。効果中はシャドウステップが確実に発動する。",
+    "poison_dagger": "物理攻撃を行い、命中した敵のDEXを一定期間低下させる。さらに一定確率で毒を付与する。",
+    "principle_of_freedom": (
+        "戦術に登録することで、自身の行動終了ごとにSTR・INT・DEX・AGI・VIT・LUKが上昇する。"
+        "効果には上限があり、重複しない。"
+    ),
+}
 CSV_PATH = Path(__file__).resolve().parents[2] / "docs/変更詳細/boss_balance_final/boss_final_v33.csv"
 STAT_COLUMNS = {
     "HP": "max_hp", "MP": "max_mp", "STR": "strength", "INT": "intelligence",
@@ -45,7 +63,8 @@ class BossFinalMigrationTests(TestCase):
         self.assertEqual(list(official), list(range(1, 13)))
         self.assertEqual(Enemy.objects.filter(is_boss=True).count(), 12)
         self.assertEqual(Enemy.objects.filter(is_boss=False).count(), 36)
-        descriptions = import_module(f"apps.battle.migrations.{SKILL_DESCRIPTIONS}").SKILL_DESCRIPTIONS
+        original = import_module(f"apps.battle.migrations.{SKILL_DESCRIPTIONS}").SKILL_DESCRIPTIONS
+        descriptions = original | COMPLETE_PLAYER_DESCRIPTIONS | STAGE2_PLAYER_DESCRIPTIONS
         self.assertEqual(len(descriptions), 35)
         self.assertEqual(dict(Skill.objects.values_list("code", "description")), descriptions)
         for floor, values in official.items():
@@ -57,7 +76,9 @@ class BossFinalMigrationTests(TestCase):
         previous = import_module(f"apps.battle.migrations.{V1}").BOSSES
         official = read_official_catalog()
         recorder = MigrationRecorder(connection)
-        latest = set(recorder.applied_migrations())
+        latest = set(recorder.applied_migrations()) - {
+            ("battle", COMPLETE_SKILL_DESCRIPTIONS), ("battle", STAGE2_SKILL_DESCRIPTIONS),
+        }
         boss_migration = ("battle", V33)
         self.assertIn(boss_migration, latest)
         self.assertIn(("battle", SKILL_DESCRIPTIONS), latest)
@@ -96,6 +117,60 @@ class BossFinalMigrationTests(TestCase):
                 self.assertEqual(list(Enemy.objects.order_by("pk").values()), expected)
                 for model, rows in related.items():
                     self.assertEqual(list(model.objects.order_by("pk").values()), rows, model.__name__)
+
+        updated = import_module(f"apps.battle.migrations.{COMPLETE_SKILL_DESCRIPTIONS}").DESCRIPTIONS
+        for code, (previous_description, _) in updated.items():
+            self.assertEqual(Skill.objects.get(code=code).description, previous_description)
+        MigrationExecutor(connection).migrate([("battle", COMPLETE_SKILL_DESCRIPTIONS)])
+        self.assertEqual(set(recorder.applied_migrations()), latest | {("battle", COMPLETE_SKILL_DESCRIPTIONS)})
+        self.assertEqual(list(Enemy.objects.order_by("pk").values()), expected_final)
+        expected_skills = [
+            row | {"description": COMPLETE_PLAYER_DESCRIPTIONS.get(row["code"], row["description"])}
+            for row in related[Skill]
+        ]
+        self.assertEqual(list(Skill.objects.order_by("pk").values()), expected_skills)
+        self.assertEqual(list(SkillPreset.objects.order_by("pk").values()), related[SkillPreset])
+
+    def test_descriptions_apply_reverse_and_reapply_preserving_saved_skills(self):
+        base = ("battle", V33)
+        complete = ("battle", COMPLETE_SKILL_DESCRIPTIONS)
+        stage2 = ("battle", STAGE2_SKILL_DESCRIPTIONS)
+        MigrationExecutor(connection).migrate([base])
+        recorder = MigrationRecorder(connection)
+        applied = set(recorder.applied_migrations())
+        self.assertIn(base, applied)
+        self.assertTrue(applied.isdisjoint({complete, stage2}))
+        original = import_module(f"apps.battle.migrations.{SKILL_DESCRIPTIONS}").SKILL_DESCRIPTIONS
+        self.assertEqual(dict(Skill.objects.values_list("code", "description")), original)
+
+        for stage, descriptions in enumerate((COMPLETE_PLAYER_DESCRIPTIONS, STAGE2_PLAYER_DESCRIPTIONS), 1):
+            user_id = f"skill-migration-{stage}"
+            user = User.objects.create_user(user_id=user_id, email=f"{user_id}@example.invalid")
+            character = Character.objects.create(user=user, name=f"戦術の移行確認{stage}", job="wanderer")
+            for slot, skill in enumerate(Skill.objects.filter(code__in=descriptions).order_by("code"), 1):
+                character.permanent_skills.add(skill)
+                SkillPreset.objects.create(character=character, skill=skill, slot=slot, use_count=slot + 2)
+            self.assertEqual(set(character.permanent_skills.values_list("code", flat=True)), set(descriptions))
+
+        models = (Skill, SkillPreset, Character.permanent_skills.through, Character, Enemy, FloorDropItem)
+        before = {model: list(model.objects.order_by("pk").values()) for model in models}
+        self.assertEqual(len(before[Skill]), 35)
+        self.assertEqual(len(before[SkillPreset]), 9)
+        expected_steps = {
+            base: (applied, original),
+            complete: (applied | {complete}, original | COMPLETE_PLAYER_DESCRIPTIONS),
+            stage2: (applied | {complete, stage2}, original | COMPLETE_PLAYER_DESCRIPTIONS | STAGE2_PLAYER_DESCRIPTIONS),
+        }
+        for target in (complete, stage2, complete, base, complete, stage2):
+            with self.subTest(target=target):
+                MigrationExecutor(connection).migrate([target])
+                expected_history, descriptions = expected_steps[target]
+                self.assertEqual(set(recorder.applied_migrations()), expected_history)
+                for model, rows in before.items():
+                    expected = rows
+                    if model is Skill:
+                        expected = [row | {"description": descriptions[row["code"]]} for row in rows]
+                    self.assertEqual(list(model.objects.order_by("pk").values()), expected, model.__name__)
 
     def assert_upgrade_rejected(self, message):
         before = list(Enemy.objects.order_by("pk").values())

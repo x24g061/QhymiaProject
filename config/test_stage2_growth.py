@@ -3,6 +3,8 @@ import csv
 import importlib.util
 import itertools
 import json
+from fractions import Fraction
+from math import floor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -80,6 +82,13 @@ named_cases(GrowthMatrixTests, [(j,j) for j in JOBS], job_growth_case)
 
 
 class GrowthReplayTests(SimpleTestCase):
+    def test_stage1_equipment_bonuses_match_saved_profiles(self):
+        for row in RECORDS:
+            with self.subTest(job=row["job"], floor=row["floor"], variant=row["variant"]):
+                levels = [entry["enhancement"] for entry in row["equipment"]]
+                _, bonuses, _ = baseline.equipment(row["job"], levels)
+                self.assertEqual(bonuses, row["equipment_bonuses"])
+
     def test_csv_json_match_every_profile(self):
         with (DATA / "BOSS_BASELINE_STAGE1.csv").open() as source:
             rows = list(csv.DictReader(source))
@@ -160,6 +169,26 @@ class HomePowerIntegrationTests(TestCase):
         cls.character=Character.objects.create(user=cls.user,name="表示統合")
 
 
+def expected_home_combat_stats(row, equipment):
+    stats = {}
+    for field in baseline.STATS[2:]:
+        bonus = sum(floor(Fraction(power, 125) * getattr(master, f"{field}_rate"))
+                    for master, power in equipment)
+        stats[field] = Fraction(row["stats"][field] + bonus)
+
+    job_stat = {
+        "grappler": "strength", "warrior": "vitality", "hunter": "dexterity",
+        "wizard": "intelligence", "wanderer": "luck", "assassin": "agility",
+    }.get(row["job"])
+    if job_stat:
+        stats[job_stat] *= Fraction(11, 10)
+    if row["race"] == "human":
+        stats["luck"] *= Fraction(23, 20)
+    if row["race"] == "witch":
+        stats["intelligence"] *= Fraction(21, 20)
+    return stats
+
+
 def home_case(self, pair):
     job,seed=pair
     self.client.force_login(self.user)
@@ -170,18 +199,23 @@ def home_case(self, pair):
             Character.objects.filter(pk=self.character.pk).update(
                 **row["stats"], **row["attributes"], level=row["level"],
                 job=job,race=row["race"],reincarnation_count=row["reincarnations"])
+            equipment = []
             for entry in row["equipment"]:
                 master=Equipment.objects.get(item__name=entry["name"])
+                equipment.append((master, entry["power"]))
                 OwnedEquipment.objects.create(character=self.character,equipment=master,
                     battle_power=entry["power"],enhancement_level=entry["enhancement"],is_equipped=True)
             response=self.client.get(reverse("home"))
             self.assertEqual(response.status_code,200)
-            self.assertEqual(response.context["battle_power"],row["power"])
+            expected_stats = expected_home_combat_stats(row, equipment)
+            expected_power = int(sum(expected_stats.values()) + row["combat_start"]["max_hp"]
+                                 + row["combat_start"]["max_mp"] + max(row["attributes"].values()))
+            self.assertEqual(response.context["battle_power"], expected_power)
             current=response.context["character"]
             self.assertEqual(baseline.power(current,sum(e["power"] for e in row["equipment"])),row["power"])
             from apps.battle.engine.character_stats import get_character_base_combat_stat, get_character_battle_max_resource
-            for field in baseline.STATS[2:]:
-                self.assertAlmostEqual(get_character_base_combat_stat(current,field),row["combat_start"][field])
+            for field, value in expected_stats.items():
+                self.assertAlmostEqual(get_character_base_combat_stat(current, field), float(value))
             for resource in ["hp","mp"]:
                 self.assertEqual(get_character_battle_max_resource(current,resource),row["combat_start"]["max_"+resource])
 

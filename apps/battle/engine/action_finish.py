@@ -7,6 +7,9 @@ class BattleActionFinishMixin:
     def finish_player_action(self, action_code):
         """プレイヤーの1行動終了時処理。"""
 
+        self.resolve_action_resurrections()
+        self.player_combatant.tick_dex_debuff()
+
         # ===== 行動原理：自由 =====
 
         if (
@@ -24,7 +27,7 @@ class BattleActionFinishMixin:
 
             self.logs.append(
                 "「行動原理：自由」 "
-                f"全能力補正が+{percent}%になった！"
+                f"基本6能力の補正が+{percent}%になった！"
             )
 
         # ===== 歩行者 =====
@@ -193,4 +196,3 @@ class BattleActionFinishMixin:
             self.player_combatant.consume_stamina(
                 5
             )
-            

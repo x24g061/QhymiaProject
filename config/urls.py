@@ -15,6 +15,9 @@ from .views import (
     admin_change_history,
     admin_player_edit,
     admin_player_detail,
+    admin_ban_player,
+    admin_unban_player,
+    admin_support_chat,
     admin_delete_account,
     again,
     claim_reincarnation_exp,
@@ -71,7 +74,11 @@ urlpatterns = [
     admin_authorized_user_add,
     name="admin_authorized_user_add",
     ),
-
+    path(
+    "admin-panel/player/<int:character_id>/messages/",
+    admin_support_chat,
+    name="admin_support_chat",
+    ),
     path(
     "admin-panel/authorized-users/<int:authorization_id>/remove/",
     admin_authorized_user_remove,
@@ -97,9 +104,20 @@ urlpatterns = [
     ),
 
     path(
-    "admin-panel/player/<int:character_id>/delete/",
-    admin_delete_account,
-    name="admin_delete_account",
+        "admin-panel/player/<int:character_id>/ban/",
+        admin_ban_player,
+        name="admin_ban_player",
+    ),
+
+    path(
+        "admin-panel/player/<int:character_id>/unban/",
+        admin_unban_player,
+        name="admin_unban_player",
+    ),
+    path(
+        "admin-panel/player/<int:character_id>/delete/",
+        admin_delete_account,
+        name="admin_delete_account",
     ),
     path(
         'admin-panel/player/<int:character_id>/edit/',

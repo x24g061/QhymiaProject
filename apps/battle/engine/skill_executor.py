@@ -58,6 +58,9 @@ class BattleSkillExecutorMixin:
 
             for index in target_indexes:
 
+                if self.player_hp <= 0:
+                    break
+
                 if not (
                     self.enemy_combatants[index]
                     .is_alive()

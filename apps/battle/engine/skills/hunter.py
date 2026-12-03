@@ -51,12 +51,8 @@ class HunterSkillsMixin:
             return
 
         if self.roll_percent(35):
-
-            self.enemy_sleep_turns = 3
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "睡眠状態になった！"
+            self.apply_target_debuff(
+                "sleep_turns", 3, f"{self.enemy.name}は睡眠状態になった！"
             )
 
 
@@ -115,10 +111,6 @@ class HunterSkillsMixin:
             return
 
         if self.roll_percent(50):
-
-            self.enemy_poison_turns = 5
-
-            self.logs.append(
-                f"{self.enemy.name}は"
-                "毒状態になった！"
+            self.apply_target_debuff(
+                "poison_turns", 5, f"{self.enemy.name}は毒状態になった！"
             )

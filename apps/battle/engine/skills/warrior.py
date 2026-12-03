@@ -68,7 +68,7 @@ class WarriorSkillsMixin:
 
         self.logs.append(
             "盤石の構え！ "
-            "受けるダメージを20%軽減！"
+            "受ける物理ダメージを20%軽減！"
         )
 
 
@@ -84,4 +84,3 @@ class WarriorSkillsMixin:
             "反撃の構え！ "
             "2行動の間、攻撃を受けると反撃する！"
         )
-        

@@ -9,12 +9,19 @@ from django.conf import settings
 
 from django.db import transaction
 
+from datetime import timedelta
+
+from django.utils import timezone
+
+from django.db.models import Count, Q
+
 from apps.accounts.models import (
     Character,
     User,
     AdminModeAccessLog,
     AdminChangeLog,
     AdminModeAuthorizedUser,
+    PlayerBan,
 )
 from apps.accounts.growth import (
     MAX_LEVEL,
@@ -27,6 +34,14 @@ from apps.accounts.growth import (
     next_reincarnation_points,
 )
 
+from apps.chat.models import (
+    AdminSupportConversation,
+    AdminSupportMessage,
+    DirectConversation,
+    DirectMessage,
+    DirectChatFavorite,
+)
+
 from apps.sns.models import Post
 
 from django.views.decorators.http import require_POST
@@ -37,6 +52,10 @@ from apps.battle.models import ArenaFloor, ArenaState
 from apps.battle.arena_services import (
     get_arena_home_context,
     get_arena_state,
+)
+from apps.battle.engine.character_stats import (
+    get_character_attribute_values,
+    get_character_battle_status,
 )
 
 from apps.battle.progression import (
@@ -192,44 +211,91 @@ def player_search(request):
     )
 
 @login_required
-def player_detail(request, character_id):
-    from apps.achievements.services import get_public_title
-
-    """検索したプレイヤーのプロフィールを表示"""
+def player_detail(
+    request,
+    character_id,
+):
+    from apps.achievements.services import (
+        get_public_title,
+    )
 
     character = get_object_or_404(
-        Character,
+        Character.objects.select_related(
+            "user",
+        ),
         pk=character_id,
     )
 
-    attribute = character.get_main_attribute()
-
-    attribute_values = {
-        "fire": character.fire,
-        "water": character.water,
-        "grass": character.grass,
-        "rock": character.rock,
-        "light": character.light,
-        "dark": character.dark,
-    }
-
-    main_attribute_value = attribute_values.get(
-        attribute,
-        None,
+    attribute = (
+        character.get_main_attribute()
     )
+
+    attribute_values = get_character_attribute_values(character)
+
+    main_attribute_value = (
+        attribute_values.get(
+            attribute,
+            None,
+        )
+    )
+
+
+    # ========================================
+    # 個人チャット
+    # ========================================
+
+    target_user = character.user
+
+    is_self_profile = (
+        target_user.pk
+        == request.user.pk
+    )
+
+
+    is_chat_favorite = False
+
+    if not is_self_profile:
+
+        is_chat_favorite = (
+            DirectChatFavorite.objects
+            .filter(
+                user=request.user,
+                favorite_user=target_user,
+            )
+            .exists()
+        )
+
 
     return render(
         request,
         "profile.html",
         {
-            "character": character,
-            "is_other_profile": True,
-            "equipped_title": get_public_title(character),
-            "main_attribute_value": main_attribute_value,
+            "character":
+                character,
+
+            "battle_status": get_character_battle_status(character),
+
+            "is_other_profile":
+                True,
+
+            "equipped_title":
+                get_public_title(
+                    character
+                ),
+
+            "main_attribute_value":
+                main_attribute_value,
+
+            "target_user":
+                target_user,
+
+            "is_self_profile":
+                is_self_profile,
+
+            "is_chat_favorite":
+                is_chat_favorite,
         },
     )
-
-
 
 # ========================================
 
@@ -361,13 +427,24 @@ def admin_panel(request):
 
 
     characters = (
-        Character.objects
-        .select_related(
-            "user",
-            "arena_state",
-        )
-        .order_by("name")
+    Character.objects
+    .select_related(
+        "user",
+        "arena_state",
     )
+    .annotate(
+        support_unread_count=Count(
+            "user__admin_support_conversation__messages",
+            filter=Q(
+                user__admin_support_conversation__messages__sender_type="player",
+                user__admin_support_conversation__messages__is_read_by_admin=False,
+            ),
+        )
+    )
+    .order_by("name")
+)
+
+
 
 
 
@@ -468,6 +545,72 @@ def admin_panel(request):
 
             "server_announcement":
                 ServerAnnouncement.objects.filter(pk=1).first(),
+        },
+    )
+
+@login_required
+def admin_support_chat(
+    request,
+    character_id,
+):
+
+    if not is_admin_mode_active(request):
+
+        messages.error(
+            request,
+            "管理者モードを有効にしてください。",
+        )
+
+        return redirect("home")
+
+    character = get_object_or_404(
+        Character.objects.select_related("user"),
+        pk=character_id,
+    )
+
+    conversation, _ = (
+        AdminSupportConversation.objects
+        .get_or_create(
+            user=character.user,
+        )
+    )
+
+    # プレイヤーから届いたメッセージを既読にする
+    (
+        conversation.messages
+        .filter(
+            sender_type="player",
+            is_read_by_admin=False,
+        )
+        .update(
+            is_read_by_admin=True,
+        )
+    )
+
+    support_messages = (
+        conversation.messages
+        .select_related("sender")
+        .order_by("created_at")
+    )
+
+    return render(
+        request,
+        "support_chat.html",
+        {
+            "conversation":
+                conversation,
+
+            "support_messages":
+                support_messages,
+
+            "target_character":
+                character,
+
+            "target_user":
+                character.user,
+
+            "is_admin_support":
+                True,
         },
     )
 @login_required
@@ -697,16 +840,310 @@ def admin_player_detail(
         pk=character_id,
     )
 
+    player_ban = getattr(
+        character.user,
+        "player_ban",
+        None,
+    )
+
+    is_banned = (
+        player_ban is not None
+        and player_ban.is_currently_banned()
+    )
 
     return render(
         request,
         "admin_player_detail.html",
         {
-            "character":
-                character,
+            "character": character,
+            "player_ban": player_ban,
+            "is_banned": is_banned,
         },
     )
 
+@login_required
+@require_POST
+def admin_ban_player(
+    request,
+    character_id,
+):
+
+    # ========================================
+    # ADMIN MODE確認
+    # ========================================
+
+    if not is_admin_mode_active(request):
+
+        messages.error(
+            request,
+            "管理者モードを有効にしてください。",
+        )
+
+        return redirect("home")
+
+    # ========================================
+    # 対象プレイヤー取得
+    # ========================================
+
+    character = get_object_or_404(
+        Character.objects.select_related("user"),
+        pk=character_id,
+    )
+
+    target_user = character.user
+
+    # ========================================
+    # 自分自身はBAN不可
+    # ========================================
+
+    if target_user.pk == request.user.pk:
+
+        messages.error(
+            request,
+            "現在操作中のアカウント自身はBANできません。",
+        )
+
+        return redirect(
+            "admin_player_detail",
+            character_id=character.pk,
+        )
+
+    # ========================================
+    # 入力取得
+    # ========================================
+
+    reason = request.POST.get(
+        "reason",
+        "",
+    ).strip()
+
+    days_raw = request.POST.get(
+        "ban_days",
+        "",
+    ).strip()
+
+    # ========================================
+    # BAN理由チェック
+    # ========================================
+
+    if not reason:
+
+        messages.error(
+            request,
+            "BAN理由を入力してください。",
+        )
+
+        return redirect(
+            "admin_player_detail",
+            character_id=character.pk,
+        )
+
+    # ========================================
+    # BAN日数チェック
+    # ========================================
+
+    try:
+        ban_days = int(days_raw)
+
+    except (TypeError, ValueError):
+
+        messages.error(
+            request,
+            "BAN日数は1〜30日の整数で入力してください。",
+        )
+
+        return redirect(
+            "admin_player_detail",
+            character_id=character.pk,
+        )
+
+    if not 1 <= ban_days <= 30:
+
+        messages.error(
+            request,
+            "BANできる期間は1〜30日です。",
+        )
+
+        return redirect(
+            "admin_player_detail",
+            character_id=character.pk,
+        )
+
+    # ========================================
+    # BAN期間
+    # ========================================
+
+    now = timezone.now()
+
+    expires_at = (
+        now
+        + timedelta(days=ban_days)
+    )
+
+    # ========================================
+    # BAN登録
+    # ========================================
+
+    with transaction.atomic():
+
+        PlayerBan.objects.update_or_create(
+            user=target_user,
+            defaults={
+                "reason": reason,
+                "banned_at": now,
+                "expires_at": expires_at,
+                "is_active": True,
+                "banned_by": request.user,
+                "lifted_at": None,
+            },
+        )
+
+        admin_character = getattr(
+            request.user,
+            "character",
+            None,
+        )
+
+        AdminChangeLog.objects.create(
+            user=request.user,
+
+            account_id=request.user.user_id,
+
+            character_name=(
+                admin_character.name
+                if admin_character
+                else ""
+            ),
+
+            target_character=character,
+
+            target_character_name=character.name,
+
+            action_type="player_update",
+
+            changes={
+                "player_ban": {
+                    "label": "プレイヤーBAN",
+                    "before": "BANなし",
+                    "after": (
+                        f"{ban_days}日間 / "
+                        f"理由: {reason}"
+                    ),
+                }
+            },
+        )
+
+    messages.success(
+        request,
+        (
+            f"{character.name}を"
+            f"{ban_days}日間BANしました。"
+        ),
+    )
+
+    return redirect(
+        "admin_player_detail",
+        character_id=character.pk,
+    )
+@login_required
+@require_POST
+def admin_unban_player(
+    request,
+    character_id,
+):
+
+    # ========================================
+    # ADMIN MODE確認
+    # ========================================
+
+    if not is_admin_mode_active(request):
+
+        messages.error(
+            request,
+            "管理者モードを有効にしてください。",
+        )
+
+        return redirect("home")
+
+    character = get_object_or_404(
+        Character.objects.select_related("user"),
+        pk=character_id,
+    )
+
+    player_ban = getattr(
+        character.user,
+        "player_ban",
+        None,
+    )
+
+    if (
+        player_ban is None
+        or not player_ban.is_currently_banned()
+    ):
+
+        messages.error(
+            request,
+            "このプレイヤーは現在BANされていません。",
+        )
+
+        return redirect(
+            "admin_player_detail",
+            character_id=character.pk,
+        )
+
+    with transaction.atomic():
+
+        player_ban.is_active = False
+        player_ban.lifted_at = timezone.now()
+
+        player_ban.save(
+            update_fields=[
+                "is_active",
+                "lifted_at",
+            ]
+        )
+
+        admin_character = getattr(
+            request.user,
+            "character",
+            None,
+        )
+
+        AdminChangeLog.objects.create(
+            user=request.user,
+
+            account_id=request.user.user_id,
+
+            character_name=(
+                admin_character.name
+                if admin_character
+                else ""
+            ),
+
+            target_character=character,
+
+            target_character_name=character.name,
+
+            action_type="player_update",
+
+            changes={
+                "player_ban": {
+                    "label": "BAN解除",
+                    "before": "BAN中",
+                    "after": "解除済み",
+                }
+            },
+        )
+
+    messages.success(
+        request,
+        f"{character.name}のBANを解除しました。",
+    )
+
+    return redirect(
+        "admin_player_detail",
+        character_id=character.pk,
+    )
 @login_required
 @require_POST
 def admin_delete_account(
@@ -1655,6 +2092,7 @@ def home(request):
         ).first()
 
     arena_context = {}
+    battle_status = get_character_battle_status(character)
 
     max_unlocked_floor = 1
 
@@ -1662,19 +2100,7 @@ def home(request):
 
     main_attribute_name = "無"
     main_attribute_key = "neutral" 
-    main_attribute_value = 0
-
-
-
-    # 装備戦闘力
-
-    equipment_battle_power = 0
-
-
-
-    # 総合戦闘力
-
-    battle_power = 0
+    main_attribute_value = battle_status["max_attribute"]
 
 
 
@@ -1689,8 +2115,6 @@ def home(request):
     arena_max_floor = 100
 
 
-
-    equipment_battle_power = 0
 
     if character:
 
@@ -1707,21 +2131,16 @@ def home(request):
         )
 
 
-        arena_context = get_arena_home_context(character)
+        arena_context = get_arena_home_context(
+            character, max_hp=battle_status["max_hp"], max_mp=battle_status["max_mp"],
+        )
 
-                # ========================================
+        # ========================================
         # ホーム表示用メイン属性
         # 6属性の中で最も高い属性を表示
         # ========================================
 
-        attribute_values = {
-            "fire": character.fire,
-            "water": character.water,
-            "grass": character.grass,
-            "rock": character.rock,
-            "light": character.light,
-            "dark": character.dark,
-        }
+        attribute_values = get_character_attribute_values(character)
 
 
         attribute_names = {
@@ -1732,11 +2151,6 @@ def home(request):
             "light": "光",
             "dark": "闇",
         }
-
-
-        main_attribute_value = max(
-            attribute_values.values()
-        )
 
 
         highest_attributes = [
@@ -1764,67 +2178,6 @@ def home(request):
 
             main_attribute_key = "neutral"
             main_attribute_name = "無"
-        # ========================================
-
-        # 装備戦闘力
-
-        # ========================================
-
-
-
-        equipment_battle_power = sum(
-
-            owned.battle_power
-
-            for owned
-
-            in character.owned_equipments.filter(
-
-                is_equipped=True
-
-            )
-
-        )
-
-
-
-
-
-        # ========================================
-
-        # 総合戦闘力
-
-        # ========================================
-
-
-
-        battle_power = (
-
-            character.max_hp
-
-            + character.max_mp
-
-            + character.strength
-
-            + character.intelligence
-
-            + character.dexterity
-
-            + character.agility
-
-            + character.vitality
-
-            + character.luck
-
-            + main_attribute_value
-
-            + equipment_battle_power
-
-        )
-
-
-
-
 
         # ========================================
 
@@ -1862,6 +2215,244 @@ def home(request):
             )
         )
 
+            # ========================================
+    # ホーム：個人チャット簡易一覧
+    # ========================================
+
+    home_chat_rows = []
+
+
+    # ========================================
+    # お気に入りプレイヤー
+    # 最大3人
+    # ========================================
+
+    favorite_relations = (
+        DirectChatFavorite.objects
+        .filter(
+            user=request.user,
+        )
+        .select_related(
+            "favorite_user",
+            "favorite_user__character",
+        )
+        .order_by(
+            "created_at",
+        )[:3]
+    )
+
+
+    added_user_ids = set()
+
+
+    for favorite in favorite_relations:
+
+        favorite_user = (
+            favorite.favorite_user
+        )
+
+
+        if (
+            favorite_user.pk
+            == request.user.pk
+        ):
+            continue
+
+
+        conversation = (
+            DirectConversation.objects
+            .filter(
+                Q(
+                    user1=request.user,
+                    user2=favorite_user,
+                )
+                |
+                Q(
+                    user1=favorite_user,
+                    user2=request.user,
+                )
+            )
+            .first()
+        )
+
+
+        last_message = None
+
+        unread_count = 0
+
+
+        if conversation:
+
+            last_message = (
+                conversation.messages
+                .order_by(
+                    "-created_at",
+                )
+                .first()
+            )
+
+
+            unread_count = (
+                conversation.messages
+                .filter(
+                    recipient=request.user,
+                    is_read=False,
+                )
+                .count()
+            )
+
+
+        favorite_character = getattr(
+            favorite_user,
+            "character",
+            None,
+        )
+
+
+        home_chat_rows.append(
+            {
+                "user":
+                    favorite_user,
+
+                "character":
+                    favorite_character,
+
+                "conversation":
+                    conversation,
+
+                "last_message":
+                    last_message,
+
+                "unread_count":
+                    unread_count,
+
+                "is_favorite":
+                    True,
+            }
+        )
+
+
+        added_user_ids.add(
+            favorite_user.pk
+        )
+
+
+    # ========================================
+    # 最近話したプレイヤー
+    # お気に入りと重複させない
+    # 合計最大5人
+    # ========================================
+
+    recent_conversations = (
+        DirectConversation.objects
+        .filter(
+            Q(
+                user1=request.user,
+            )
+            |
+            Q(
+                user2=request.user,
+            )
+        )
+        .select_related(
+            "user1",
+            "user2",
+            "user1__character",
+            "user2__character",
+        )
+        .order_by(
+            "-updated_at",
+        )
+    )
+
+
+    for conversation in recent_conversations:
+
+        if len(home_chat_rows) >= 5:
+            break
+
+
+        other_user = (
+            conversation.get_other_user(
+                request.user,
+            )
+        )
+
+
+        if (
+            other_user.pk
+            in added_user_ids
+        ):
+            continue
+
+
+        other_character = getattr(
+            other_user,
+            "character",
+            None,
+        )
+
+
+        last_message = (
+            conversation.messages
+            .order_by(
+                "-created_at",
+            )
+            .first()
+        )
+
+
+        unread_count = (
+            conversation.messages
+            .filter(
+                recipient=request.user,
+                is_read=False,
+            )
+            .count()
+        )
+
+
+        home_chat_rows.append(
+            {
+                "user":
+                    other_user,
+
+                "character":
+                    other_character,
+
+                "conversation":
+                    conversation,
+
+                "last_message":
+                    last_message,
+
+                "unread_count":
+                    unread_count,
+
+                "is_favorite":
+                    False,
+            }
+        )
+
+
+        added_user_ids.add(
+            other_user.pk
+        )
+
+
+    # ========================================
+    # ホーム全体の個人チャット未読件数
+    # ========================================
+
+    direct_chat_unread_total = (
+        DirectMessage.objects
+        .filter(
+            recipient=request.user,
+            is_read=False,
+        )
+        .count()
+    )
+
 
 
 
@@ -1882,9 +2473,8 @@ def home(request):
 
         "main_attribute_value":
             main_attribute_value,
-        "battle_power":
-
-            battle_power,
+        "battle_status": battle_status,
+        "battle_power": battle_status["battle_power"],
 
         "exploration_cooldown_remaining":
 
@@ -1912,6 +2502,12 @@ def home(request):
                 1,
                 MAX_EXPLORATION_FLOOR + 1,
             ),
+
+        "home_chat_rows":
+            home_chat_rows,
+
+        "direct_chat_unread_total":
+            direct_chat_unread_total,
 
     }
 

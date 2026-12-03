@@ -10,9 +10,11 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
 from django.utils import timezone
+from .models import PlayerBan
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from apps.battle.engine.character_stats import get_character_battle_status
 from apps.battle.models import (
     ArenaFloor,
     ArenaState,
@@ -970,6 +972,7 @@ def profile_view(request):
         "profile.html",
         {
             "character": character,
+            "battle_status": get_character_battle_status(character) if character else None,
             "equipped_title": equipped_title,
             "achievement_total": achievement_total,
             "achievement_count": achievement_count,
@@ -1345,6 +1348,32 @@ def debug_settings_view(request):
                 get_debug_drop_rate(request),
         },
     )
+
+@login_required
+def banned_view(request):
+
+    player_ban = getattr(
+        request.user,
+        "player_ban",
+        None,
+    )
+
+    # BAN情報がない、またはBAN解除済みならホームへ
+    if (
+        player_ban is None
+        or not player_ban.is_currently_banned()
+    ):
+        return redirect("home")
+
+    return render(
+        request,
+        "banned.html",
+        {
+            "player_ban": player_ban,
+        },
+    )
+
+
 # 利用規約
 def terms_view(request):
     from_page = request.GET.get("from")

@@ -601,9 +601,29 @@ def create_player(row, tactic="B"):
             ),
         })
 
-        if actual_stats != row["combat_start"]:
+        # 現行エンジンで複製元の能力値を再評価する。
+        # 旧combat_startは比較資料として保持する。
+        expected_stats = {
+            key: get_character_base_combat_stat(
+                original, key
+            )
+            for key in sim.STAT_FIELDS[2:]
+        }
+
+        expected_stats.update({
+            "max_hp": get_character_battle_max_resource(
+                original, "hp"
+            ),
+            "max_mp": get_character_battle_max_resource(
+                original, "mp"
+            ),
+        })
+
+        if actual_stats != expected_stats:
             raise AssertionError(
-                "戦闘開始時能力値の複製不一致"
+                "戦闘開始時能力値の複製不一致: "
+                f"expected={expected_stats}, "
+                f"actual={actual_stats}"
             )
 
         return character

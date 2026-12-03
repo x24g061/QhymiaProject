@@ -29,4 +29,28 @@ urlpatterns = [
         name="send_message",
     ),
 
+    path(
+        "support/",
+        views.support_chat,
+        name="support",
+    ),
+
+    path(
+        "direct/",
+        views.direct_chat_list,
+        name="direct_chat_list",
+    ),
+
+    path(
+        "direct/<int:user_id>/",
+        views.direct_chat,
+        name="direct_chat",
+    ),
+
+    path(
+        "direct/<int:user_id>/favorite/",
+        views.toggle_direct_chat_favorite,
+        name="toggle_direct_chat_favorite",
+    ),
+
 ]

@@ -1,3 +1,6 @@
+from math import ceil, fsum
+
+
 # ============================================================
 # キャラクター共通ステータス計算
 # ============================================================
@@ -31,26 +34,51 @@ JOB_STAT_MULTIPLIERS = {
     },
 }
 
+COMBAT_STAT_LABELS = {
+    "strength": "STR",
+    "intelligence": "INT",
+    "dexterity": "DEX",
+    "agility": "AGI",
+    "vitality": "VIT",
+    "luck": "LUK",
+}
+
+
+def get_character_attribute_values(character):
+    return {
+        attribute: getattr(character, attribute)
+        for attribute in ("fire", "water", "grass", "rock", "light", "dark")
+    }
+
+
+def _get_equipped_items(character):
+    return character.owned_equipments.filter(is_equipped=True).select_related("equipment")
+
+
+def _count_equipped_effect(character, effect_code, equipped_items):
+    if equipped_items is not None:
+        return sum(owned.special_effect == effect_code for owned in equipped_items)
+
+    from apps.inventory.models import OwnedEquipment
+
+    return OwnedEquipment.objects.filter(
+        character=character, is_equipped=True, special_effect=effect_code,
+    ).count()
+
 
 def get_equipment_stat_bonus(
     character,
     stat_name,
+    *,
+    equipped_items=None,
 ):
     """
     装備中アイテムによる
     ステータス補正値の合計を返す。
     """
 
-    equipped_items = (
-        character
-        .owned_equipments
-        .filter(
-            is_equipped=True,
-        )
-        .select_related(
-            "equipment",
-        )
-    )
+    if equipped_items is None:
+        equipped_items = _get_equipped_items(character)
 
     return sum(
         owned.get_stat_bonus(
@@ -63,6 +91,8 @@ def get_equipment_stat_bonus(
 def get_character_base_combat_stat(
     character,
     stat_name,
+    *,
+    equipped_items=None,
 ):
     """
     Characterの基本戦闘ステータスを返す。
@@ -71,6 +101,7 @@ def get_character_base_combat_stat(
     ・素のステータス
     ・装備補正
     ・職業補正
+    ・装備特殊能力の常時補正
     ・常時発動型の種族補正
 
     戦闘中に変化する補正は含めない。
@@ -88,6 +119,7 @@ def get_character_base_combat_stat(
     value += get_equipment_stat_bonus(
         character,
         stat_name,
+        equipped_items=equipped_items,
     )
 
     # ========================================
@@ -110,26 +142,16 @@ def get_character_base_combat_stat(
     # 装備特殊能力によるステータス補正
     # ========================================
 
-    special_effect_codes = {
-        "agility": "agility_up",
-        "luck": "luck_up",
+    special_effects = {
+        "agility": ("agility_up", 1.005),
+        "luck": ("luck_up", 1.01),
     }
 
-    effect_code = special_effect_codes.get(
-        stat_name
-    )
+    if stat_name in special_effects:
+        effect_code, multiplier = special_effects[stat_name]
+        effect_count = _count_equipped_effect(character, effect_code, equipped_items)
 
-    if effect_code:
-        from apps.inventory.models import OwnedEquipment
-
-        effect_count = OwnedEquipment.objects.filter(
-            character=character,
-            is_equipped=True,
-            special_effect=effect_code,
-        ).count()
-
-        # 1個につき+1%、複数なら重複適用
-        value *= 1.01 ** effect_count
+        value *= multiplier ** effect_count
 
     # ========================================
     # 常時発動型の種族補正
@@ -283,7 +305,7 @@ def get_character_combat_stat(
             value *= 1.05
 
     # 行動原理：自由
-    if freedom_active:
+    if freedom_active and stat_name in ("strength", "intelligence", "dexterity", "agility", "vitality", "luck"):
         value *= (
             1.0
             + freedom_bonus
@@ -376,25 +398,25 @@ def apply_character_received_damage_race_bonus(
 def get_character_battle_max_resource(
     character,
     resource_name,
+    *,
+    equipped_items=None,
 ):
     """
     戦闘中の最大HP・MPを計算する。
 
     プリースト：+5%
-    生命・精神：装備1個につき+1%
+    生命：装備1個につき最大HP+0.5%
+    精神：装備1個につき最大MP+1%
 
     結果は切り上げ。
     """
 
-    import math
-    from apps.inventory.models import OwnedEquipment
-
-    effect_codes = {
-        "hp": "max_hp_up",
-        "mp": "max_mp_up",
+    special_effects = {
+        "hp": ("max_hp_up", 1.005),
+        "mp": ("max_mp_up", 1.01),
     }
 
-    if resource_name not in effect_codes:
+    if resource_name not in special_effects:
         raise ValueError("未対応のリソースです。")
 
     value = getattr(
@@ -404,13 +426,38 @@ def get_character_battle_max_resource(
 
     # プリーストの既存補正
     if character.job == "priest":
-        value = math.ceil(value * 1.05)
+        value = ceil(value * 1.05)
 
     # 特殊能力の装備数
-    count = OwnedEquipment.objects.filter(
-        character=character,
-        is_equipped=True,
-        special_effect=effect_codes[resource_name],
-    ).count()
+    effect_code, multiplier = special_effects[resource_name]
+    count = _count_equipped_effect(character, effect_code, equipped_items)
 
-    return math.ceil(value * (1.01 ** count))
+    return ceil(value * (multiplier ** count))
+
+
+def get_character_battle_status(character):
+    """装備中の一覧を一度取得し、表示用の常時補正済み能力値を返す。"""
+
+    equipped_items = list(_get_equipped_items(character))
+    max_hp = get_character_battle_max_resource(character, "hp", equipped_items=equipped_items)
+    max_mp = get_character_battle_max_resource(character, "mp", equipped_items=equipped_items)
+    stats = [
+        {
+            "label": label,
+            "base": getattr(character, field),
+            "value": get_character_base_combat_stat(
+                character, field, equipped_items=equipped_items,
+            ),
+        }
+        for field, label in COMBAT_STAT_LABELS.items()
+    ]
+    max_attribute = max(get_character_attribute_values(character).values())
+    total = fsum([max_hp, max_mp, max_attribute, *(stat["value"] for stat in stats)])
+
+    return {
+        "max_hp": max_hp,
+        "max_mp": max_mp,
+        "stats": stats,
+        "max_attribute": max_attribute,
+        "battle_power": int(total),
+    }

@@ -306,6 +306,7 @@ class RaidBattleEngine(BattleEngine):
         self,
         damage,
         magic=False,
+        attribute="neutral",
     ):
 
         if self.enemy_hp <= 0:

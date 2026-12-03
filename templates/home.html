@@ -4,6 +4,11 @@
 {% block title %}ホーム | Qhymia{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/battle-stat-values.css' %}">
+<script src="{% static 'js/battle-stat-values.js' %}" defer></script>
+{% endblock %}
+
 {% block header_left_extra %}
 
 <a href="{% url 'accounts:logout' %}" class="home-header-logout">
@@ -261,6 +266,11 @@
 
 
 
+                    <div class="status-line">
+                        <span>総合戦闘力</span>
+                        <strong>{{ battle_status.battle_power }}</strong>
+                    </div>
+
                     <!-- HP -->
 
                     <div class="resource-area">
@@ -268,7 +278,7 @@
                         <div class="status-line">
 
                             <span>
-                                HP
+                                通常HP
                             </span>
 
                             <strong>
@@ -290,7 +300,7 @@
                         <div class="status-line">
 
                             <span>
-                                MP
+                                通常MP
                             </span>
 
                             <strong>
@@ -305,89 +315,7 @@
 
 
 
-                    <!-- 能力値 -->
-
-                    <div class="status-table">
-
-
-                        <div class="status-box">
-
-                            <span>
-                                STR
-                            </span>
-
-                            <strong>
-                                {{ character.strength }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                INT
-                            </span>
-
-                            <strong>
-                                {{ character.intelligence }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                DEX
-                            </span>
-
-                            <strong>
-                                {{ character.dexterity }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                AGI
-                            </span>
-
-                            <strong>
-                                {{ character.agility }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                VIT
-                            </span>
-
-                            <strong>
-                                {{ character.vitality }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                LUK
-                            </span>
-
-                            <strong>
-                                {{ character.luck }}
-                            </strong>
-
-                        </div>
-
-                    </div>
+                    {% include "components/battle_stat_values.html" with battle_status=battle_status character=character grid_class="status-table" card_class="status-box" resource_card_class="status-line" only %}
 
 
 
@@ -481,7 +409,184 @@
                     今後もミニゲームを追加予定！
                 </p>
 
+                       </section>
+
+
+            <!-- ============================
+                 個人チャット
+            ============================ -->
+
+            <section class="home-direct-chat-section">
+
+                <div class="home-direct-chat-header">
+
+                    <div>
+
+                        <p class="home-direct-chat-label">
+                            DIRECT CHAT
+                        </p>
+
+                        <h2>
+                            チャット
+                        </h2>
+
+                    </div>
+
+
+                    {% if direct_chat_unread_total > 0 %}
+
+                    <span class="home-direct-chat-total-badge">
+                        {{ direct_chat_unread_total }}
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="home-direct-chat-list">
+
+                    {% for row in home_chat_rows %}
+
+                    <a
+                        href="{% url 'chat:direct_chat' row.user.id %}"
+                        class="home-direct-chat-item"
+                    >
+
+                        <div class="home-direct-chat-avatar">
+
+                            {% if row.character and row.character.character_image_path %}
+
+                            <img
+                                src="{% static row.character.character_image_path %}"
+                                alt="{{ row.character.name }}"
+                            >
+
+                            {% else %}
+
+                            <span>
+                                ?
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="home-direct-chat-content">
+
+                            <div class="home-direct-chat-name-row">
+
+                                <strong class="home-direct-chat-name">
+
+                                    {% if row.character %}
+
+                                        {{ row.character.name }}
+
+                                    {% else %}
+
+                                        {{ row.user.user_id }}
+
+                                    {% endif %}
+
+                                </strong>
+
+
+                                {% if row.is_favorite %}
+
+                                <span
+                                    class="home-direct-chat-favorite"
+                                    title="お気に入り"
+                                >
+                                    ★
+                                </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="home-direct-chat-preview">
+
+                                {% if row.last_message %}
+
+                                    {% if row.last_message.sender_id == request.user.id %}
+
+                                    <span class="home-direct-chat-own">
+                                        あなた:
+                                    </span>
+
+                                    {% endif %}
+
+                                    {{ row.last_message.message|truncatechars:28 }}
+
+                                {% else %}
+
+                                    まだメッセージはありません
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="home-direct-chat-meta">
+
+                            {% if row.last_message %}
+
+                            <time>
+                                {{ row.last_message.created_at|date:"H:i" }}
+                            </time>
+
+                            {% endif %}
+
+
+                            {% if row.unread_count > 0 %}
+
+                            <span class="home-direct-chat-unread">
+                                {{ row.unread_count }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </a>
+
+                    {% empty %}
+
+                    <div class="home-direct-chat-empty">
+
+                        <strong>
+                            まだチャットはありません
+                        </strong>
+
+                        <span>
+                            プレイヤーと会話するとここに表示されます。
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="home-direct-chat-footer">
+
+                    <a
+                        href="{% url 'chat:direct_chat_list' %}"
+                        class="home-direct-chat-all"
+                    >
+                        すべてのチャット
+                        <span>›</span>
+                    </a>
+
+                </div>
+
             </section>
+
 
         </div>
 
@@ -986,8 +1091,8 @@
 
 
                     <p class="arena-player-vitals">
-                        あなたの闘技場HP：{{ arena_state.current_hp }} / {{ character.max_hp }}
-                        ・MP：{{ arena_state.current_mp }} / {{ character.max_mp }}
+                        あなたの闘技場HP：{{ arena_hp }} / {{ battle_status.max_hp }}
+                        ・MP：{{ arena_mp }} / {{ battle_status.max_mp }}
                     </p>
 
                     {% if arena_is_master %}

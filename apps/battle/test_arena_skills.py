@@ -188,6 +188,35 @@ class ArenaSkillTests(TestCase):
         self.assertEqual((result["challenger_hp"], result["defender_hp"]), (0, 0))
         self.assertEqual(result["winner"], "challenger")
 
+    def test_resurrection_resolves_direct_and_reflected_deaths_before_arena_verdict(self):
+        self.slot(self.a, "fire")
+        engine = self.engine()
+        engine.challenger_actor.skill_resurrection()
+        engine.defender_actor.skill_resurrection()
+        engine.challenger_hp = engine.defender_hp = 1
+        engine.defender_actor.shadow_step_turns = 2
+        engine.challenger_combatant.initiative = 100
+        with patch("apps.battle.arena_engine.roll_percent", return_value=True):
+            result = engine.run(max_ticks=1)
+        self.assertEqual(result["winner"], "draw")
+        self.assertEqual((result["challenger_hp"], result["defender_hp"]), (1000, 1000))
+        for combatant in (engine.challenger_combatant, engine.defender_combatant):
+            self.assertFalse(combatant.resurrection_active)
+
+    def test_purification_blocks_one_skill_effect_and_not_the_rest_of_the_hit(self):
+        self.slot(self.a, "purification", inherit=True)
+        self.slot(self.b, "poison_dagger", inherit=True)
+        engine = self.engine()
+        with patch("apps.battle.arena_engine.roll_percent", return_value=True):
+            self.assertEqual(engine.challenger_turn(), "purification")
+            self.assertEqual(engine.defender_turn(), "poison_dagger")
+            self.assertLess(engine.challenger_hp, 5000)
+            self.assertEqual(engine.challenger_combatant.dex_debuff_rate, 0)
+            self.assertEqual(engine.challenger_combatant.poison_turns, 5)
+            self.assertFalse(engine.challenger_actor.purification_guard)
+            self.assertEqual(engine.defender_turn(), "poison_dagger")
+            self.assertEqual(engine.challenger_combatant.dex_debuff_rate, 0.03)
+
     def test_gauge_uses_dynamic_buff_fixed_reference_and_one_action_per_loop(self):
         self.slot(self.a, "walker", inherit=True)
         engine = self.engine()

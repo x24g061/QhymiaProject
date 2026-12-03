@@ -1,8 +1,13 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db import models
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import (
+    render,
+    redirect,
+    get_object_or_404,
+)
 from django.templatetags.static import static
 from django.views.decorators.http import require_GET, require_POST
 
@@ -11,7 +16,13 @@ from apps.achievements.services import (
     preload_public_titles,
 )
 
-from .models import ChatMessage
+from .models import (
+    ChatMessage,
+    AdminSupportConversation,
+    DirectConversation,
+    DirectMessage,
+    DirectChatFavorite,
+)
 
 
 @require_GET
@@ -199,4 +210,368 @@ def chat_terms(request):
     return render(
         request,
         "chat_terms.html",
+    )
+
+@login_required
+def support_chat(request):
+
+    player_ban = getattr(
+        request.user,
+        "player_ban",
+        None,
+    )
+
+    # BAN中のプレイヤーのみ利用可能
+    if (
+        player_ban is None
+        or not player_ban.is_currently_banned()
+    ):
+        return redirect("home")
+
+    conversation, _ = (
+        AdminSupportConversation.objects
+        .get_or_create(
+            user=request.user,
+        )
+    )
+
+    # 運営から届いたメッセージを既読にする
+    (
+        conversation.messages
+        .filter(
+            sender_type="admin",
+            is_read_by_player=False,
+        )
+        .update(
+            is_read_by_player=True,
+        )
+    )
+
+    support_messages = (
+        conversation.messages
+        .select_related("sender")
+        .order_by("created_at")
+    )
+
+    character = getattr(
+        request.user,
+        "character",
+        None,
+    )
+
+    return render(
+        request,
+        "support_chat.html",
+        {
+            "conversation":
+                conversation,
+
+            "support_messages":
+                support_messages,
+
+            "target_character":
+                character,
+
+            "target_user":
+                request.user,
+
+            "is_admin_support":
+                False,
+        },
+    )
+
+    # ========================================
+# 個人チャット
+# ========================================
+
+@login_required
+def direct_chat(
+    request,
+    user_id,
+):
+
+    target_user = get_object_or_404(
+        request.user.__class__,
+        id=user_id,
+    )
+
+    # 自分自身とのチャットは禁止
+    if target_user.id == request.user.id:
+        return redirect("home")
+
+
+    first_user, second_user = sorted(
+        [
+            request.user,
+            target_user,
+        ],
+        key=lambda user: user.id,
+    )
+
+
+    conversation, _ = (
+        DirectConversation.objects
+        .get_or_create(
+            user1=first_user,
+            user2=second_user,
+        )
+    )
+
+
+    # 自分宛ての未読を既読にする
+    (
+        conversation.messages
+        .filter(
+            recipient=request.user,
+            is_read=False,
+        )
+        .update(
+            is_read=True,
+        )
+    )
+
+
+    direct_messages = (
+        conversation.messages
+        .select_related(
+            "sender",
+            "recipient",
+        )
+        .order_by(
+            "created_at",
+        )
+    )
+
+
+    target_character = getattr(
+        target_user,
+        "character",
+        None,
+    )
+
+
+    is_favorite = (
+        DirectChatFavorite.objects
+        .filter(
+            user=request.user,
+            favorite_user=target_user,
+        )
+        .exists()
+    )
+
+
+    return render(
+        request,
+        "direct_chat.html",
+        {
+            "conversation":
+                conversation,
+
+            "direct_messages":
+                direct_messages,
+
+            "target_user":
+                target_user,
+
+            "target_character":
+                target_character,
+
+            "is_favorite":
+                is_favorite,
+        },
+    )
+
+
+# ========================================
+# チャットお気に入り切り替え
+# ========================================
+
+@require_POST
+@login_required
+def toggle_direct_chat_favorite(
+    request,
+    user_id,
+):
+
+    target_user = get_object_or_404(
+        request.user.__class__,
+        id=user_id,
+    )
+
+
+    if target_user.id == request.user.id:
+
+        return JsonResponse(
+            {
+                "error":
+                    "自分自身はお気に入り登録できません"
+            },
+            status=400,
+        )
+
+
+    existing = (
+        DirectChatFavorite.objects
+        .filter(
+            user=request.user,
+            favorite_user=target_user,
+        )
+        .first()
+    )
+
+
+    if existing:
+
+        existing.delete()
+
+        return JsonResponse(
+            {
+                "success": True,
+                "is_favorite": False,
+            }
+        )
+
+
+    favorite_count = (
+        DirectChatFavorite.objects
+        .filter(
+            user=request.user,
+        )
+        .count()
+    )
+
+
+    if favorite_count >= 3:
+
+        return JsonResponse(
+            {
+                "error":
+                    "お気に入りは3人まで登録できます"
+            },
+            status=400,
+        )
+
+
+    DirectChatFavorite.objects.create(
+        user=request.user,
+        favorite_user=target_user,
+    )
+
+
+    return JsonResponse(
+        {
+            "success": True,
+            "is_favorite": True,
+        }
+    )
+
+
+# ========================================
+# すべてのチャット一覧
+# ========================================
+
+@login_required
+def direct_chat_list(
+    request,
+):
+
+    conversations = (
+        DirectConversation.objects
+        .filter(
+            models.Q(
+                user1=request.user,
+            )
+            |
+            models.Q(
+                user2=request.user,
+            )
+        )
+        .select_related(
+            "user1",
+            "user2",
+        )
+        .order_by(
+            "-updated_at",
+        )
+    )
+
+
+    chat_rows = []
+
+
+    for conversation in conversations:
+
+        other_user = (
+            conversation.get_other_user(
+                request.user,
+            )
+        )
+
+
+        other_character = getattr(
+            other_user,
+            "character",
+            None,
+        )
+
+
+        last_message = (
+            conversation.messages
+            .order_by(
+                "-created_at",
+            )
+            .first()
+        )
+
+
+        unread_count = (
+            conversation.messages
+            .filter(
+                recipient=request.user,
+                is_read=False,
+            )
+            .count()
+        )
+
+
+        is_favorite = (
+            DirectChatFavorite.objects
+            .filter(
+                user=request.user,
+                favorite_user=other_user,
+            )
+            .exists()
+        )
+
+
+        chat_rows.append(
+            {
+                "conversation":
+                    conversation,
+
+                "user":
+                    other_user,
+
+                "character":
+                    other_character,
+
+                "last_message":
+                    last_message,
+
+                "unread_count":
+                    unread_count,
+
+                "is_favorite":
+                    is_favorite,
+            }
+        )
+
+
+    return render(
+        request,
+        "direct_chat_list.html",
+        {
+            "chat_rows":
+                chat_rows,
+        },
     )

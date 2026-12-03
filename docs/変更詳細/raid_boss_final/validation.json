@@ -20,6 +20,20 @@
   },
   "tests": {
     "full_regression": {
+      "total": 1101,
+      "passed": 1101,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 184.679,
+      "status": "passed"
+    },
+    "arena_views": {
+      "total": 35,
+      "passed": 35,
+      "duration_seconds": 2.076,
+      "status": "passed"
+    },
+    "pre_merge_full_regression": {
       "total": 1032,
       "passed": 1032,
       "failures": 0,
@@ -27,7 +41,7 @@
       "duration_seconds": 198.249,
       "status": "passed"
     },
-    "arena_views": {
+    "pre_merge_arena_views": {
       "total": 35,
       "passed": 35,
       "duration_seconds": 2.77
@@ -44,7 +58,29 @@
   "release_status": {
     "implementation": "completed",
     "automated_tests": "passed",
-    "documentation": "in_progress",
+    "documentation": "completed",
     "merged_into_main": false
+  },
+  "updated_date": "2026-12-04",
+  "integration": {
+    "raid_base_commit": "37877a6",
+    "main_base_commit": "c2631c7",
+    "pull_request": 63,
+    "conflicts_resolved": true
+  },
+  "simulation": {
+    "pre_merge_battles": 69335,
+    "post_merge_battles": 4134,
+    "total_recorded_battles": 73469,
+    "completed_campaigns": 23,
+    "defeated_campaigns": 23,
+    "post_merge_trials_per_population": 1,
+    "post_merge_duration_seconds": 219.8,
+    "post_merge_attempts": {
+      "mixed": 2173,
+      "advanced": 1151,
+      "elite": 810
+    },
+    "balance_decision": "maintain_E2_G3_HP_10000000000"
   }
 }

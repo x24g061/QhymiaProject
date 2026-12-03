@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+運営メッセージ | Qhymia
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/support_chat.css' %}">
+
+<div
+    id="support-chat-app"
+    class="support-chat-page"
+    data-target-user-id="{{ target_user.id }}"
+    data-current-role="{% if is_admin_support %}admin{% else %}player{% endif %}"
+>
+
+    <div class="support-chat-card">
+
+        <div class="support-chat-header">
+
+            <div>
+                <p class="support-chat-label">
+                    SUPPORT MESSAGE
+                </p>
+
+                <h1>
+                    {% if is_admin_support %}
+                        {{ target_character.name }}とのメッセージ
+                    {% else %}
+                        運営と話す
+                    {% endif %}
+                </h1>
+            </div>
+
+            {% if is_admin_support %}
+
+            <a href="{% url 'admin_panel' %}">
+                ← 管理者メニューへ戻る
+            </a>
+
+            {% else %}
+
+            <a href="{% url 'accounts:banned' %}">
+                ← BAN情報へ戻る
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <div
+            id="support-chat-messages"
+            class="support-chat-messages"
+        >
+
+            {% for chat in support_messages %}
+
+            <div
+                class="
+                    support-message
+                    {% if is_admin_support %}
+                        {% if chat.sender_type == 'admin' %}
+                            support-message-own
+                        {% else %}
+                            support-message-other
+                        {% endif %}
+                    {% else %}
+                        {% if chat.sender_type == 'player' %}
+                            support-message-own
+                        {% else %}
+                            support-message-other
+                        {% endif %}
+                    {% endif %}
+                "
+            >
+
+                <div class="support-message-name">
+                    {% if chat.sender_type == "admin" %}
+                        運営
+                    {% else %}
+                        {{ target_character.name }}
+                    {% endif %}
+                </div>
+
+                <div class="support-message-body">
+                    {{ chat.message }}
+                </div>
+
+                <div class="support-message-time">
+                    {{ chat.created_at|date:"Y/m/d/H:i:s" }}
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <p
+                id="support-chat-empty"
+                class="support-chat-empty"
+            >
+                まだメッセージはありません。
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <div class="support-chat-input-area">
+
+            <textarea
+                id="support-chat-input"
+                maxlength="500"
+                rows="3"
+                placeholder="メッセージを入力してください"
+            ></textarea>
+
+            <button
+                type="button"
+                id="support-chat-send"
+            >
+                送信
+            </button>
+
+        </div>
+
+        <p
+            id="support-chat-error"
+            class="support-chat-error"
+        ></p>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/support_chat.js' %}?v=1"></script>
+
+{% endblock %}

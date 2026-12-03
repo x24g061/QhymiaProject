@@ -79,10 +79,7 @@ class BattleStatsMixin:
         )
 
         if stat_name == "dexterity":
-            value *= 1.0 - max(
-                getattr(self.player_combatant, "dex_debuff_rate", 0.0),
-                getattr(self.player_combatant, "equipment_dex_debuff_rate", 0.0),
-            )
+            return self.player_combatant.apply_dex_debuff(value)
         return value
 
     def get_player_base_stat(self, stat_name):
@@ -94,7 +91,10 @@ class BattleStatsMixin:
         actor = getattr(combatant, "skill_actor", None)
         if actor is not None:
             return actor.get_player_stat(stat_name)
-        return getattr(combatant.enemy, stat_name)
+        value = getattr(combatant.enemy, stat_name)
+        if stat_name == "dexterity":
+            return combatant.apply_dex_debuff(value)
+        return value
 
     # ========================================================
     # 得意属性

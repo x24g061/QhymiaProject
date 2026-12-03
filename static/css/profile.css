@@ -527,7 +527,7 @@ body {
 
 /* =========================================================
    DETAIL SECTION
-   基礎ステータス + 属性を1画面にまとめる
+   戦闘ステータス + 属性を1画面にまとめる
 ========================================================= */
 
 .profile-detail-section {
@@ -625,29 +625,6 @@ body {
 /* =========================================================
    各タイトル
 ========================================================= */
-
-.profile-detail-block:first-child::before {
-    content:
-        "BASIC STATUS";
-
-    position: absolute;
-
-    top: 20px;
-    left: 50%;
-
-    transform:
-        translateX(-50%);
-
-    width: max-content;
-
-    color: #315e69;
-
-    font-size: 13px;
-    font-weight: 800;
-
-    letter-spacing: 0.13em;
-}
-
 
 .profile-detail-block:nth-child(2)::before {
     content:
@@ -832,6 +809,24 @@ body {
 
 .profile-stat-grid .profile-info-box strong {
     font-size: 19px;
+}
+
+.profile-summary-section .profile-battle-power {
+    align-self: center;
+    min-height: 0;
+}
+
+.profile-stat-grid.profile-battle-resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 9px;
+}
+
+.profile-detail-block.profile-battle-stats {
+    padding-top: 20px;
+}
+
+.profile-battle-stats .battle-stat-guide {
+    justify-content: center;
 }
 
 
@@ -1085,7 +1080,6 @@ body {
     }
 
 
-.profile-detail-block:first-child::before,
 .profile-detail-block:nth-child(2)::before {
     left: 50%;
 
@@ -1405,4 +1399,392 @@ html[data-game-theme="dark"] .profile-title-rank-S { color: #ffe17a; }
         font-size: 12px;
         letter-spacing: 1px;
     }
+}
+
+/* =========================================================
+   PROFILE DIRECT CHAT
+========================================================= */
+
+.profile-chat-panel {
+    margin-top: 28px;
+
+    padding: 28px 32px;
+
+    background:
+        rgba(245, 249, 250, 0.94);
+
+    border:
+        1px solid
+        rgba(120, 155, 165, 0.18);
+
+    border-radius: 24px;
+
+    box-shadow:
+        0 12px 28px
+        rgba(20, 40, 48, 0.10);
+
+    backdrop-filter:
+        blur(8px);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.profile-chat-panel-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 22px;
+}
+
+
+.profile-chat-panel-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #37636d;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.18em;
+}
+
+
+.profile-chat-panel-header h2 {
+    margin: 0;
+
+    color: #18333b;
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.profile-chat-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   BUTTON COMMON
+========================================================= */
+
+.profile-chat-button,
+.profile-chat-favorite-button {
+    min-height: 44px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding:
+        10px
+        18px;
+
+    border-radius: 12px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+}
+
+
+/* =========================================================
+   CHAT BUTTON
+========================================================= */
+
+.profile-chat-button {
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2e7db7,
+            #3e67a2
+        );
+
+    border:
+        1px solid
+        rgba(70, 120, 170, 0.3);
+
+    box-shadow:
+        0 6px 14px
+        rgba(40, 90, 140, 0.18);
+}
+
+
+.profile-chat-button:hover {
+    transform:
+        translateY(-1px);
+
+    box-shadow:
+        0 8px 18px
+        rgba(40, 90, 140, 0.24);
+}
+
+
+/* =========================================================
+   FAVORITE BUTTON
+========================================================= */
+
+.profile-chat-favorite-button {
+    color: #526872;
+
+    background:
+        rgba(255, 255, 255, 0.72);
+
+    border:
+        1px solid
+        rgba(95, 125, 140, 0.22);
+}
+
+
+.profile-chat-favorite-button:hover {
+    background:
+        #ffffff;
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* お気に入り登録済み */
+
+.profile-chat-favorite-button.active {
+    color: #8a6a23;
+
+    background:
+        rgba(245, 220, 150, 0.22);
+
+    border-color:
+        rgba(190, 145, 45, 0.38);
+}
+
+
+.profile-chat-favorite-icon {
+    font-size: 18px;
+
+    line-height: 1;
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.profile-chat-error {
+    margin:
+        12px
+        0
+        0;
+
+    padding:
+        9px
+        12px;
+
+    color: #a7434a;
+
+    background:
+        rgba(190, 65, 75, 0.08);
+
+    border-radius: 8px;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .profile-chat-panel {
+        padding:
+            22px
+            18px;
+
+        border-radius: 18px;
+    }
+
+
+    .profile-chat-actions {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .profile-chat-button,
+    .profile-chat-favorite-button {
+        width: 100%;
+    }
+
+}
+
+
+/* ========================================
+   プレイヤー対戦
+======================================== */
+
+.profile-battle-panel {
+    margin-top: 28px;
+    padding: 28px 32px;
+
+    background:
+        rgba(245, 249, 250, 0.94);
+
+    border:
+        1px solid
+        rgba(120, 155, 165, 0.18);
+
+    border-radius: 24px;
+
+    box-shadow:
+        0 12px 28px
+        rgba(20, 40, 48, 0.10);
+
+    backdrop-filter: blur(8px);
+}
+
+
+.profile-battle-panel-header {
+    margin-bottom: 12px;
+}
+
+
+.profile-battle-panel-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #7c4b4b;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.18em;
+}
+
+
+.profile-battle-panel-header h2 {
+    margin: 0;
+
+    color: #3b2020;
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+
+.profile-battle-description {
+    margin:
+        0
+        0
+        18px;
+
+    color: #66767d;
+
+    font-size: 11px;
+
+    line-height: 1.8;
+}
+
+
+.profile-battle-button {
+    min-height: 44px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding:
+        10px
+        20px;
+
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #a7434a,
+            #78353a
+        );
+
+    border:
+        1px solid
+        rgba(130, 45, 55, 0.35);
+
+    border-radius: 12px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 14px
+        rgba(110, 40, 45, 0.18);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+.profile-battle-button:hover {
+    transform:
+        translateY(-1px);
+
+    box-shadow:
+        0 8px 18px
+        rgba(110, 40, 45, 0.24);
+}
+
+
+@media (max-width: 700px) {
+
+    .profile-battle-panel {
+        padding:
+            22px
+            18px;
+
+        border-radius: 18px;
+    }
+
+
+    .profile-battle-button {
+        width: 100%;
+    }
+
 }

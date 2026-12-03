@@ -1,32 +1,355 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>闘技場の結果 | キュメイア</title>
-    <link rel="stylesheet" href="{% static 'css/battle_timeline.css' %}">
+
+    <title>
+        {% if is_profile_battle %}
+            プレイヤー対戦結果 | キュメイア
+        {% else %}
+            闘技場の結果 | キュメイア
+        {% endif %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/battle_timeline.css' %}"
+    >
 </head>
+
+
 <body class="qh-battle-body">
 
 <main class="battle-screen qh-battle-page qh-arena-page">
-  <div class="qh-page-head"><strong>キュメイア</strong></div>
-  <header class="qh-battle-banner"><span aria-hidden="true">⚔</span><div><small>闘技場 {{ history.floor }}階</small><h1>{{ character.name }} VS {{ opponent.name }}</h1></div></header>
-  <h2 class="qh-log-heading">保存された戦闘ログ</h2>
-  {% include 'components/battle_turn_timeline.html' with is_arena=True battle_logs=history.battle_logs %}
-  <section class="qh-outcome" aria-label="闘技場の結果">
-    <h2>闘技場の結果：{{ history.get_result_display }}</h2>
-    {% if history.result == 'win' %}<p>あなたが{{ history.floor }}階のフロアマスターになりました。</p>
-    {% elif history.result == 'draw' %}<p>引き分け。{{ history.challenger_floor_after }}階へ移動しました。</p>
-    {% else %}<p>{{ history.challenger_floor_after }}階へ移動しました。</p>{% endif %}
-    {% if history.gained_exp != None %}<p><strong>獲得経験値：{{ history.gained_exp }} EXP</strong></p>{% endif %}
-    {% if history.drop_result %}<p>アイテム獲得：{{ history.drop_result.name }} ×{{ history.drop_result.quantity }}</p>{% endif %}
-    <div class="qh-after-fight"><div><strong>{{ character.name }}</strong><p>戦闘終了時 HP {{ history.challenger_hp_after }} / MP {{ history.challenger_mp_after }}</p><p>戦闘後 {{ history.challenger_floor_after }}階</p></div><div><strong>{{ opponent.name }}</strong><p>戦闘終了時 HP {{ history.defender_hp_after }} / MP {{ history.defender_mp_after }}</p><p>戦闘後 {{ history.defender_floor_after }}階</p></div></div>
-    <p>現在の闘技場HP・MP：{{ arena_state.current_hp }} / {{ character.max_hp }}、{{ arena_state.current_mp }} / {{ character.max_mp }}</p>
-  </section>
-  <div class="qh-return"><a href="{% url 'home' %}" class="return-button">街へ戻る</a></div>
+
+
+    <!-- ========================================
+         PAGE HEADER
+    ========================================= -->
+
+    <div class="qh-page-head">
+        <strong>
+            キュメイア
+        </strong>
+    </div>
+
+
+    <!-- ========================================
+         BATTLE BANNER
+    ========================================= -->
+
+    <header class="qh-battle-banner">
+
+        <span aria-hidden="true">
+            ⚔
+        </span>
+
+        <div>
+
+            <small>
+
+                {% if is_profile_battle %}
+
+                    PLAYER BATTLE
+
+                {% else %}
+
+                    闘技場 {{ history.floor }}階
+
+                {% endif %}
+
+            </small>
+
+
+            <h1>
+                {{ character.name }}
+                VS
+                {{ opponent.name }}
+            </h1>
+
+        </div>
+
+    </header>
+
+
+    <!-- ========================================
+         BATTLE LOG
+    ========================================= -->
+
+    <h2 class="qh-log-heading">
+
+        {% if is_profile_battle %}
+
+            プレイヤー対戦ログ
+
+        {% else %}
+
+            保存された戦闘ログ
+
+        {% endif %}
+
+    </h2>
+
+
+    {% include 'components/battle_turn_timeline.html' with is_arena=True battle_logs=history.battle_logs %}
+
+
+    <!-- ========================================
+         RESULT
+    ========================================= -->
+
+    <section
+        class="qh-outcome"
+        aria-label="対戦結果"
+    >
+
+
+        <!-- ========================================
+             PROFILE BATTLE
+        ========================================= -->
+
+        {% if is_profile_battle %}
+
+
+            {% if history.result == 'win' %}
+
+                <h2>
+                    プレイヤー対戦の結果：勝利
+                </h2>
+
+                <p>
+                    {{ opponent.name }} に勝利しました。
+                </p>
+
+
+            {% elif history.result == 'draw' %}
+
+                <h2>
+                    プレイヤー対戦の結果：引き分け
+                </h2>
+
+                <p>
+                    {{ opponent.name }} との対戦は
+                    引き分けになりました。
+                </p>
+
+
+            {% else %}
+
+                <h2>
+                    プレイヤー対戦の結果：敗北
+                </h2>
+
+                <p>
+                    {{ opponent.name }} に敗北しました。
+                </p>
+
+            {% endif %}
+
+
+            <!-- ========================================
+                 戦闘終了時状態
+            ========================================= -->
+
+            <div class="qh-after-fight">
+
+
+                <div>
+
+                    <strong>
+                        {{ character.name }}
+                    </strong>
+
+                    <p>
+                        戦闘終了時
+                        HP {{ history.challenger_hp_after }}
+                        /
+                        MP {{ history.challenger_mp_after }}
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ opponent.name }}
+                    </strong>
+
+                    <p>
+                        戦闘終了時
+                        HP {{ history.defender_hp_after }}
+                        /
+                        MP {{ history.defender_mp_after }}
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+            <p>
+                この対戦では
+                EXP・Q・アイテム・闘技場階層は変動しません。
+            </p>
+
+
+        <!-- ========================================
+             ARENA BATTLE
+        ========================================= -->
+
+        {% else %}
+
+
+            <h2>
+                闘技場の結果：{{ history.get_result_display }}
+            </h2>
+
+
+            {% if history.result == 'win' %}
+
+                <p>
+                    あなたが{{ history.floor }}階のフロアマスターになりました。
+                </p>
+
+
+            {% elif history.result == 'draw' %}
+
+                <p>
+                    引き分け。{{ history.challenger_floor_after }}階へ移動しました。
+                </p>
+
+
+            {% else %}
+
+                <p>
+                    {{ history.challenger_floor_after }}階へ移動しました。
+                </p>
+
+            {% endif %}
+
+
+            {% if history.gained_exp != None %}
+
+                <p>
+                    <strong>
+                        獲得経験値：{{ history.gained_exp }} EXP
+                    </strong>
+                </p>
+
+            {% endif %}
+
+
+            {% if history.drop_result %}
+
+                <p>
+                    アイテム獲得：{{ history.drop_result.name }} ×{{ history.drop_result.quantity }}
+                </p>
+
+            {% endif %}
+
+
+            <div class="qh-after-fight">
+
+
+                <div>
+
+                    <strong>
+                        {{ character.name }}
+                    </strong>
+
+                    <p>
+                        戦闘終了時 HP {{ history.challenger_hp_after }} / MP {{ history.challenger_mp_after }}
+                    </p>
+
+                    <p>
+                        戦闘後 {{ history.challenger_floor_after }}階
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ opponent.name }}
+                    </strong>
+
+                    <p>
+                        戦闘終了時 HP {{ history.defender_hp_after }} / MP {{ history.defender_mp_after }}
+                    </p>
+
+                    <p>
+                        戦闘後 {{ history.defender_floor_after }}階
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+            <p>
+                現在の闘技場HP・MP：{{ arena_state.current_hp }} / {{ character.max_hp }}、{{ arena_state.current_mp }} / {{ character.max_mp }}
+            </p>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+    <!-- ========================================
+         RETURN BUTTONS
+    ========================================= -->
+
+    <div class="qh-return">
+
+
+        {% if is_profile_battle %}
+
+            <a
+                href="{% url 'player_detail' opponent.id %}"
+                class="return-button"
+            >
+                相手のプロフィールへ戻る
+            </a>
+
+
+            <a
+                href="{% url 'home' %}"
+                class="return-button"
+            >
+                街へ戻る
+            </a>
+
+
+        {% else %}
+
+            <a
+                href="{% url 'home' %}"
+                class="return-button"
+            >
+                街へ戻る
+            </a>
+
+        {% endif %}
+
+
+    </div>
+
+
 </main>
-    {% include "components/achievement_notifications.html" %}
+
+
+{% include "components/achievement_notifications.html" %}
+
 </body>
+
 </html>
