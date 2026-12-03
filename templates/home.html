@@ -4,6 +4,11 @@
 {% block title %}ホーム | Qhymia{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/battle-stat-values.css' %}">
+<script src="{% static 'js/battle-stat-values.js' %}" defer></script>
+{% endblock %}
+
 {% block header_left_extra %}
 
 <a href="{% url 'accounts:logout' %}" class="home-header-logout">
@@ -260,6 +265,11 @@
 
 
 
+                    <div class="status-line">
+                        <span>総合戦闘力</span>
+                        <strong>{{ battle_status.battle_power }}</strong>
+                    </div>
+
                     <!-- HP -->
 
                     <div class="resource-area">
@@ -267,7 +277,7 @@
                         <div class="status-line">
 
                             <span>
-                                HP
+                                通常HP
                             </span>
 
                             <strong>
@@ -289,7 +299,7 @@
                         <div class="status-line">
 
                             <span>
-                                MP
+                                通常MP
                             </span>
 
                             <strong>
@@ -304,89 +314,7 @@
 
 
 
-                    <!-- 能力値 -->
-
-                    <div class="status-table">
-
-
-                        <div class="status-box">
-
-                            <span>
-                                STR
-                            </span>
-
-                            <strong>
-                                {{ character.strength }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                INT
-                            </span>
-
-                            <strong>
-                                {{ character.intelligence }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                DEX
-                            </span>
-
-                            <strong>
-                                {{ character.dexterity }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                AGI
-                            </span>
-
-                            <strong>
-                                {{ character.agility }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                VIT
-                            </span>
-
-                            <strong>
-                                {{ character.vitality }}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="status-box">
-
-                            <span>
-                                LUK
-                            </span>
-
-                            <strong>
-                                {{ character.luck }}
-                            </strong>
-
-                        </div>
-
-                    </div>
+                    {% include "components/battle_stat_values.html" with battle_status=battle_status character=character grid_class="status-table" card_class="status-box" resource_card_class="status-line" only %}
 
 
 
@@ -1162,8 +1090,8 @@
 
 
                     <p class="arena-player-vitals">
-                        あなたの闘技場HP：{{ arena_state.current_hp }} / {{ character.max_hp }}
-                        ・MP：{{ arena_state.current_mp }} / {{ character.max_mp }}
+                        あなたの闘技場HP：{{ arena_hp }} / {{ battle_status.max_hp }}
+                        ・MP：{{ arena_mp }} / {{ battle_status.max_mp }}
                     </p>
 
                     {% if arena_is_master %}

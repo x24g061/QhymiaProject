@@ -1,0 +1,63 @@
+.battle-stats {
+    width: 100%;
+    min-width: 0;
+}
+
+.battle-stat-guide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .6em;
+    margin: 0 0 8px;
+    font-size: .75rem;
+}
+
+[data-battle-stat-label] {
+    min-inline-size: 4em;
+    font-weight: 700;
+}
+
+.battle-stat-value {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    max-inline-size: 100%;
+    padding: 0 .2em;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.battle-stat-value > span {
+    /* 両モードで同じ領域を使い、桁数が違ってもレイアウトを保つ。 */
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+}
+
+.battle-stat-base,
+[data-battle-stat-mode="base"] .battle-stat-adjusted {
+    visibility: hidden;
+}
+
+[data-battle-stat-mode="base"] .battle-stat-base {
+    visibility: visible;
+    color: var(--battle-stat-base-color, #145399);
+    text-decoration: underline;
+}
+
+.battle-stat-value:hover {
+    text-decoration: underline dotted;
+}
+
+.battle-stat-value:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

@@ -527,7 +527,7 @@ body {
 
 /* =========================================================
    DETAIL SECTION
-   基礎ステータス + 属性を1画面にまとめる
+   戦闘ステータス + 属性を1画面にまとめる
 ========================================================= */
 
 .profile-detail-section {
@@ -625,29 +625,6 @@ body {
 /* =========================================================
    各タイトル
 ========================================================= */
-
-.profile-detail-block:first-child::before {
-    content:
-        "BASIC STATUS";
-
-    position: absolute;
-
-    top: 20px;
-    left: 50%;
-
-    transform:
-        translateX(-50%);
-
-    width: max-content;
-
-    color: #315e69;
-
-    font-size: 13px;
-    font-weight: 800;
-
-    letter-spacing: 0.13em;
-}
-
 
 .profile-detail-block:nth-child(2)::before {
     content:
@@ -832,6 +809,24 @@ body {
 
 .profile-stat-grid .profile-info-box strong {
     font-size: 19px;
+}
+
+.profile-summary-section .profile-battle-power {
+    align-self: center;
+    min-height: 0;
+}
+
+.profile-stat-grid.profile-battle-resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 9px;
+}
+
+.profile-detail-block.profile-battle-stats {
+    padding-top: 20px;
+}
+
+.profile-battle-stats .battle-stat-guide {
+    justify-content: center;
 }
 
 
@@ -1085,7 +1080,6 @@ body {
     }
 
 
-.profile-detail-block:first-child::before,
 .profile-detail-block:nth-child(2)::before {
     left: 50%;
 

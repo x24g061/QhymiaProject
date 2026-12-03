@@ -52,13 +52,16 @@ def old_module():
 
 
 def display_power():
-    """現在のホーム表示式をASTから取得（装備なし）。戦闘式は変更しない。"""
-    tree = ast.parse((ROOT / "config/views.py").read_text())
+    """成長Ver.2比較当時の旧ホーム戦闘力式を取得する。"""
+    source = subprocess.check_output(
+        ["git", "show", f"{OLD_HEAD}:config/views.py"], cwd=ROOT, text=True,
+    )
+    tree = ast.parse(source)
     home = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "home")
     expr = next(n.value for n in ast.walk(home) if isinstance(n, ast.Assign)
                 and any(isinstance(t, ast.Name) and t.id == "battle_power" for t in n.targets)
                 and isinstance(n.value, ast.BinOp))
-    return compile(ast.Expression(expr), "config/views.py:home:battle_power", "eval")
+    return compile(ast.Expression(expr), f"{OLD_HEAD}:config/views.py:home:battle_power", "eval")
 
 
 def snapshots(job, race, count, variant, old, power):

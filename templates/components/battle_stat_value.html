@@ -1,0 +1,10 @@
+<div class="{{ card_class }}">
+    <span id="battle-stat-label-{{ label }}"{% if label_class %} class="{{ label_class }}"{% endif %}>{{ label }}</span>
+    <strong>
+        <button type="button" class="battle-stat-value" id="battle-stat-value-{{ label }}"
+                aria-labelledby="battle-stat-label-{{ label }} battle-stat-value-{{ label }}" aria-pressed="false">
+            <span class="battle-stat-adjusted">{{ value|stringformat:"d" }}</span>
+            <span class="battle-stat-base">{{ base|stringformat:"d" }}</span>
+        </button>
+    </strong>
+</div>

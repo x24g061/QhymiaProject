@@ -1,5 +1,4 @@
 """第1段階の育成到達例。DB接続・戦闘・保存はしない。リポジトリ直下から実行。"""
-import ast
 import copy
 import importlib
 import itertools
@@ -35,14 +34,6 @@ MASTERS = importlib.import_module("apps.inventory.migrations.0006_add_equipment_
 RACES = {"grappler": "dragonia", "warrior": "dwarf", "hunter": "elf", "wizard": "witch",
          "priest": "witch", "wanderer": "fairy", "assassin": "elf"}
 
-# ホームの正式表示式をASTから取得する。コピーした独自の戦闘力式を使わない。
-tree = ast.parse((ROOT / "config/views.py").read_text())
-home = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "home")
-power_expr = next(n.value for n in ast.walk(home) if isinstance(n, ast.Assign)
-                  and any(isinstance(t, ast.Name) and t.id == "battle_power" for t in n.targets)
-                  and isinstance(n.value, ast.BinOp))
-POWER = compile(ast.Expression(power_expr), "config/views.py:home:battle_power", "eval")
-
 
 def equipment(job, levels):
     style = "magic" if job in ("wizard", "priest") else "physical"
@@ -62,9 +53,10 @@ def equipment(job, levels):
 
 
 def power(character, gear_power):
-    return eval(POWER, {}, {"character": character,
-                           "main_attribute_value": max(getattr(character, a) for a in ATTRS),
-                           "equipment_battle_power": gear_power})
+    """保存済み第1段階データの旧ホーム戦闘力。"""
+    base_stats = sum(getattr(character, stat) for stat in STATS)
+    max_attribute = max(getattr(character, attribute) for attribute in ATTRS)
+    return base_stats + max_attribute + gear_power
 
 
 def path(job, race, reincarnations, seed):
@@ -94,7 +86,7 @@ def profile(floor, character, seed, label, gear, target=None):
     # 能力値の職業・種族補正式は本体関数で計算する。
     with (
         patch("apps.battle.engine.character_stats.get_equipment_stat_bonus",
-              side_effect=lambda c, key: bonuses[key]),
+              side_effect=lambda c, key, **kwargs: bonuses[key]),
         patch.object(OwnedEquipment.objects, "filter") as effects,
     ):
         effects.return_value.count.return_value = 0

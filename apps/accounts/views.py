@@ -14,6 +14,7 @@ from .models import PlayerBan
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from apps.battle.engine.character_stats import get_character_battle_status
 from apps.battle.models import (
     ArenaFloor,
     ArenaState,
@@ -971,6 +972,7 @@ def profile_view(request):
         "profile.html",
         {
             "character": character,
+            "battle_status": get_character_battle_status(character) if character else None,
             "equipped_title": equipped_title,
             "achievement_total": achievement_total,
             "achievement_count": achievement_count,

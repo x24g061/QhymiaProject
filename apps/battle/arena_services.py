@@ -3,14 +3,17 @@ from datetime import timedelta
 
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import Prefetch
 
 from apps.battle.arena_engine import ArenaBattleEngine
+from apps.battle.engine.character_stats import get_character_battle_max_resource
 from apps.battle.models import (
     ArenaBattleHistory,
     ArenaFloor,
     ArenaState,
 )
 from apps.battle.drops import grant_arena_drop
+from apps.inventory.models import OwnedEquipment
 
 from apps.accounts.models import Character
 from apps.accounts.growth import apply_character_exp
@@ -33,7 +36,7 @@ def get_arena_state(character):
     return state
 
 
-def get_arena_home_context(character):
+def get_arena_home_context(character, *, max_hp, max_mp):
     """
     ホーム画面の闘技場情報。
 
@@ -77,6 +80,13 @@ def get_arena_home_context(character):
             "master",
             "master__arena_state",
         )
+        .prefetch_related(Prefetch(
+            "master__owned_equipments",
+            queryset=OwnedEquipment.objects.filter(is_equipped=True)
+            .exclude(character=character)
+            .only("character_id", "special_effect"),
+            to_attr="arena_display_equipment",
+        ))
         .order_by(
             "floor"
         )
@@ -100,6 +110,16 @@ def get_arena_home_context(character):
         )
 
 
+        if master.pk == character.pk:
+            master_max_hp, master_max_mp = max_hp, max_mp
+        else:
+            master_max_hp = get_character_battle_max_resource(
+                master, "hp", equipped_items=master.arena_display_equipment,
+            )
+            master_max_mp = get_character_battle_max_resource(
+                master, "mp", equipped_items=master.arena_display_equipment,
+            )
+
         cards.append(
             {
                 "floor":
@@ -117,16 +137,19 @@ def get_arena_home_context(character):
                     == character.pk,
 
                 "hp": (
-                    master_state.current_hp
+                    min(master_state.current_hp, master_max_hp)
                     if master_state
                     else 0
                 ),
 
                 "mp": (
-                    master_state.current_mp
+                    min(master_state.current_mp, master_max_mp)
                     if master_state
                     else 0
                 ),
+
+                "max_hp": master_max_hp,
+                "max_mp": master_max_mp,
 
                 "attribute":
                     master.get_main_attribute(),
@@ -140,6 +163,9 @@ def get_arena_home_context(character):
 
         "arena_cards":
             cards,
+
+        "arena_hp": min(state.current_hp, max_hp),
+        "arena_mp": min(state.current_mp, max_mp),
 
         # 現在階の挑戦処理用
         "arena_master":
