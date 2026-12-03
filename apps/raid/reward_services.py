@@ -324,6 +324,14 @@ def claim_raid_reward(character, reward_id):
             "この報酬はすでに受取済みです。"
         )
 
+    from .exchange_period import is_exchange_period_open
+    from .material_services import (
+        RAID_MATERIAL_NAMES,
+        register_material_lot,
+    )
+
+    period_open = is_exchange_period_open(session)
+
     granted_items = []
     granted_titles = []
 
@@ -351,6 +359,27 @@ def claim_raid_reward(character, reward_id):
 
             raise RaidError(
                 f"報酬アイテム「{item_name}」が登録されていません。"
+            )
+
+        if item_name in RAID_MATERIAL_NAMES:
+            if not period_open:
+                continue
+
+            register_material_lot(
+                character=character,
+                session=session,
+                item=item,
+                quantity=quantity,
+            )
+
+        from .exchange import TREASURE
+        from .treasure_lot_services import register_treasure_lot
+
+        if item_name == TREASURE:
+            register_treasure_lot(
+                character=character,
+                session=session,
+                quantity=quantity,
             )
 
         inventory, created = (

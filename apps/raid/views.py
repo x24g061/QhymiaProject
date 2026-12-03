@@ -634,24 +634,19 @@ def raid_exchange(request):
     if character is None:
         return redirect("home")
 
-    materials = {
-        SHARD: 0,
-        FRAGMENT: 0,
-        CORE: 0,
-    }
+    from django.http import Http404
+    from .material_services import (
+        expire_raid_materials,
+        can_access_raid_exchange,
+        get_valid_material_quantities,
+    )
 
-    for inventory in (
-        InventoryItem.objects
-        .filter(
-            character=character,
-            item__name__in=materials,
-        )
-        .select_related("item")
-    ):
+    expire_raid_materials(character)
 
-        materials[inventory.item.name] = (
-            inventory.quantity
-        )
+    if not can_access_raid_exchange(character):
+        raise Http404()
+
+    materials = get_valid_material_quantities(character)
 
     available_items = set(
         Item.objects.exclude(
@@ -741,6 +736,17 @@ def raid_exchange_execute(request):
 
     if character is None:
         return redirect("home")
+
+    from django.http import Http404
+    from .material_services import (
+        expire_raid_materials,
+        can_access_raid_exchange,
+    )
+
+    expire_raid_materials(character)
+
+    if not can_access_raid_exchange(character):
+        raise Http404()
 
     try:
 
@@ -855,12 +861,18 @@ def raid_treasure_open(request):
             ),
         )
 
-        messages.success(
-            request,
-            f"深淵の宝箱から"
-            f"{result.item_name}を"
-            f"{result.quantity}個獲得しました！",
-        )
+        if result.item_name.endswith("（期限切れ・消滅）"):
+            messages.warning(
+                request,
+                "素材が抽選されましたが、有効期限切れのため消滅しました。",
+            )
+        else:
+            messages.success(
+                request,
+                f"深淵の宝箱から"
+                f"{result.item_name}を"
+                f"{result.quantity}個獲得しました！",
+            )
 
     except RaidError as exc:
 

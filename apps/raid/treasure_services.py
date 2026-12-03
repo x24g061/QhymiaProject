@@ -11,6 +11,12 @@ from .models import RaidTreasureHistory
 from .services import RaidError
 from .exchange import TREASURE
 from .treasure import roll_treasure
+from .material_services import (
+    RAID_MATERIAL_NAMES,
+    register_material_lot,
+)
+from .treasure_lot_services import consume_treasure_lot
+from .exchange_period import is_exchange_period_open
 
 
 @transaction.atomic
@@ -84,6 +90,16 @@ def open_raid_treasure(
             "報酬アイテムが登録されていません。"
         )
 
+    source_session = consume_treasure_lot(character)
+
+    material_expired = (
+        item_name in RAID_MATERIAL_NAMES
+        and (
+            source_session is None
+            or not is_exchange_period_open(source_session)
+        )
+    )
+
     # 宝箱を1個消費
 
     if treasure.quantity == 1:
@@ -99,6 +115,22 @@ def open_raid_treasure(
                 "quantity",
                 "updated_at",
             ],
+        )
+
+    if material_expired:
+        return RaidTreasureHistory.objects.create(
+            character=character,
+            request_id=request_id,
+            item_name=f"{item_name}（期限切れ・消滅）",
+            quantity=quantity,
+        )
+
+    if item_name in RAID_MATERIAL_NAMES:
+        register_material_lot(
+            character=character,
+            session=source_session,
+            item=item,
+            quantity=quantity,
         )
 
     # 報酬アイテムを付与

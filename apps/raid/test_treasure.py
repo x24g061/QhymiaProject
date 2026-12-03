@@ -9,7 +9,10 @@ from apps.accounts.models import Character
 from apps.inventory.models import Item, InventoryItem
 
 from .exchange import SHARD, FRAGMENT, CORE, TREASURE
-from .models import RaidTreasureHistory
+from django.utils import timezone
+from .models import RaidTreasureHistory, RaidBoss, RaidSession
+from .treasure_lot_services import register_treasure_lot
+from .material_services import register_material_lot, RAID_MATERIAL_NAMES
 from .services import RaidError
 from .treasure import (
     TREASURE_DROPS,
@@ -38,15 +41,45 @@ class RaidTreasureTests(TestCase):
 
         self.client.force_login(self.user)
 
+        boss = RaidBoss.objects.get(code="acherodia")
+
+        self.session = RaidSession.objects.create(
+            boss=boss,
+            max_hp=boss.max_hp,
+            current_hp=0,
+            status=RaidSession.Status.DEFEATED,
+            is_test=False,
+            ended_at=timezone.now(),
+        )
+
         self.treasure = self.grant(TREASURE, 3)
 
     def grant(self, name, quantity):
 
-        return InventoryItem.objects.create(
+        item = Item.objects.get(name=name)
+
+        inventory = InventoryItem.objects.create(
             character=self.character,
-            item=Item.objects.get(name=name),
+            item=item,
             quantity=quantity,
         )
+
+        if name == TREASURE:
+            register_treasure_lot(
+                character=self.character,
+                session=self.session,
+                quantity=quantity,
+            )
+
+        elif name in RAID_MATERIAL_NAMES:
+            register_material_lot(
+                character=self.character,
+                session=self.session,
+                item=item,
+                quantity=quantity,
+            )
+
+        return inventory
 
     def quantity(self, name):
 

@@ -491,3 +491,76 @@ class RaidTreasureHistory(models.Model):
             ),
 
         ]
+
+
+class RaidMaterialLot(models.Model):
+    """討伐セッション単位の期限付きレイド素材。"""
+
+    session = models.ForeignKey(
+        RaidSession,
+        on_delete=models.PROTECT,
+        related_name="material_lots",
+    )
+
+    character = models.ForeignKey(
+        "accounts.Character",
+        on_delete=models.CASCADE,
+        related_name="raid_material_lots",
+    )
+
+    item = models.ForeignKey(
+        "inventory.Item",
+        on_delete=models.PROTECT,
+    )
+
+    quantity = models.PositiveIntegerField()
+
+    expires_at = models.DateTimeField(db_index=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "character", "item"],
+                name="raid_unique_material_lot",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name="raid_material_lot_positive_qty",
+            ),
+        ]
+
+
+class RaidTreasureLot(models.Model):
+    """宝箱の獲得元となる討伐セッションを管理する。"""
+
+    session = models.ForeignKey(
+        RaidSession,
+        on_delete=models.PROTECT,
+        related_name="treasure_lots",
+    )
+
+    character = models.ForeignKey(
+        "accounts.Character",
+        on_delete=models.CASCADE,
+        related_name="raid_treasure_lots",
+    )
+
+    quantity = models.PositiveIntegerField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "character"],
+                name="raid_unique_treasure_lot",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name="raid_treasure_lot_positive_qty",
+            ),
+        ]

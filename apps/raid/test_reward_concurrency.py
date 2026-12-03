@@ -98,19 +98,48 @@ class RaidRewardConcurrencyTests(TransactionTestCase):
         self.first = self.characters[0]
         self.second = self.characters[1]
 
+        reward = self.prepare_claim_reward(self.first)
+        self.material_session = reward.participant.session
+        reward.delete()
+
+
     # ========================================
     # アイテム所持数の設定
     # ========================================
 
     def grant(self, character, name, quantity):
 
+        from .material_services import (
+            register_material_lot,
+            RAID_MATERIAL_NAMES,
+        )
+
+        from .treasure_lot_services import (
+            register_treasure_lot,
+        )
+
+        item = Item.objects.get(name=name)
+
         InventoryItem.objects.update_or_create(
             character=character,
-            item=Item.objects.get(name=name),
-            defaults={
-                "quantity": quantity,
-            },
+            item=item,
+            defaults={"quantity": quantity},
         )
+
+        if name in RAID_MATERIAL_NAMES:
+            register_material_lot(
+                character=character,
+                session=self.material_session,
+                item=item,
+                quantity=quantity,
+            )
+
+        elif name == TREASURE:
+            register_treasure_lot(
+                character=character,
+                session=self.material_session,
+                quantity=quantity,
+            )
 
     def quantity(self, character, name):
 

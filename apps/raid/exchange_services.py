@@ -15,7 +15,16 @@ from .models import RaidExchangeHistory
 
 from .services import RaidError
 
-from .exchange import RAID_EXCHANGE_MAP
+from .exchange import RAID_EXCHANGE_MAP, TREASURE
+from .exchange_period import get_exchange_deadline
+from .treasure_lot_services import register_treasure_lot
+
+from .exchange_period import get_open_exchange_sessions
+from .material_services import (
+    expire_raid_materials,
+    get_valid_material_quantities,
+    consume_material_lots,
+)
 
 
 @transaction.atomic
@@ -79,6 +88,26 @@ def exchange_raid_materials(
         return previous
 
     # ========================================
+    # 営業期間・素材の有効期限確認
+
+    now = timezone.now()
+
+    if not get_open_exchange_sessions(now=now).exists():
+        raise RaidError("現在は交易所の営業時間外です。")
+
+    expire_raid_materials(character, now=now)
+
+    valid_materials = get_valid_material_quantities(
+        character, now=now
+    )
+
+    for name, required in recipe.costs.items():
+        if valid_materials.get(name, 0) < required:
+            raise RaidError(
+                f"有効期限内の{name}が不足しています。"
+            )
+
+    # ========================================
     # 交換商品の確認
     # ========================================
 
@@ -139,7 +168,18 @@ def exchange_raid_materials(
     # 必要素材の消費
     # ========================================
 
+    source_sessions = []
+
     for name, required in recipe.costs.items():
+
+        source_session = consume_material_lots(
+            character=character,
+            item_name=name,
+            quantity=required,
+            now=now,
+        )
+
+        source_sessions.append(source_session)
 
         inventory = material_map[name]
 
@@ -161,6 +201,18 @@ def exchange_raid_materials(
     # ========================================
     # 交換商品の付与
     # ========================================
+
+    if item.name == TREASURE:
+        source_session = min(
+            source_sessions,
+            key=get_exchange_deadline,
+        )
+
+        register_treasure_lot(
+            character=character,
+            session=source_session,
+            quantity=recipe.quantity,
+        )
 
     inventory, created = (
         InventoryItem.objects.get_or_create(

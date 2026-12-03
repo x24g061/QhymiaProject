@@ -60,6 +60,11 @@ def inventory(request):
 
     character = request.user.character
 
+    from apps.raid.material_services import expire_raid_materials
+
+    expire_raid_materials(character)
+
+
     # ========================================================
     # 所持装備
     # ========================================================
