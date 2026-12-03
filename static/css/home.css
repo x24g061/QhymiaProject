@@ -1000,7 +1000,7 @@ main {
 }
 
 
-.status-line span {
+.status-line > span {
     color: var(--muted);
 
     font-weight: 700;
@@ -1089,7 +1089,7 @@ main {
 }
 
 
-.status-box span {
+.status-box > span {
     color: var(--main);
 
     font-size: 9px;
@@ -1101,6 +1101,12 @@ main {
     color: var(--main-deep);
 
     font-size: 17px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+html[data-game-theme="dark"] .battle-stats .status-line {
+    --battle-stat-base-color: #9acbff;
 }
 
 

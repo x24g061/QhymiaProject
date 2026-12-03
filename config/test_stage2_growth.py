@@ -3,6 +3,7 @@ import csv
 import importlib.util
 import itertools
 import json
+from math import fsum
 from pathlib import Path
 from unittest.mock import patch
 
@@ -176,7 +177,8 @@ def home_case(self, pair):
                     battle_power=entry["power"],enhancement_level=entry["enhancement"],is_equipped=True)
             response=self.client.get(reverse("home"))
             self.assertEqual(response.status_code,200)
-            self.assertEqual(response.context["battle_power"],row["power"])
+            expected_power = int(fsum([*row["combat_start"].values(), max(row["attributes"].values())]))
+            self.assertEqual(response.context["battle_power"], expected_power)
             current=response.context["character"]
             self.assertEqual(baseline.power(current,sum(e["power"] for e in row["equipment"])),row["power"])
             from apps.battle.engine.character_stats import get_character_base_combat_stat, get_character_battle_max_resource

@@ -53,6 +53,10 @@ from apps.battle.arena_services import (
     get_arena_home_context,
     get_arena_state,
 )
+from apps.battle.engine.character_stats import (
+    get_character_attribute_values,
+    get_character_battle_status,
+)
 
 from apps.battle.progression import (
     MAX_EXPLORATION_FLOOR,
@@ -226,14 +230,7 @@ def player_detail(
         character.get_main_attribute()
     )
 
-    attribute_values = {
-        "fire": character.fire,
-        "water": character.water,
-        "grass": character.grass,
-        "rock": character.rock,
-        "light": character.light,
-        "dark": character.dark,
-    }
+    attribute_values = get_character_attribute_values(character)
 
     main_attribute_value = (
         attribute_values.get(
@@ -275,6 +272,8 @@ def player_detail(
         {
             "character":
                 character,
+
+            "battle_status": get_character_battle_status(character),
 
             "is_other_profile":
                 True,
@@ -2048,7 +2047,7 @@ def home(request):
     if character is None:
         return redirect("accounts:character_create")
 
-    arena_context = {}
+    battle_status = get_character_battle_status(character)
 
     max_unlocked_floor = 1
 
@@ -2056,19 +2055,7 @@ def home(request):
 
     main_attribute_name = "無"
     main_attribute_key = "neutral" 
-    main_attribute_value = 0
-
-
-
-    # 装備戦闘力
-
-    equipment_battle_power = 0
-
-
-
-    # 総合戦闘力
-
-    battle_power = 0
+    main_attribute_value = battle_status["max_attribute"]
 
 
 
@@ -2083,8 +2070,6 @@ def home(request):
     arena_max_floor = 100
 
 
-
-    equipment_battle_power = 0
 
     if character:
 
@@ -2101,21 +2086,16 @@ def home(request):
         )
 
 
-        arena_context = get_arena_home_context(character)
+        arena_context = get_arena_home_context(
+            character, max_hp=battle_status["max_hp"], max_mp=battle_status["max_mp"],
+        )
 
-                # ========================================
+        # ========================================
         # ホーム表示用メイン属性
         # 6属性の中で最も高い属性を表示
         # ========================================
 
-        attribute_values = {
-            "fire": character.fire,
-            "water": character.water,
-            "grass": character.grass,
-            "rock": character.rock,
-            "light": character.light,
-            "dark": character.dark,
-        }
+        attribute_values = get_character_attribute_values(character)
 
 
         attribute_names = {
@@ -2126,11 +2106,6 @@ def home(request):
             "light": "光",
             "dark": "闇",
         }
-
-
-        main_attribute_value = max(
-            attribute_values.values()
-        )
 
 
         highest_attributes = [
@@ -2158,67 +2133,6 @@ def home(request):
 
             main_attribute_key = "neutral"
             main_attribute_name = "無"
-        # ========================================
-
-        # 装備戦闘力
-
-        # ========================================
-
-
-
-        equipment_battle_power = sum(
-
-            owned.battle_power
-
-            for owned
-
-            in character.owned_equipments.filter(
-
-                is_equipped=True
-
-            )
-
-        )
-
-
-
-
-
-        # ========================================
-
-        # 総合戦闘力
-
-        # ========================================
-
-
-
-        battle_power = (
-
-            character.max_hp
-
-            + character.max_mp
-
-            + character.strength
-
-            + character.intelligence
-
-            + character.dexterity
-
-            + character.agility
-
-            + character.vitality
-
-            + character.luck
-
-            + main_attribute_value
-
-            + equipment_battle_power
-
-        )
-
-
-
-
 
         # ========================================
 
@@ -2514,9 +2428,8 @@ def home(request):
 
         "main_attribute_value":
             main_attribute_value,
-        "battle_power":
-
-            battle_power,
+        "battle_status": battle_status,
+        "battle_power": battle_status["battle_power"],
 
         "exploration_cooldown_remaining":
 

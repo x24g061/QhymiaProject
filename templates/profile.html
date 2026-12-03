@@ -13,6 +13,8 @@
     </title>
 
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/battle-stat-values.css' %}">
+    <script src="{% static 'js/battle-stat-values.js' %}" defer></script>
 
     <!-- ゲーム設定：ダークモード・フォント変更 -->
     <script src="{% static 'js/game-settings.js' %}"></script>
@@ -88,6 +90,11 @@
 
                 </div>
 
+
+                <div class="profile-info-box profile-battle-power">
+                    <span class="profile-info-label">総合戦闘力</span>
+                    <strong>{{ battle_status.battle_power }}</strong>
+                </div>
 
                 <div class="profile-summary-grid">
 
@@ -251,11 +258,11 @@
                     <div class="profile-info-box">
 
                         <span class="profile-info-label">
-                            HP
+                            通常HP
                         </span>
 
                         <strong>
-                            {{ character.current_hp }}
+                            {{ character.current_hp }} / {{ character.max_hp }}
                         </strong>
 
                     </div>
@@ -264,11 +271,11 @@
                     <div class="profile-info-box">
 
                         <span class="profile-info-label">
-                            MP
+                            通常MP
                         </span>
 
                         <strong>
-                            {{ character.current_mp }}
+                            {{ character.current_mp }} / {{ character.max_mp }}
                         </strong>
 
                     </div>
@@ -295,90 +302,15 @@
 
 
             <!-- ========================================
-             基礎ステータス
+             戦闘ステータス
              下へスクロールした先
         ========================================= -->
 
             <section class="profile-detail-section">
 
 
-                <div class="profile-detail-block">
-
-
-
-                    <!-- ==============================
-                     ステータス数値
-                =============================== -->
-
-                    <div class="profile-stat-grid">
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                STR
-                            </span>
-
-                            <strong>
-                                {{ character.strength }}
-                            </strong>
-                        </div>
-
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                INT
-                            </span>
-
-                            <strong>
-                                {{ character.intelligence }}
-                            </strong>
-                        </div>
-
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                DEX
-                            </span>
-
-                            <strong>
-                                {{ character.dexterity }}
-                            </strong>
-                        </div>
-
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                AGI
-                            </span>
-
-                            <strong>
-                                {{ character.agility }}
-                            </strong>
-                        </div>
-
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                VIT
-                            </span>
-
-                            <strong>
-                                {{ character.vitality }}
-                            </strong>
-                        </div>
-
-
-                        <div class="profile-info-box">
-                            <span class="profile-info-label">
-                                LUK
-                            </span>
-
-                            <strong>
-                                {{ character.luck }}
-                            </strong>
-                        </div>
-
-                    </div>
-
+                <div class="profile-detail-block profile-battle-stats">
+                    {% include "components/battle_stat_values.html" with battle_status=battle_status character=character grid_class="profile-stat-grid" card_class="profile-info-box" resource_grid_class="profile-stat-grid profile-battle-resources" resource_card_class="profile-info-box" label_class="profile-info-label" only %}
                 </div>
 
 

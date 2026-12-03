@@ -1,0 +1,15 @@
+<div class="battle-stats" data-battle-stats data-battle-stat-mode="adjusted" role="group" aria-label="戦闘能力値">
+    <p class="battle-stat-guide">
+        <span data-battle-stat-label role="status">補正込み</span>
+        <span>数字を押して切り替え</span>
+    </p>
+    <div{% if resource_grid_class %} class="{{ resource_grid_class }}"{% endif %}>
+        {% include "components/battle_stat_value.html" with label="最大HP" value=battle_status.max_hp base=character.max_hp card_class=resource_card_class label_class=label_class only %}
+        {% include "components/battle_stat_value.html" with label="最大MP" value=battle_status.max_mp base=character.max_mp card_class=resource_card_class label_class=label_class only %}
+    </div>
+    <div class="{{ grid_class }}">
+        {% for stat in battle_status.stats %}
+            {% include "components/battle_stat_value.html" with label=stat.label value=stat.value base=stat.base card_class=card_class label_class=label_class only %}
+        {% endfor %}
+    </div>
+</div>
