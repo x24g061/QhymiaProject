@@ -1,4 +1,5 @@
 from datetime import timedelta
+from types import SimpleNamespace
 import random
 
 from django.contrib import messages
@@ -18,12 +19,19 @@ from apps.accounts.debug_mode import (
     is_debug_mode,
     get_debug_drop_rate,
 )
+
 from apps.accounts.models import Character
+
+from .arena_engine import ArenaBattleEngine
 
 from .arena_services import (
     challenge_arena_master,
     claim_vacant_arena_floor,
     get_arena_state,
+)
+
+from .engine.character_stats import (
+    get_character_battle_status,
 )
 
 from .models import (
@@ -707,3 +715,174 @@ def arena_result(request, history_id):
         "history": history,
         "arena_state": get_arena_state(character),
     })
+
+# ========================================================
+# プロフィールからのプレイヤー直接対戦
+# ========================================================
+
+@login_required
+@require_POST
+def profile_battle(request, character_id):
+
+    challenger = get_object_or_404(
+        Character.objects.select_related("user"),
+        user=request.user,
+    )
+
+    defender = get_object_or_404(
+        Character.objects.select_related("user"),
+        pk=character_id,
+    )
+
+    # 自分自身とは戦えない
+    if challenger.pk == defender.pk:
+        messages.error(
+            request,
+            "自分自身とは対戦できません。",
+        )
+
+        return redirect(
+            "player_detail",
+            character_id=defender.pk,
+        )
+
+    # 戦闘用ステータス
+    challenger_status = get_character_battle_status(
+        challenger,
+    )
+
+    defender_status = get_character_battle_status(
+        defender,
+    )
+
+    # ArenaBattleEngine用の仮状態
+    # DBのArenaStateは変更しない
+    challenger_state = SimpleNamespace(
+        current_hp=challenger_status["max_hp"],
+        current_mp=challenger_status["max_mp"],
+    )
+
+    defender_state = SimpleNamespace(
+        current_hp=defender_status["max_hp"],
+        current_mp=defender_status["max_mp"],
+    )
+
+    # PvP戦闘
+    engine = ArenaBattleEngine(
+        challenger,
+        defender,
+        challenger_state,
+        defender_state,
+    )
+
+    result = engine.run()
+
+        # ========================================
+    # 勝敗判定
+    # ========================================
+
+    winner = result.get("winner")
+
+    if winner == "challenger":
+        history_result = "win"
+
+    elif winner == "defender":
+        history_result = "loss"
+
+    else:
+        history_result = "draw"
+
+
+    # ========================================
+    # arena_battle.html 表示用の仮履歴
+    #
+    # DBには保存しない
+    # ========================================
+
+    history = SimpleNamespace(
+        result=history_result,
+
+        # プロフィール対戦では階層変動なし
+        floor=None,
+        challenger_floor_after=None,
+        defender_floor_after=None,
+
+        # 報酬なし
+        gained_exp=None,
+        drop_result=None,
+
+        # 戦闘終了時HP / MP
+        challenger_hp_after=result.get(
+            "challenger_hp",
+            0,
+        ),
+        challenger_mp_after=result.get(
+            "challenger_mp",
+            0,
+        ),
+        defender_hp_after=result.get(
+            "defender_hp",
+            0,
+        ),
+        defender_mp_after=result.get(
+            "defender_mp",
+            0,
+        ),
+
+        battle_logs=result.get(
+            "logs",
+            [],
+        ),
+
+        battle_timeline=result.get(
+            "timeline",
+            [],
+        ),
+    )
+
+
+    # ========================================
+    # 表示用状態
+    # 実際のArenaStateは変更しない
+    # ========================================
+
+    display_state = SimpleNamespace(
+        floor_id="-",
+
+        current_hp=result.get(
+            "challenger_hp",
+            0,
+        ),
+
+        current_mp=result.get(
+            "challenger_mp",
+            0,
+        ),
+    )
+
+
+    # ========================================
+    # 既存の闘技場戦闘UIを流用
+    # ========================================
+
+    return render(
+        request,
+        "arena_battle.html",
+        {
+            "timeline": prepare_timeline(
+                result.get(
+                    "timeline",
+                    [],
+                )
+            ),
+
+            "character": challenger,
+            "opponent": defender,
+
+            "history": history,
+            "arena_state": display_state,
+
+            # プロフィール対戦用フラグ
+            "is_profile_battle": True,
+        },
+    )

@@ -1648,3 +1648,143 @@ html[data-game-theme="dark"] .profile-title-rank-S { color: #ffe17a; }
     }
 
 }
+
+
+/* ========================================
+   プレイヤー対戦
+======================================== */
+
+.profile-battle-panel {
+    margin-top: 28px;
+    padding: 28px 32px;
+
+    background:
+        rgba(245, 249, 250, 0.94);
+
+    border:
+        1px solid
+        rgba(120, 155, 165, 0.18);
+
+    border-radius: 24px;
+
+    box-shadow:
+        0 12px 28px
+        rgba(20, 40, 48, 0.10);
+
+    backdrop-filter: blur(8px);
+}
+
+
+.profile-battle-panel-header {
+    margin-bottom: 12px;
+}
+
+
+.profile-battle-panel-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #7c4b4b;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.18em;
+}
+
+
+.profile-battle-panel-header h2 {
+    margin: 0;
+
+    color: #3b2020;
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+
+.profile-battle-description {
+    margin:
+        0
+        0
+        18px;
+
+    color: #66767d;
+
+    font-size: 11px;
+
+    line-height: 1.8;
+}
+
+
+.profile-battle-button {
+    min-height: 44px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding:
+        10px
+        20px;
+
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #a7434a,
+            #78353a
+        );
+
+    border:
+        1px solid
+        rgba(130, 45, 55, 0.35);
+
+    border-radius: 12px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 14px
+        rgba(110, 40, 45, 0.18);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+.profile-battle-button:hover {
+    transform:
+        translateY(-1px);
+
+    box-shadow:
+        0 8px 18px
+        rgba(110, 40, 45, 0.24);
+}
+
+
+@media (max-width: 700px) {
+
+    .profile-battle-panel {
+        padding:
+            22px
+            18px;
+
+        border-radius: 18px;
+    }
+
+
+    .profile-battle-button {
+        width: 100%;
+    }
+
+}

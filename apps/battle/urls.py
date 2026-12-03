@@ -34,4 +34,9 @@ urlpatterns = [
         views.arena_result,
         name="arena_result",
     ),
+    path(
+        "profile/<int:character_id>/",
+        views.profile_battle,
+        name="profile_battle",
+    ),
 ]
