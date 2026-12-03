@@ -539,3 +539,171 @@
     }
 
 }
+
+/* =========================================================
+   DIRECT CHAT HEADER
+   ホームボタン追加対応
+========================================================= */
+
+.direct-chat-header {
+    display: grid;
+
+    /*
+     * 左：戻る矢印
+     * 中：相手情報
+     * 右：ホーム + お気に入り
+     */
+    grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        auto;
+
+    align-items: center;
+
+    gap: 14px;
+
+    width: 100%;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   相手情報
+========================================================= */
+
+.direct-chat-user {
+    min-width: 0;
+}
+
+
+/* =========================================================
+   右側ボタン領域
+========================================================= */
+
+.direct-chat-header-actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    flex-shrink: 0;
+
+    min-width: max-content;
+}
+
+
+/* =========================================================
+   ホームへ戻る
+========================================================= */
+
+.direct-chat-home-button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 38px;
+
+    padding:
+        0
+        13px;
+
+    color: #9fc7e2;
+
+    background:
+        rgba(255, 255, 255, 0.05);
+
+    border:
+        1px solid
+        rgba(120, 170, 210, 0.20);
+
+    border-radius: 10px;
+
+    text-decoration: none;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    box-sizing: border-box;
+
+    transition:
+        color 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+
+.direct-chat-home-button:hover {
+    color: #ffffff;
+
+    background:
+        rgba(255, 255, 255, 0.10);
+
+    border-color:
+        rgba(140, 190, 230, 0.32);
+}
+
+
+/* =========================================================
+   お気に入り
+========================================================= */
+
+.direct-chat-header-actions
+.direct-chat-favorite {
+    position: static;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+
+    padding: 0;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .direct-chat-header {
+        gap: 8px;
+    }
+
+
+    .direct-chat-header-actions {
+        gap: 5px;
+    }
+
+
+    .direct-chat-home-button {
+        min-height: 34px;
+
+        padding:
+            0
+            9px;
+
+        font-size: 9px;
+    }
+
+
+    .direct-chat-header-actions
+    .direct-chat-favorite {
+        width: 36px;
+        height: 36px;
+    }
+
+}

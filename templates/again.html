@@ -26,22 +26,28 @@
 
         <div class="again-hero-summary">
 
-            <div class="hero-summary-item">
-                <span>CHARACTER</span>
-                <strong>{{ character.name }}</strong>
-            </div>
+    <div class="hero-summary-item">
+        <span>CHARACTER</span>
+        <strong>{{ character.name }}</strong>
+    </div>
 
-            <div class="hero-summary-item">
-                <span>LEVEL</span>
-                <strong>Lv.{{ character.level }}</strong>
-            </div>
+    <div class="hero-summary-item">
+        <span>LEVEL</span>
+        <strong>Lv.{{ character.level }}</strong>
+    </div>
 
-            <div class="hero-summary-item">
-                <span>REINCARNATION</span>
-                <strong>{{ character.reincarnation_count }} 回</strong>
-            </div>
+    <div class="hero-summary-item">
+        <span>REINCARNATION</span>
+        <strong>{{ character.reincarnation_count }} 回</strong>
+    </div>
 
-        </div>
+    <div class="hero-summary-home">
+        <a href="{% url 'home' %}">
+            ← ホームへ戻る
+        </a>
+    </div>
+
+</div>
 
     </section>
 
