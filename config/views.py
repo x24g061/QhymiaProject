@@ -2072,6 +2072,17 @@ def home(request):
     if character is None:
         return redirect("accounts:character_create")
 
+    from apps.raid.material_services import (
+        expire_raid_materials,
+        can_access_raid_exchange,
+    )
+
+    expire_raid_materials(character)
+
+    raid_exchange_available = can_access_raid_exchange(
+        character
+    )
+
     from apps.raid.services import get_active_raid
     from apps.raid.models import RaidParticipant
     from apps.raid.phases import get_raid_phase
@@ -2529,6 +2540,7 @@ def home(request):
 
     # レイドバトル表示情報
     context.update({
+        "raid_exchange_available": raid_exchange_available,
         "home_raid": home_raid,
         "home_raid_phase": home_raid_phase,
         "home_raid_participant": home_raid_participant,

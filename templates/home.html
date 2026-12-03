@@ -809,6 +809,21 @@
 
                         </a>
 
+                        {% if raid_exchange_available %}
+                        <!-- 災厄の交易所 -->
+                        <a href="{% url 'raid:exchange' %}" class="home-action-button">
+                            <span class="action-icon">
+                                ◈
+                            </span>
+                            <span class="action-text">
+                                <strong>災厄の交易所</strong>
+                                <small>レイド素材を交換する</small>
+                            </span>
+                            <span class="action-arrow">→</span>
+                        </a>
+                        {% endif %}
+
+
                         <!-- 合成 -->
 
                         <a href="{% url 'inventory:synthesis' %}" class="home-action-button">

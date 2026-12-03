@@ -8,7 +8,9 @@ from django.urls import reverse
 from apps.accounts.models import Character
 from apps.inventory.models import Item, InventoryItem
 
-from .models import RaidExchangeHistory
+from django.utils import timezone
+from .models import RaidExchangeHistory, RaidBoss, RaidSession
+from .material_services import register_material_lot, RAID_MATERIAL_NAMES
 
 from .exchange import (
     SHARD,
@@ -42,17 +44,40 @@ class RaidExchangeTests(TestCase):
 
         self.client.force_login(self.user)
 
+        boss = RaidBoss.objects.get(code="acherodia")
+
+        self.session = RaidSession.objects.create(
+            boss=boss,
+            max_hp=boss.max_hp,
+            current_hp=0,
+            status=RaidSession.Status.DEFEATED,
+            is_test=False,
+            ended_at=timezone.now(),
+        )
+
         self.grant(SHARD, 100)
         self.grant(FRAGMENT, 5)
         self.grant(CORE, 1)
 
     def grant(self, name, quantity):
 
-        return InventoryItem.objects.create(
+        item = Item.objects.get(name=name)
+
+        inventory = InventoryItem.objects.create(
             character=self.character,
-            item=Item.objects.get(name=name),
+            item=item,
             quantity=quantity,
         )
+
+        if name in RAID_MATERIAL_NAMES:
+            register_material_lot(
+                character=self.character,
+                session=self.session,
+                item=item,
+                quantity=quantity,
+            )
+
+        return inventory
 
     def quantity(self, name):
 
@@ -292,7 +317,7 @@ class RaidExchangeTests(TestCase):
 
         self.assertContains(
             response,
-            "深淵の交換所",
+            "災厄の交易所",
         )
 
         self.assertEqual(
