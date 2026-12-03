@@ -74,23 +74,32 @@
         </div>
 
 
-        <button
-            type="button"
-            id="direct-chat-favorite"
-            class="direct-chat-favorite{% if is_favorite %} active{% endif %}"
-            data-url="{% url 'chat:toggle_direct_chat_favorite' target_user.id %}"
-            aria-label="チャットお気に入り"
-        >
+<div class="direct-chat-header-actions">
 
-            <span class="favorite-icon">
-                {% if is_favorite %}
-                    ★
-                {% else %}
-                    ☆
-                {% endif %}
-            </span>
+    <a
+        href="{% url 'home' %}"
+        class="direct-chat-home-button"
+    >
+        ← ホームへ戻る
+    </a>
 
-        </button>
+    <button
+        type="button"
+        id="direct-chat-favorite"
+        class="direct-chat-favorite{% if is_favorite %} active{% endif %}"
+        data-url="{% url 'chat:toggle_direct_chat_favorite' target_user.id %}"
+        aria-label="チャットお気に入り"
+    >
+        <span class="favorite-icon">
+            {% if is_favorite %}
+                ★
+            {% else %}
+                ☆
+            {% endif %}
+        </span>
+    </button>
+
+</div>
 
     </header>
 
