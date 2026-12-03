@@ -18,6 +18,7 @@ from apps.accounts.models import (
     UserSettings,
 )
 from apps.accounts.growth import increase_attribute_growth_weight
+from apps.battle.engine.character_stats import COMBAT_STAT_LABELS
 
 from .models import (
     Equipment,
@@ -40,6 +41,10 @@ from apps.accounts.debug_mode import (
 # ============================================================
 # 倉庫画面
 # ============================================================
+
+def _equipment_stat_bonuses(owned):
+    return [(label, owned.get_stat_bonus(field)) for field, label in COMBAT_STAT_LABELS.items()]
+
 
 @login_required
 def inventory(request):
@@ -137,6 +142,9 @@ def inventory(request):
             group_key
         ]["quantity"] += 1
 
+    for row in equipment_display_rows:
+        row["stat_bonuses"] = _equipment_stat_bonuses(row["owned"])
+
     # ========================================================
     # 通常アイテム
     # ========================================================
@@ -176,16 +184,13 @@ def inventory(request):
     for slot_value, slot_label in (
         Equipment.Slot.choices
     ):
-
+        owned = equipped_by_slot.get(slot_value)
         equipment_slots.append(
             {
                 "value": slot_value,
                 "label": slot_label,
-                "owned": (
-                    equipped_by_slot.get(
-                        slot_value
-                    )
-                ),
+                "owned": owned,
+                "stat_bonuses": _equipment_stat_bonuses(owned) if owned else (),
             }
         )
 

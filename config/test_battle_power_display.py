@@ -22,8 +22,8 @@ class BattlePowerDisplayTests(TestCase):
         "strength": 101, "intelligence": 103, "dexterity": 107,
         "agility": 109, "vitality": 113, "luck": 127,
     }
-    # Each item gives floor(109 × rate / 200), independently for each stat.
-    gear_bonuses = (16, 10, 8, 5, 8, 5)
+    # 戦闘力109の80%を各能力に配分し、装備1部位ごとに切り捨てた値。
+    gear_bonuses = (26, 17, 13, 8, 13, 8)
     job_stat = {"grappler": 0, "wizard": 1, "hunter": 2, "assassin": 3, "warrior": 4, "wanderer": 5}
     attribute_fields = ("fire", "water", "grass", "rock", "light", "dark")
 
@@ -165,9 +165,9 @@ class BattlePowerDisplayTests(TestCase):
         for url in (home, profile):
             response = self.client.get(url)
             self.assert_page_status(response, self.player, ("agility_up",))
-            self.assert_stat_button(response, "AGI", 114, 109)
-            self.assert_stat_button(response, "DEX", 126, 107)
-            self.assertEqual(response.context["battle_status"]["battle_power"], 911)
+            self.assert_stat_button(response, "AGI", 117, 109)
+            self.assert_stat_button(response, "DEX", 132, 107)
+            self.assertEqual(response.context["battle_status"]["battle_power"], 944)
 
         self.player.job = "assassin"
         self.player.save(update_fields=["job"])
@@ -175,6 +175,8 @@ class BattlePowerDisplayTests(TestCase):
         self.assertRedirects(self.client.post(reverse("inventory:unequip_equipment", args=[owned.pk])),
                              reverse("inventory:inventory"), fetch_redirect_response=False)
         self.assert_page_status(self.client.get(home), self.player)
+        self.player.refresh_from_db()
+        self.assertEqual({field: getattr(self.player, field) for field in self.base_stats}, self.base_stats)
 
     def test_other_profile_uses_target_equipment_race_and_job(self):
         target = Character.objects.create(
@@ -194,15 +196,18 @@ class BattlePowerDisplayTests(TestCase):
         self.assertNotEqual(response.context["battle_status"], get_character_battle_status(self.player))
 
     def test_display_truncation_keeps_unrounded_stats_for_power(self):
-        self.player.job, self.player.race, self.player.luck = "priest", "human", 286
+        self.player.job, self.player.race, self.player.luck = "assassin", "human", 283
         self.player.save(update_fields=["job", "race", "luck"])
         self.equip("luck_up")
         self.client.force_login(self.player.user)
 
         response = self.client.get(reverse("accounts:profile"))
         self.assert_page_status(response, self.player, ("luck_up",))
-        self.assert_stat_button(response, "LUK", 337, 286)
-        self.assertEqual(response.context["battle_status"]["battle_power"], 1114)
+        self.assert_stat_button(response, "AGI", 128, 109)
+        self.assert_stat_button(response, "LUK", 337, 283)
+        status = response.context["battle_status"]
+        self.assertEqual(status["battle_power"], 1146)
+        self.assertEqual(sum(int(row["value"]) for row in status["stats"]) + 101 + 67 + 19, 1145)
 
     def test_three_pages_render_one_control_group_for_all_eight_stats(self):
         self.client.force_login(self.player.user)

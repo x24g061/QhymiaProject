@@ -105,6 +105,12 @@ def baseline_module():
     return module
 
 
+def legacy_equipment_stat_bonus(owned, stat_name):
+    """保存済みボス測定のため、当時の50%式と丸め順序を再現する。"""
+    rate = owned.equipment.get_stat_rate(stat_name)
+    return int((owned.battle_power / 2) * (rate / 100))
+
+
 def load_profiles(comparisons=False):
     rows = json.loads(PROFILE_FILE.read_text())["records"]
     if len(rows) != 336:
@@ -176,7 +182,8 @@ def prepare_profile(row, label, use_scale=1):
     if module.power(character, sum(e["power"] for e in row["equipment"])) != row["power"]:
         raise ValueError("表示戦闘力が一致しません")
     from apps.battle.engine.character_stats import get_character_base_combat_stat, get_character_battle_max_resource
-    actual = {key: get_character_base_combat_stat(character, key) for key in STAT_FIELDS[2:]}
+    with patch.object(OwnedEquipment, "get_stat_bonus", legacy_equipment_stat_bonus):
+        actual = {key: get_character_base_combat_stat(character, key) for key in STAT_FIELDS[2:]}
     actual.update({"max_hp": get_character_battle_max_resource(character, "hp"),
                    "max_mp": get_character_battle_max_resource(character, "mp")})
     if actual != row["combat_start"]:
@@ -290,6 +297,7 @@ def measure(character, boss, seed, *, observe=True, detail=False):
         return invoke
 
     with seeded_random(seed), connection.execute_wrapper(reject_writes), ExitStack() as stack:
+        stack.enter_context(patch.object(OwnedEquipment, "get_stat_bonus", legacy_equipment_stat_bonus))
         engine = BattleEngine(character, boss, floor=boss.floor, starting_stamina=100)
         actor = engine.enemy_combatant.skill_actor
         actors.update(player=engine, boss=actor)

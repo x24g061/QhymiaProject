@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -154,6 +154,22 @@ class InventoryItemModelTests(TestCase):
             self.item.delete()
 
 
+class EquipmentStatBonusTests(SimpleTestCase):
+    def test_zero_and_full_allocation_have_no_minimum_bonus(self):
+        master = Equipment(strength_rate=100)
+        for power, strength in ((0, 0), (1, 0), (5, 4), (109, 87), (2_147_483_647, 1_717_986_917)):
+            with self.subTest(power=power):
+                owned = OwnedEquipment(equipment=master, battle_power=power)
+                self.assertEqual(owned.get_stat_bonus("strength"), strength)
+                self.assertEqual(owned.get_stat_bonus("luck"), 0)
+
+    def test_exact_integer_boundary_with_non_binary_allocation_rate(self):
+        master = Equipment(strength_rate=29, luck_rate=71)
+        owned = OwnedEquipment(equipment=master, battle_power=125)
+        self.assertEqual(owned.get_stat_bonus("strength"), 29)
+        self.assertEqual(owned.get_stat_bonus("luck"), 71)
+
+
 class EquipmentModelTests(TestCase):
 
     def setUp(self):
@@ -215,7 +231,7 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "strength"
             ),
-            36,
+            57,
         )
 
         self.assertEqual(
@@ -229,14 +245,14 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "dexterity"
             ),
-            12,
+            19,
         )
 
         self.assertEqual(
             owned.get_stat_bonus(
                 "agility"
             ),
-            6,
+            9,
         )
 
         self.assertEqual(
@@ -250,8 +266,23 @@ class EquipmentModelTests(TestCase):
             owned.get_stat_bonus(
                 "luck"
             ),
-            6,
+            9,
         )
+
+    def test_equipment_details_show_each_bonus_for_owned_and_equipped_items(self):
+        self.client.force_login(self.user)
+        owned = OwnedEquipment.objects.create(
+            character=self.character, equipment=self.equipment, battle_power=120,
+        )
+        url = reverse("inventory:inventory")
+        self.assert_details_bonuses(self.client.get(url), count=1)
+        self.assertRedirects(self.client.post(reverse("inventory:equip_equipment", args=[owned.pk])), url)
+        self.assert_details_bonuses(self.client.get(url), count=2)
+
+    def assert_details_bonuses(self, response, count):
+        self.assertContains(response, "<summary>能力値加算</summary>", html=True, count=count)
+        for label, bonus in (("STR", 57), ("INT", 0), ("DEX", 19), ("AGI", 9), ("VIT", 0), ("LUK", 9)):
+            self.assertContains(response, f"<span>{label} +{bonus}</span>", html=True, count=count)
 
 
     def test_equipment_has_unlimited_enhancement_level(

@@ -61,7 +61,7 @@
 - Lvアップ: 職業+種族のウェイトで基礎能力3回・属性3回を重複あり抽選。HPは1回+5、MPは+3、その他は+1。回帰回数によってこの成長回数や増加量は増えない。配分は自由ポイント制ではない。
 - R回帰後の再抽選点は125R。14項目へ均等配分の抽選、HP1点+5・MP1点+2・他+1。以前の基礎値・属性を累積加算しない。回帰前の種族・職業成長をそのまま持ち越す式ではない。
 - 正式な表示戦闘力はconfig/views.py:homeの式（HP+MP+六能力+六属性の最大値+装備戦闘力）。本調査ではその式をASTで抽出し評価。ST、職業・種族の戦闘倍率、スキル、特殊能力は表示戦闘力に含まれない。同じ表示戦闘力で勝率は一致しない。
-- 装備の六能力加算はOwnedEquipment.get_stat_bonus、強化戦闘力はcalculate_equipment_battle_powerを使用。補正値の端数切捨てを維持。戦闘開始値は本体のget_character_base_combat_stat/get_character_battle_max_resourceを使用し、装備問い合わせだけをメモリ構成で代替。
+- 装備の六能力加算は当時の `OwnedEquipment.get_stat_bonus()` と同じ50%式・端数処理を `legacy_equipment_stat_bonus()` で再現する。強化戦闘力は `calculate_equipment_battle_power` を使用する。戦闘開始値は本体の `get_character_base_combat_stat` / `get_character_battle_max_resource` を使用し、装備問い合わせをメモリ構成で代替する。
 - 職業補正は拳STR・重VIT・狩DEX・魔INT・放LUK・暗AGI各1.10、プリーストのHP/MP各1.05（切上げ）。ヒューマンLUK1.15、ウィッチINT1.05。ドラゴニア低HP、エルフ行動中AGI、デモニア与被ダメージ等の戦闘中効果は開始値とは別。
 - 6階の20回帰・Lv100・装備なし14例は3,205〜3,326。理論上の不可能とは断定できないが、通常的な成長例では5,000に届かず装備依存が大きい。今回の14装備例は全て正確に5,000を達成（Lv39〜98）。
 

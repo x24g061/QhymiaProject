@@ -51,12 +51,12 @@ class EquipmentSpecialEffectCombatTests(TestCase):
         ]
         cls.fire = Skill.objects.get(code="fire")
 
-    def set_effect(self, effect, equipped_count):
+    def set_effect(self, effect, equipped_count, *, battle_power=1):
         self.player.owned_equipments.all().delete()
         if equipped_count is not None:
             OwnedEquipment.objects.bulk_create([
                 OwnedEquipment(
-                    character=self.player, equipment=gear, battle_power=1,
+                    character=self.player, equipment=gear, battle_power=battle_power,
                     special_effect=effect, is_equipped=index < equipped_count,
                 )
                 for index, gear in enumerate(self.gear)
@@ -88,6 +88,34 @@ class EquipmentSpecialEffectCombatTests(TestCase):
             return action
 
         return battle, player_turn, battle.enemy_turn
+
+    def test_equipment_body_bonuses_reach_stats_and_damage_in_all_routes(self):
+        Equipment.objects.filter(pk__in=[gear.pk for gear in self.gear]).update(
+            strength_rate=30, intelligence_rate=20, dexterity_rate=15,
+            agility_rate=10, vitality_rate=15, luck_rate=10,
+        )
+        # 戦闘力109の1部位分を個別に切り捨てた値。
+        bonuses = dict(strength=26, intelligence=17, dexterity=13, agility=8, vitality=13, luck=8)
+        for route in self.routes:
+            for count in self.equipped_counts:
+                with self.subTest(route=route, equipped=count):
+                    self.set_effect("agility_up", count, battle_power=109)
+                    actor, attack, _ = self.make_battle(route)
+                    pieces = count or 0
+                    for stat, bonus in bonuses.items():
+                        expected = self.stats[stat] + pieces * bonus
+                        if stat == "dexterity":
+                            expected *= 1.1
+                        if stat == "agility":
+                            expected *= 1.005 ** pieces
+                        self.assertAlmostEqual(actor.get_player_stat(stat), expected)
+                    self.assertEqual(actor.player_max_hp, self.max_hp)
+                    self.assertEqual(actor.player_max_mp, self.max_mp)
+
+                    before = actor.enemy_hp
+                    with patch("random.uniform", side_effect=[0, 100]):
+                        self.assertEqual(attack(), "normal")
+                    self.assertEqual(before - actor.enemy_hp, 4001 + 26 * pieces)
 
     def test_physical_damage_from_equipped_pieces_in_all_routes(self):
         for route in self.routes:

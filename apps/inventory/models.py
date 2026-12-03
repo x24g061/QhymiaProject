@@ -372,33 +372,10 @@ class OwnedEquipment(models.Model):
     )
 
 
-    def get_stat_bonus(
-        self,
-        stat_name,
-    ):
-        """
-        この装備による
-        ステータス加算値を返す。
-
-        装備戦闘力 ÷ 2
-        × 補正割合
-        """
-
-        rate = (
-            self.equipment
-            .get_stat_rate(
-                stat_name
-            )
-        )
-
-        bonus = (
-            (self.battle_power / 2)
-            * (rate / 100)
-        )
-
-        # ステータスは整数で扱うため
-        # 小数点以下は切り捨て
-        return int(bonus)
+    def get_stat_bonus(self, stat_name):
+        """装備戦闘力の80%を配分し、この能力の小数部を切り捨てる。"""
+        rate = self.equipment.get_stat_rate(stat_name)
+        return self.battle_power * rate * 80 // 10000
 
 
     def __str__(self):

@@ -1,0 +1,8 @@
+<details class="equipment-stat-bonuses">
+    <summary>能力値加算</summary>
+    <div class="equipment-stat-bonus-values">
+        {% for label, value in bonuses %}
+        <span>{{ label }} +{{ value }}</span>
+        {% endfor %}
+    </div>
+</details>
