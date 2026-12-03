@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}深淵の交換所 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+
+        <a href="{% url 'raid:rewards' %}">
+            ← レイド報酬へ
+        </a>
+
+        <span>ABYSS EXCHANGE</span>
+
+    </nav>
+
+    <header class="raid-heading">
+
+        <small>ABYSS EXCHANGE</small>
+
+        <h1>深淵の交換所</h1>
+
+        <p>討伐の証を、新たな力へ。</p>
+
+    </header>
+
+    <section class="raid-panel">
+
+        <h2>所持素材</h2>
+
+        <div class="raid-exchange-wallet">
+
+            {% for name, quantity in materials.items %}
+
+            <div class="raid-exchange-material">
+
+                <small>{{ name }}</small>
+
+                <strong>
+                    {{ quantity|floatformat:"0g" }}
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>交換商品一覧</h2>
+
+        <p class="raid-muted">
+            レイドで獲得した素材をアイテムと交換できます。
+        </p>
+
+        <div class="raid-exchange-list">
+
+            {% for row in rows %}
+
+            <article class="raid-exchange-card">
+
+                <h3>{{ row.recipe.item_name }}</h3>
+
+                <p class="raid-exchange-quantity">
+
+                    獲得数：{{ row.recipe.quantity }}個
+
+                </p>
+
+                <div class="raid-exchange-costs">
+
+                    {% for cost in row.costs %}
+
+                    <div class="raid-exchange-cost
+                        {% if not cost.enough %}
+                            insufficient
+                        {% endif %}">
+
+                        <span>{{ cost.name }}</span>
+
+                        <strong>
+
+                            {{ cost.required }}個
+
+                        </strong>
+
+                        <small>
+
+                            所持：{{ cost.owned }}個
+
+                        </small>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <form method="post"
+                      action="{% url 'raid:exchange_execute' %}"
+                      onsubmit="return confirm('素材を消費して交換しますか？');">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="recipe_code"
+                           value="{{ row.recipe.code }}">
+
+                    <input type="hidden"
+                           name="request_id"
+                           value="{{ row.request_id }}">
+
+                    <button type="submit"
+                            class="raid-exchange-button"
+                            {% if not row.can_exchange %}
+                                disabled
+                            {% endif %}>
+
+                        {% if not row.available %}
+
+                            交換停止中
+
+                        {% elif row.can_exchange %}
+
+                            交換する
+
+                        {% else %}
+
+                            素材不足
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>最近の交換履歴</h2>
+
+        {% for history in histories %}
+
+        <div class="raid-exchange-history">
+
+            <strong>
+
+                {{ history.item_name }}
+                ×{{ history.quantity }}
+
+            </strong>
+
+            <small>
+
+                {{ history.created_at|date:"Y/m/d H:i:s" }}
+
+            </small>
+
+        </div>
+
+        {% empty %}
+
+        <p class="raid-muted">
+            まだ交換履歴はありません。
+        </p>
+
+        {% endfor %}
+
+    </section>
+
+    <a href="{% url 'inventory:inventory' %}"
+       class="raid-secondary-button">
+
+        倉庫へ
+
+    </a>
+
+    <a href="{% url 'raid:history' %}"
+       class="raid-secondary-button">
+
+        討伐履歴へ
+
+    </a>
+
+    <a href="{% url 'home' %}"
+       class="raid-secondary-button">
+
+        ホームへ戻る
+
+    </a>
+
+
+    <a href="{% url 'raid:treasure' %}"
+       class="raid-link-button">
+
+        深淵の宝箱を開封する
+
+    </a>
+
+</main>
+
+{% endblock %}

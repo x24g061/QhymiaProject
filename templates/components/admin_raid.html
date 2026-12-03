@@ -1,0 +1,285 @@
+{% load humanize %}
+
+<details class="admin-raid-section">
+
+    <summary class="admin-raid-summary">
+
+        <div class="admin-raid-summary-title">
+            <p class="admin-raid-label">RAID BOSS MANAGEMENT</p>
+            <h2>レイドボス管理</h2>
+        </div>
+
+        <div class="admin-raid-summary-right">
+
+            {% if active_raid %}
+                <span class="raid-status raid-status-active">
+                    ● 召喚中
+                </span>
+            {% else %}
+                <span class="raid-status raid-status-inactive">
+                    ● 未召喚
+                </span>
+            {% endif %}
+
+            <span class="admin-raid-toggle" aria-hidden="true">
+                ▶
+            </span>
+
+        </div>
+
+    </summary>
+
+    <div class="admin-raid-header">
+        <p>ベータ版レイドイベントの召喚・管理を行います。</p>
+    </div>
+
+    {% if raid_boss %}
+
+    <div class="admin-raid-card">
+
+        <div class="admin-raid-heading">
+            <div>
+                <span class="admin-raid-label">BETA RAID BOSS</span>
+                <h2>{{ raid_boss.name }}</h2>
+                <p>{{ raid_boss.epithet }}</p>
+            </div>
+
+            {% if active_raid %}
+            <span class="raid-status raid-status-active">
+                ● 召喚中
+            </span>
+            {% else %}
+            <span class="raid-status raid-status-inactive">
+                ● 未召喚
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="admin-raid-stats">
+
+            <div><span>LEVEL</span><strong>{{ raid_boss.level|intcomma }}</strong></div>
+            <div><span>MP</span><strong>{{ raid_boss.max_mp|intcomma }}</strong></div>
+            <div><span>STR</span><strong>{{ raid_boss.strength|intcomma }}</strong></div>
+            <div><span>INT</span><strong>{{ raid_boss.intelligence|intcomma }}</strong></div>
+            <div><span>DEX</span><strong>{{ raid_boss.dexterity|intcomma }}</strong></div>
+            <div><span>AGI</span><strong>{{ raid_boss.agility|intcomma }}</strong></div>
+            <div><span>VIT</span><strong>{{ raid_boss.vitality|intcomma }}</strong></div>
+            <div><span>LUK</span><strong>{{ raid_boss.luck|intcomma }}</strong></div>
+
+        </div>
+
+        {% if active_raid %}
+
+        {% if active_raid.is_test %}
+
+            <p class="admin-raid-mode-label test-mode">
+                テスト召喚中・報酬なし
+            </p>
+
+        {% else %}
+
+            <p class="admin-raid-mode-label official-mode">
+                正式召喚中・報酬あり
+            </p>
+
+        {% endif %}
+
+        <div class="admin-raid-hp-label">
+            <span>BOSS HP</span>
+            <strong>{{ active_raid.hp_percent|floatformat:4 }}%</strong>
+        </div>
+
+        <div class="admin-raid-hp-bar">
+            <div style="width: {{ active_raid.hp_percent|floatformat:'6u' }}%"></div>
+        </div>
+
+        <p class="admin-raid-hp-value">
+            {{ active_raid.current_hp|intcomma }}
+            /
+            {{ active_raid.max_hp|intcomma }}
+        </p>
+
+        <p>
+            参加者数：{{ raid_participant_count }}人
+        </p>
+
+        <p>
+            召喚日時：{{ active_raid.summoned_at|date:"Y/m/d H:i:s" }}
+        </p>
+
+        <div class="admin-raid-parts">
+
+            <h3>部位破壊状況</h3>
+
+            {% for session_part in active_raid.parts.all %}
+
+            <div class="admin-raid-part">
+
+                <div class="admin-raid-part-heading">
+
+                    <strong>{{ session_part.part.name }}</strong>
+
+                    {% if session_part.is_broken %}
+                        <span class="raid-part-broken">
+                            破壊済み
+                        </span>
+                    {% elif session_part.part.requires_other_parts and not raid_core_unlocked %}
+                        <span>未解放</span>
+                    {% else %}
+                        <span>未破壊</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="admin-raid-part-bar">
+
+                    <div style="width: {{ session_part.hp_percent|floatformat:'6u' }}%">
+                    </div>
+
+                </div>
+
+                <p class="admin-raid-part-hp">
+                    {{ session_part.current_hp|intcomma }}
+                    /
+                    {{ session_part.max_hp|intcomma }}
+                </p>
+
+                <small>{{ session_part.part.description }}</small>
+
+            </div>
+
+            {% empty %}
+
+            <p>部位データがありません。再召喚してください。</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="admin-raid-actions">
+
+            {% if active_raid.is_test %}
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  onsubmit="return confirm('ボスのHPを全回復しますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="heal">
+                <input type="hidden" name="session_id" value="{{ active_raid.pk }}">
+
+                <button type="submit" class="raid-heal-button">
+                    HP全回復
+                </button>
+
+            </form>
+            {% endif %}
+
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  onsubmit="return confirm('レイドボスを強制消滅させますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="session_id" value="{{ active_raid.pk }}">
+
+                <button type="submit" class="raid-cancel-button">
+                    強制消滅
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-raid-summon-modes">
+
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  class="admin-raid-summon-form"
+                  onsubmit="return confirm('正式イベントとして召喚しますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="summon">
+
+                <input type="hidden"
+                       name="summon_mode"
+                       value="official">
+
+                <h3>正式召喚</h3>
+
+                <p>最大HP：{{ raid_boss.max_hp|intcomma }}</p>
+
+                <small>
+                    討伐報酬・限定称号が付与されます。
+                </small>
+
+                <button type="submit"
+                        class="raid-summon-button">
+
+                    正式召喚する
+
+                </button>
+
+            </form>
+
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  class="admin-raid-summon-form admin-raid-test-form"
+                  onsubmit="return confirm('報酬なしのテスト召喚を実行しますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="summon">
+
+                <input type="hidden"
+                       name="summon_mode"
+                       value="test">
+
+                <h3>テスト召喚</h3>
+
+                <small>
+                    動作確認用。アイテム・限定称号は付与されません。
+                </small>
+
+                <label for="raid-max-hp">
+                    最大HP
+                </label>
+
+                <input type="number"
+                       id="raid-max-hp"
+                       name="max_hp"
+                       min="1"
+                       max="1000000000000000"
+                       value="{{ raid_boss.max_hp|stringformat:'d' }}"
+                       required>
+
+                <button type="submit"
+                        class="raid-summon-button">
+
+                    テスト召喚する
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <p>召喚可能なレイドボスが登録されていません。</p>
+
+    {% endif %}
+
+</details>

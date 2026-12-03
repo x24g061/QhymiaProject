@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}レイド討伐履歴 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+
+        <a href="{% url 'raid:home' %}">
+            ← レイド画面へ
+        </a>
+
+        <span>RAID EVENT HISTORY</span>
+
+    </nav>
+
+    <header class="raid-heading">
+
+        <small>HALL OF GLORY</small>
+
+        <h1>レイド討伐履歴</h1>
+
+        <p>冒険者たちが刻んだ戦いの記録。</p>
+
+    </header>
+
+    {% for raid in page %}
+
+    <section class="raid-panel raid-history-card">
+
+        <div class="raid-reward-heading">
+
+            <div>
+
+                <small>
+                    EVENT No.{{ raid.pk }}
+                </small>
+
+                <h2>{{ raid.boss.name }}</h2>
+
+                <p class="raid-muted">
+                    {{ raid.boss.epithet }}
+                </p>
+
+            </div>
+
+            <span class="raid-reward-claimed">
+                討伐成功
+            </span>
+
+        </div>
+
+        {% if raid.is_test %}
+
+        <p class="raid-test-notice">
+            TEST EVENT / 報酬なし
+        </p>
+
+        {% endif %}
+
+        {% if raid.is_beta %}
+
+            <p class="raid-history-beta">
+                BETA EVENT
+            </p>
+
+        {% endif %}
+
+        <p class="raid-muted">
+
+            討伐日時：
+            {{ raid.ended_at|date:"Y/m/d H:i:s" }}
+
+        </p>
+
+        <div class="raid-stat-grid">
+
+            <div class="raid-stat">
+
+                <small>ボス最大HP</small>
+
+                <strong>
+                    {{ raid.max_hp|floatformat:"0g" }}
+                </strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>ダメージ貢献者</small>
+
+                <strong>
+                    {{ raid.contributor_count }}人
+                </strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>破壊部位</small>
+
+                <strong>
+                    {{ raid.broken_parts }} / 5
+                </strong>
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'raid:history_detail' raid.pk %}"
+           class="raid-link-button">
+
+            討伐詳細・最終ランキング
+
+        </a>
+
+    </section>
+
+    {% empty %}
+
+    <section class="raid-panel raid-empty">
+
+        <h2>まだ討伐記録がありません。</h2>
+
+        <p>
+            最初のレイドボス討伐を目指しましょう。
+        </p>
+
+    </section>
+
+    {% endfor %}
+
+    {% include 'raid/pagination.html' %}
+
+    <a href="{% url 'raid:rewards' %}"
+       class="raid-secondary-button">
+
+        レイド報酬・受取履歴
+
+    </a>
+
+    <a href="{% url 'home' %}"
+       class="raid-secondary-button">
+
+        ホームへ戻る
+
+    </a>
+
+</main>
+
+{% endblock %}

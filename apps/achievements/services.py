@@ -194,6 +194,7 @@ def unlock_achievements(character):
     achievements = list(
         Achievement.objects.filter(
             is_active=True,
+            is_limited=False,
         )
     )
 

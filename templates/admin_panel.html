@@ -7,6 +7,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin_raid.css' %}">
 
 <div class="admin-mode-banner">
 
@@ -144,6 +145,8 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCount();
 });
 </script>
+
+{% include "components/admin_raid.html" %}
 
 <section class="admin-authorized-section">
 

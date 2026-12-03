@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}レイド討伐詳細 | Qhymia{% endblock %}
+{% block body_class %}raid-page{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/raid.css' %}">
+
+<main class="raid-screen">
+
+    <nav class="raid-navigation">
+
+        <a href="{% url 'raid:history' %}">
+            ← 討伐履歴へ
+        </a>
+
+        <span>RAID EVENT No.{{ raid.pk }}</span>
+
+    </nav>
+
+    <header class="raid-heading">
+
+        <small>RAID EVENT COMPLETED</small>
+
+        <h1 class="raid-victory">討伐成功</h1>
+
+        <h2>{{ raid.boss.name }}</h2>
+
+        <p>{{ raid.boss.epithet }}</p>
+
+        <small>
+            {{ raid.ended_at|date:"Y/m/d H:i:s" }}
+        </small>
+
+    </header>
+
+    <section class="raid-stat-grid">
+
+        <div class="raid-stat">
+
+            <small>ダメージ貢献者</small>
+
+            <strong>{{ participant_count }}人</strong>
+
+        </div>
+
+        <div class="raid-stat">
+
+            <small>ボス最大HP</small>
+
+            <strong>
+                {{ raid.max_hp|floatformat:"0g" }}
+            </strong>
+
+        </div>
+
+        <div class="raid-stat">
+
+            <small>破壊部位</small>
+
+            <strong>{{ broken_part_count }} / 5</strong>
+
+        </div>
+
+    </section>
+
+    {% if raid.is_test %}
+
+    <p class="raid-test-notice">
+        テストイベントの討伐記録です。
+        報酬・限定称号は付与されません。
+    </p>
+
+    {% endif %}
+
+    {% if last_attack %}
+
+    <section class="raid-panel raid-last-attack">
+
+        <small>LAST ATTACK</small>
+
+        <h2>終焉の一撃</h2>
+
+        <strong>
+            {{ last_attack.participant.character.name }}
+        </strong>
+
+        <p>アケロディアに最後の一撃を与えた冒険者</p>
+
+    </section>
+
+    {% endif %}
+
+    {% if my_reward %}
+
+    <section class="raid-panel">
+
+        <h2>あなたの討伐記録</h2>
+
+        <div class="raid-stat-grid">
+
+            <div class="raid-stat">
+
+                <small>最終順位</small>
+
+                <strong>{{ my_reward.ranking }}位</strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>累計ダメージ</small>
+
+                <strong>
+                    {{ my_reward.damage_at_defeat|floatformat:"0g" }}
+                </strong>
+
+            </div>
+
+            <div class="raid-stat">
+
+                <small>部位破壊貢献</small>
+
+                <strong>
+                    {{ my_reward.broken_part_count }} / 5
+                </strong>
+
+            </div>
+
+        </div>
+
+        {% if raid.is_test %}
+
+            <p class="raid-test-notice">
+                テストイベントのため報酬はありません。
+            </p>
+
+        {% elif not my_reward.is_claimed %}
+
+            <a href="{% url 'raid:rewards' %}"
+               class="raid-link-button">
+
+                未受取報酬を確認する
+
+            </a>
+
+        {% else %}
+
+            <p class="raid-reward-claimed-date">
+                報酬受取済み
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <section class="raid-panel">
+
+        <h2>最終ダメージランキング</h2>
+
+        <p class="raid-muted">
+            討伐時に確定した順位を表示しています。
+        </p>
+
+        <div class="raid-table-scroll">
+
+            <table class="raid-table raid-final-ranking">
+
+                <thead>
+                    <tr>
+
+                        <th>順位</th>
+
+                        <th>プレイヤー</th>
+
+                        <th>累計ダメージ</th>
+
+                        <th>挑戦回数</th>
+
+                        <th>部位貢献</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for entry in page %}
+
+                    <tr class="raid-ranking-{{ entry.ranking }}
+                        {% if entry.participant.character_id == character.pk %}
+                        raid-ranking-self
+                        {% endif %}">
+
+                        <td class="raid-rank-number">
+
+                            {{ entry.ranking }}位
+
+                        </td>
+
+                        <td>
+
+                            {{ entry.participant.character.name }}
+
+                            {% if entry.is_last_attack %}
+
+                                <span class="raid-last-hit-label">
+                                    LAST ATTACK
+                                </span>
+
+                            {% endif %}
+
+                            {% if entry.participant.character_id == character.pk %}
+
+                                <small>（あなた）</small>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ entry.damage_at_defeat|floatformat:"0g" }}
+                        </td>
+
+                        <td>
+                            {{ entry.participant.attempt_count }}
+                        </td>
+
+                        <td>
+                            {{ entry.broken_part_count }} / 5
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            確定済みのランキングがありません。
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% include 'raid/pagination.html' %}
+
+    </section>
+
+    <section class="raid-panel">
+
+        <h2>部位破壊記録</h2>
+
+        <div class="raid-target-list">
+
+            {% for part in parts %}
+
+            <div class="raid-history-part">
+
+                <div class="raid-section-heading">
+
+                    <strong>{{ part.part.name }}</strong>
+
+                    {% if part.is_broken %}
+
+                        <span class="raid-broken">
+                            破壊成功
+                        </span>
+
+                    {% else %}
+
+                        <span class="raid-muted">
+                            未破壊
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <progress class="raid-hp raid-part-hp"
+                          value="{{ part.current_hp|unlocalize }}"
+                          max="{{ part.max_hp|unlocalize }}">
+
+                </progress>
+
+                <small>
+
+                    {{ part.current_hp|floatformat:"0g" }}
+
+                    /
+
+                    {{ part.max_hp|floatformat:"0g" }}
+
+                </small>
+
+                {% if part.broken_at %}
+
+                    <p class="raid-muted">
+
+                        破壊日時：
+                        {{ part.broken_at|date:"Y/m/d H:i:s" }}
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <a href="{% url 'raid:history' %}"
+       class="raid-link-button">
+
+        討伐履歴へ戻る
+
+    </a>
+
+    <a href="{% url 'raid:rewards' %}"
+       class="raid-secondary-button">
+
+        報酬・受取履歴
+
+    </a>
+
+    <a href="{% url 'home' %}"
+       class="raid-secondary-button">
+
+        ホームへ戻る
+
+    </a>
+
+</main>
+
+{% endblock %}

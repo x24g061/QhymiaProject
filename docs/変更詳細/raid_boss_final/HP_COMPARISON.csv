@@ -1,0 +1,8 @@
+﻿boss_hp,population,route,planned_trials,completed_trials,defeated_trials,total_attempts,mean_attempts,min_attempts,max_attempts,mean_survival_percent,mean_zero_damage_percent,measurement_complete
+10000000000,advanced,D,3,3,3,3393,1131,1128,1136,55.6751,0.0296,True
+10000000000,elite,D,3,3,3,2367,789,784,792,98.8188,0.0,True
+10000000000,mixed,D,3,3,3,6359,2119.67,2115,2123,27.5201,3.3967,True
+30000000000,advanced,D,3,3,3,10130,3376.67,3374,3381,55.4493,0.0,True
+30000000000,elite,D,3,3,3,7078,2359.33,2358,2360,98.7144,0.0,True
+30000000000,mixed,D,3,3,3,18972,6324,6323,6326,27.4879,3.2732,True
+50000000000,mixed,D,3,2,2,21036,10518,10517,10519,27.6146,3.3039,False

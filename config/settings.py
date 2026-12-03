@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
 
     # django-allauth
     'allauth',
@@ -65,6 +66,7 @@ INSTALLED_APPS = [
     "apps.battle.apps.BattleConfig",
     "apps.game.apps.GameConfig",
     "apps.achievements.apps.AchievementsConfig",
+    "apps.raid.apps.RaidConfig",
 ]
 
 

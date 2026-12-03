@@ -1,0 +1,103 @@
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("raid-challenge-form");
+    const button = document.getElementById("raid-challenge-button");
+    const counter = document.getElementById("raid-buff-count");
+
+    if (!form || !button || !counter) {
+        return;
+    }
+
+    const buffs = Array.from(
+        form.querySelectorAll('input[name="buffs"]')
+    );
+
+    const initialCooldown = Number(button.dataset.cooldown) || 0;
+
+    const cooldownEnd = Date.now() + initialCooldown * 1000;
+
+    let submitting = false;
+
+    function remainingCooldown() {
+        return Math.max(
+            0,
+            Math.ceil((cooldownEnd - Date.now()) / 1000)
+        );
+    }
+
+    function updateState() {
+
+        const count = buffs.filter(
+            buff => buff.checked
+        ).length;
+
+        const remaining = remainingCooldown();
+
+        counter.textContent = `${count} / 3`;
+
+        buffs.forEach(buff => {
+            buff.disabled = !buff.checked && count >= 3;
+        });
+
+        button.disabled = (
+            submitting ||
+            count !== 3 ||
+            remaining > 0
+        );
+
+        if (submitting) {
+
+            button.textContent = "戦闘中...";
+
+        } else if (remaining > 0) {
+
+            button.textContent =
+                `再挑戦まで ${remaining}秒`;
+
+        } else if (count !== 3) {
+
+            button.textContent =
+                `バフをあと${Math.max(0, 3 - count)}種類選択`;
+
+        } else {
+
+            button.textContent =
+                "アケロディアに挑戦する";
+
+        }
+    }
+
+    buffs.forEach(buff => {
+        buff.addEventListener("change", updateState);
+    });
+
+    form.addEventListener("submit", function (event) {
+
+        const count = buffs.filter(
+            buff => buff.checked
+        ).length;
+
+        if (
+            submitting ||
+            count !== 3 ||
+            remainingCooldown() > 0
+        ) {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+
+        updateState();
+    });
+
+    window.addEventListener("pageshow", function () {
+        submitting = false;
+        updateState();
+    });
+
+    updateState();
+
+    setInterval(updateState, 250);
+
+});

@@ -1,0 +1,234 @@
+.home-raid-card {
+    background: linear-gradient(145deg, #23172e, #15111e) !important;
+    border: 1px solid #64447d !important;
+    color: #e9dff3 !important;
+    border-radius: 12px;
+}
+
+.home-raid-card h2 {
+    color: #ead6ff !important;
+}
+
+.home-raid-card .section-label {
+    color: #b58bdc !important;
+    letter-spacing: 2px;
+}
+
+.home-raid-heading-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.home-raid-active {
+    color: #8ed8af;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.home-raid-inactive {
+    color: #a495b0;
+    font-size: 12px;
+}
+
+.home-raid-content {
+    padding: 8px 0;
+}
+
+.home-raid-card.is-collapsed .home-raid-content {
+    display: none;
+}
+
+.home-raid-boss {
+    padding: 14px 0 22px;
+    text-align: center;
+}
+
+.home-raid-epithet {
+    color: #be9fda !important;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.home-raid-boss h3 {
+    color: #f0dcff !important;
+    font-size: clamp(25px, 4vw, 36px);
+    letter-spacing: 3px;
+    margin: 10px 0;
+    text-shadow: 0 0 20px #b27fce55;
+}
+
+.home-raid-phase {
+    color: #bfa6d4 !important;
+    font-size: 13px;
+}
+
+.home-raid-hp-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #f0a3b9;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.home-raid-hp {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 13px;
+    border: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #422736;
+}
+
+.home-raid-hp::-webkit-progress-bar {
+    background: #422736;
+}
+
+.home-raid-hp::-webkit-progress-value {
+    background: linear-gradient(90deg, #922b50, #e65b83);
+}
+
+.home-raid-hp::-moz-progress-bar {
+    background: #c34769;
+}
+
+.home-raid-hp-value {
+    color: #f2dce6 !important;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    margin: 10px 0 18px;
+}
+
+.home-raid-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.home-raid-stats > div {
+    display: grid;
+    gap: 8px;
+    padding: 14px 8px;
+    text-align: center;
+    background: #2b2038;
+    border: 1px solid #473353;
+    border-radius: 8px;
+}
+
+.home-raid-stats small {
+    color: #b8a1cd;
+    font-size: 11px;
+}
+
+.home-raid-stats strong {
+    color: #ecd6ff;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-raid-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 18px;
+    background: linear-gradient(135deg, #733ba2, #4b276f);
+    border: 1px solid #a477cf;
+    border-radius: 8px;
+    color: #fff !important;
+    text-decoration: none !important;
+    font-weight: bold;
+    transition: filter .2s;
+}
+
+.home-raid-button:hover {
+    filter: brightness(1.2);
+}
+
+.home-raid-empty {
+    padding: 20px 0;
+    text-align: center;
+}
+
+.home-raid-empty p {
+    color: #d4c3e2 !important;
+}
+
+.home-raid-empty small {
+    color: #a495b0;
+}
+
+@media (max-width: 600px) {
+    .home-raid-hp-value {
+        font-size: 12px;
+    }
+
+    .home-raid-stats strong {
+        font-size: 15px;
+    }
+}
+
+
+/* 未受取レイド報酬通知 */
+
+.home-raid-reward-notice {
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #af8c4e;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        #30251c,
+        #21182b
+    );
+    color: #f3e4be;
+}
+
+.home-raid-reward-notice small {
+    color: #d5b66c;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.home-raid-reward-notice h3 {
+    color: #efd18b !important;
+    margin: 10px 0;
+}
+
+.home-raid-reward-notice p {
+    color: #d9c9ad !important;
+}
+
+.home-raid-reward-notice .home-raid-button {
+    background: linear-gradient(
+        135deg,
+        #86662b,
+        #5c402b
+    );
+    border-color: #af8c4e;
+}
+
+
+/* テスト召喚の注意事項 */
+.home-raid-test-notice {
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #ab894d;
+    border-radius: 8px;
+    background: #493820;
+    color: #efd18b !important;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+}

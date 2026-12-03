@@ -1,0 +1,121 @@
+{% load l10n %}
+
+<section id="raid-battle"
+         class="home-card home-raid-card collapsible-section"
+         data-collapse-id="raid">
+
+    <div class="card-heading">
+        <div>
+            <p class="section-label">RAID BATTLE</p>
+            <h2>レイドバトル</h2>
+        </div>
+
+        <div class="home-raid-heading-right">
+
+            {% if home_raid %}
+                <span class="home-raid-active">● 召喚中</span>
+            {% else %}
+                <span class="home-raid-inactive">未召喚</span>
+            {% endif %}
+
+            <button type="button"
+                    class="collapse-toggle"
+                    aria-expanded="true">
+
+                <span class="collapse-toggle-icon">
+                    ▼
+                </span>
+
+            </button>
+
+        </div>
+    </div>
+
+    <div class="home-raid-content collapsible-content">
+
+        {% if home_raid %}
+
+        {% if home_raid.is_test %}
+        <p class="home-raid-test-notice">
+            テスト召喚中・報酬なし
+        </p>
+        {% endif %}
+
+        <div class="home-raid-boss">
+
+            <p class="home-raid-epithet">
+                {{ home_raid.boss.epithet }}
+            </p>
+
+            <h3>{{ home_raid.boss.name }}</h3>
+
+            <p class="home-raid-phase">
+                Lv.{{ home_raid.boss.level }}
+                / PHASE {{ home_raid_phase.number }}
+                {{ home_raid_phase.name }}
+            </p>
+
+        </div>
+
+        <div class="home-raid-hp-heading">
+            <span>RAID BOSS HP</span>
+            <span>{{ home_raid.hp_percent|floatformat:2 }}%</span>
+        </div>
+
+        <progress
+            class="home-raid-hp"
+            value="{{ home_raid.current_hp|unlocalize }}"
+            max="{{ home_raid.max_hp|unlocalize }}">
+        </progress>
+
+        <p class="home-raid-hp-value">
+            {{ home_raid.current_hp|floatformat:"0g" }}
+            /
+            {{ home_raid.max_hp|floatformat:"0g" }}
+        </p>
+
+        <div class="home-raid-stats">
+
+            <div>
+                <small>参加者数</small>
+                <strong>{{ home_raid.participants.count }}人</strong>
+            </div>
+
+            <div>
+                <small>あなたの累計ダメージ</small>
+                <strong>
+                    {{ home_raid_participant.total_damage|default:0|floatformat:"0g" }}
+                </strong>
+            </div>
+
+        </div>
+
+        <a href="{% url 'raid:home' %}"
+           class="home-raid-button">
+            レイドバトルへ挑戦
+            <span>→</span>
+        </a>
+
+        {% else %}
+
+        <div class="home-raid-empty">
+
+            <p>現在、レイドボスは召喚されていません。</p>
+
+            <small>
+                次なる災厄の出現に備えましょう。
+            </small>
+
+        </div>
+
+        <a href="{% url 'raid:home' %}"
+           class="home-raid-button">
+            レイドバトル詳細
+            <span>→</span>
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</section>

@@ -1,0 +1,38 @@
+{% if page.paginator.num_pages > 1 %}
+
+<nav class="raid-pagination"
+     aria-label="ページ切り替え">
+
+    {% if page.has_previous %}
+
+        <a href="?page={{ page.previous_page_number }}">
+            ← 前へ
+        </a>
+
+    {% else %}
+
+        <span>← 前へ</span>
+
+    {% endif %}
+
+    <strong>
+
+        {{ page.number }} / {{ page.paginator.num_pages }}
+
+    </strong>
+
+    {% if page.has_next %}
+
+        <a href="?page={{ page.next_page_number }}">
+            次へ →
+        </a>
+
+    {% else %}
+
+        <span>次へ →</span>
+
+    {% endif %}
+
+</nav>
+
+{% endif %}

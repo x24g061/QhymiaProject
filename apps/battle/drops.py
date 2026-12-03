@@ -255,19 +255,26 @@ def grant_arena_drop(
     guaranteed=True の場合は抽選を省略する。
     """
 
-    # 釣り専用の魚は闘技場でドロップさせない
-    fishing_items = [
+    # 専用コンテンツの報酬は闘技場から除外する
+    excluded_items = [
+        # 釣り専用報酬
         "コモンの魚",
         "レアの魚",
         "エピックの魚",
         "レジェンドの魚",
+
+        # レイド専用報酬
+        "アケロディアの欠片",
+        "アケロディアの破片",
+        "アケロディアの心核",
+        "深淵の宝箱",
     ]
 
     candidates = list(
         Item.objects.filter(
             category=Item.Category.MATERIAL,
         ).exclude(
-            name__in=fishing_items,
+            name__in=excluded_items,
         )
     )
 

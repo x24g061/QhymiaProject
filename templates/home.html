@@ -36,6 +36,7 @@
 
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 <link rel="stylesheet" href="{% static 'css/arena.css' %}">
+<link rel="stylesheet" href="{% static 'css/home_raid.css' %}">
 
 <div class="qh-home">
 
@@ -1123,6 +1124,38 @@
 
             </section>
 
+
+
+            <!-- =============================
+                 レイドバトル
+            ============================== -->
+
+            {% if unclaimed_raid_reward_count %}
+            <section class="home-raid-reward-notice">
+
+                <div>
+                    <small>RAID REWARD</small>
+
+                    <h3>レイド報酬が届いています！</h3>
+
+                    <p>
+                        未受取報酬：
+                        {{ unclaimed_raid_reward_count }}件
+                    </p>
+                </div>
+
+                <a href="{% url 'raid:rewards' %}"
+                   class="home-raid-button">
+                    報酬を確認する
+                    <span>→</span>
+                </a>
+
+            </section>
+            {% endif %}
+
+            {% if home_raid %}
+                {% include 'components/home_raid.html' %}
+            {% endif %}
 
 
             <!-- =============================

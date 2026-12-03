@@ -1,0 +1,16 @@
+{
+  "fingerprint": "f830fb2cee5f79c12f3b67eefb815b98eb178dda81d2d823d577d93c3cc4507d",
+  "populations": [
+    "mixed",
+    "advanced",
+    "elite"
+  ],
+  "routes": [
+    "D"
+  ],
+  "trials": 1,
+  "max_attempts": 30000,
+  "boss_hp": 10000000000,
+  "seed_base": 20261300,
+  "tactic": "B"
+}

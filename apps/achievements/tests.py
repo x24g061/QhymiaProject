@@ -76,7 +76,9 @@ class AchievementTests(TestCase):
     # 01: 実績マスター
     def test_achievement_master_count(self):
         self.assertEqual(
-            Achievement.objects.count(),
+            Achievement.objects.filter(
+                is_limited=False,
+            ).count(),
             101,
         )
 
