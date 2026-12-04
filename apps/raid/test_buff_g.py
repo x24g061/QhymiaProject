@@ -25,7 +25,7 @@ class RaidBuffGTests(SimpleTestCase):
 
         self.assertEqual(
             engine.adjust_target_hit_rate(60),
-            85,
+            75,
         )
 
     def test_godspeed_hit_rate_cap(self):
@@ -58,7 +58,7 @@ class RaidBuffGTests(SimpleTestCase):
 
         self.assertAlmostEqual(
             engine.calculate_critical_multiplier(1000),
-            3.375,
+            2.7,
         )
 
     def test_no_fortune_multiplier(self):
@@ -72,7 +72,7 @@ class RaidBuffGTests(SimpleTestCase):
             2.25,
         )
 
-    def test_fortune_critical_rate_cap(self):
+    def test_fortune_critical_rate_bonus(self):
 
         engine = self.make_engine([
             "fortune", "war_god", "magic_god",
@@ -80,7 +80,7 @@ class RaidBuffGTests(SimpleTestCase):
 
         self.assertEqual(
             engine.calculate_critical_rate(10000, 0),
-            100,
+            80,
         )
 
     def test_final_attack_buff_values(self):
@@ -90,19 +90,19 @@ class RaidBuffGTests(SimpleTestCase):
         ])
 
         self.assertEqual(
-            effects["defense_ignore_percent"], 100
+            effects["defense_ignore_percent"], 25
         )
 
         self.assertEqual(
-            effects["critical_rate_bonus"], 60
+            effects["critical_rate_bonus"], 30
         )
 
         self.assertEqual(
-            effects["critical_damage_percent"], 150
+            effects["critical_damage_percent"], 120
         )
 
         self.assertEqual(
-            effects["damage_percent"], 150
+            effects["damage_percent"], 120
         )
 
     def test_boss_hit_rate_is_not_boosted(self):

@@ -26,56 +26,56 @@ RAID_BUFFS = {
         code="war_god",
         name="戦神の加護",
         category="attack",
-        description="STRが4倍になる。",
+        description="STRが2倍になる。",
     ),
 
     "magic_god": RaidBuff(
         code="magic_god",
         name="魔神の祝福",
         category="attack",
-        description="INTが4倍になる。",
+        description="INTが2倍になる。",
     ),
 
     "godspeed": RaidBuff(
         code="godspeed",
         name="神速の刻印",
         category="speed",
-        description="AGIが3倍になり、命中率が25ポイント上昇する。",
+        description="AGIが1.5倍になり、命中率が15ポイント上昇する。",
     ),
 
     "immortal_body": RaidBuff(
         code="immortal_body",
         name="不滅の肉体",
         category="defense",
-        description="最大HPとVITが4倍になる。",
+        description="最大HPとVITが2倍になる。",
     ),
 
     "abyss_eye": RaidBuff(
         code="abyss_eye",
         name="深淵の眼",
         category="attack",
-        description="敵の物理・魔法防御力を100%無視する。",
+        description="敵の物理・魔法防御力を25%無視する。",
     ),
 
     "fortune": RaidBuff(
         code="fortune",
         name="運命の寵愛",
         category="special",
-        description="クリティカル率が60ポイント上昇し、会心威力が1.5倍になる。",
+        description="クリティカル率が30ポイント上昇し、会心威力が1.2倍になる。",
     ),
 
     "life_cycle": RaidBuff(
         code="life_cycle",
         name="生命の循環",
         category="heal",
-        description="自身の行動終了時に最大HPの20%回復する。",
+        description="自身の行動終了時に最大HPの5%回復する。",
     ),
 
     "limit_break": RaidBuff(
         code="limit_break",
         name="限界突破",
         category="attack",
-        description="最終与ダメージが1.5倍になる。",
+        description="最終与ダメージが1.2倍になる。",
     ),
 
     "soul_echo": RaidBuff(
@@ -133,37 +133,37 @@ def get_raid_buff_effects(buff_codes):
     return {
 
         "strength_percent":
-            400 if "war_god" in selected else 100,
+            200 if "war_god" in selected else 100,
 
         "intelligence_percent":
-            400 if "magic_god" in selected else 100,
+            200 if "magic_god" in selected else 100,
 
         "agility_percent":
-            300 if "godspeed" in selected else 100,
+            150 if "godspeed" in selected else 100,
 
         "vitality_percent":
-            400 if "immortal_body" in selected else 100,
+            200 if "immortal_body" in selected else 100,
 
         "max_hp_percent":
-            400 if "immortal_body" in selected else 100,
+            200 if "immortal_body" in selected else 100,
 
         "defense_ignore_percent":
-            100 if "abyss_eye" in selected else 0,
+            25 if "abyss_eye" in selected else 0,
 
         "critical_rate_bonus":
-            60 if "fortune" in selected else 0,
+            30 if "fortune" in selected else 0,
 
         "hit_rate_bonus":
-            25 if "godspeed" in selected else 0,
+            15 if "godspeed" in selected else 0,
 
         "critical_damage_percent":
-            150 if "fortune" in selected else 100,
+            120 if "fortune" in selected else 100,
 
         "heal_per_action_percent":
-            20 if "life_cycle" in selected else 0,
+            5 if "life_cycle" in selected else 0,
 
         "damage_percent":
-            150 if "limit_break" in selected else 100,
+            120 if "limit_break" in selected else 100,
 
         "revive_count":
             1 if "soul_echo" in selected else 0,

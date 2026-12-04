@@ -25,10 +25,13 @@ from .buffs import (
 from .part_effects import is_part_attackable
 
 
-RAID_COOLDOWN_SECONDS = 10
+RAID_COOLDOWN_SECONDS = 40
 
 
-def get_raid_cooldown_remaining(participant):
+def get_raid_cooldown_remaining(participant, *, debug_mode=False):
+
+    if debug_mode:
+        return 0
 
     if participant is None:
         return 0
@@ -58,6 +61,8 @@ def challenge_raid_boss(
     buff_codes,
     target_code="body",
     request_id=None,
+    *,
+    debug_mode=False,
 ):
 
     if request_id is not None:
@@ -195,7 +200,8 @@ def challenge_raid_boss(
     )
 
     remaining = get_raid_cooldown_remaining(
-        participant
+        participant,
+        debug_mode=debug_mode,
     )
 
     if remaining > 0:
@@ -424,7 +430,7 @@ def challenge_raid_boss(
 
         "attempt_count": participant.attempt_count,
 
-        "cooldown_seconds": RAID_COOLDOWN_SECONDS,
+        "cooldown_seconds": 0 if debug_mode else RAID_COOLDOWN_SECONDS,
 
     })
 

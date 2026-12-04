@@ -156,6 +156,17 @@ from .battle_services import (
 
 
 
+def is_raid_debug_mode(request):
+
+    from apps.accounts.debug_mode import is_debug_mode
+    from config.views import is_admin_authorized
+
+    return (
+        is_debug_mode(request)
+        and is_admin_authorized(request.user)
+    )
+
+
 @login_required
 @require_GET
 def raid_home(request):
@@ -215,7 +226,10 @@ def raid_home(request):
             "buffs": get_raid_buff_choices(),
             "request_id": str(uuid4()),
             "cooldown_remaining":
-                get_raid_cooldown_remaining(participant),
+                get_raid_cooldown_remaining(
+                    participant,
+                    debug_mode=is_raid_debug_mode(request),
+                ),
         },
     )
 
@@ -282,6 +296,7 @@ def raid_challenge(request):
             buff_codes=buff_codes,
             target_code=target_code,
             request_id=request_id,
+            debug_mode=is_raid_debug_mode(request),
         )
 
     except RaidError as exc:
