@@ -40,6 +40,7 @@ from .models import (
     SkillPreset,
     FloorProgress,
     ArenaBattleHistory,
+    MonsterBookEntry,
 )
 
 from .progression import (
@@ -327,38 +328,101 @@ def battle(request):
 
     battle_result = engine.run()
 
-    # ビギナーバフ：獲得経験値2倍
-    if is_beginner_buff_active(character.user):
-        battle_result["exp_gained"] *= BEGINNER_EXP_MULTIPLIER
+
+    # ========================================================
+    # モンスター図鑑
+    #
+    # ・戦闘した時点で発見扱い
+    # ・戦闘終了時HPが0なら討伐数+1
+    # ========================================================
+
+    enemy_results = battle_result.get(
+        "enemies",
+        [],
+    )
+
+    for enemy, enemy_result in zip(
+        enemies,
+        enemy_results,
+    ):
+
+        book_entry, created = (
+            MonsterBookEntry.objects.get_or_create(
+                character=character,
+                enemy=enemy,
+            )
+        )
+
+        # HP0なら討伐成功
+        if enemy_result.get("hp", 0) <= 0:
+
+            book_entry.defeat_count += 1
+
+            book_entry.save(
+                update_fields=[
+                    "defeat_count",
+                ]
+            )
 
 
-    # 敵画像を設定する
-    # テスト用の戦闘結果にenemiesがない場合も対応
-    for enemy_result in battle_result.get("enemies", []):
-        enemy_result["image_path"] = enemy_image_path(
-            selected_floor,
-            enemy_result["name"],
-            boss_encounter,
+    # ========================================================
+    # ビギナーバフ
+    # ========================================================
+
+    if is_beginner_buff_active(
+        character.user
+    ):
+        battle_result["exp_gained"] *= (
+            BEGINNER_EXP_MULTIPLIER
         )
 
 
+    # ========================================================
+    # 敵画像を設定
+    # ========================================================
 
-    # 行動ごとの敵画像も結びつける（模擬戦闘結果は空配列でも動く）
-    for turn in battle_result.get("timeline", []):
-        for target in turn.get("opponents", []):
-            target["image_path"] = enemy_image_path(
-                selected_floor, target["name"], boss_encounter
+    for enemy_result in battle_result.get(
+        "enemies",
+        [],
+    ):
+
+        enemy_result["image_path"] = (
+            enemy_image_path(
+                selected_floor,
+                enemy_result["name"],
+                boss_encounter,
             )
+        )
+
+
+    # ========================================================
+    # 行動ごとの敵画像
+    # ========================================================
+
+    for turn in battle_result.get(
+        "timeline",
+        [],
+    ):
+
+        for target in turn.get(
+            "opponents",
+            [],
+        ):
+
+            target["image_path"] = (
+                enemy_image_path(
+                    selected_floor,
+                    target["name"],
+                    boss_encounter,
+                )
+            )
+
 
     # ========================================================
     # ボス戦の勝敗による階層進行更新
     # ========================================================
 
     if boss_encounter:
-
-        # ----------------------------------------------------
-        # ボス撃破
-        # ----------------------------------------------------
 
         if battle_result["winner"] == "player":
 
@@ -370,8 +434,8 @@ def battle(request):
                 ]
             )
 
-        # 勝敗にかかわらず、次のボス遭遇までの回数を数え直す。
-        # 撃破済み状態は維持し、解放済みの階層を閉じない。
+        # 勝敗にかかわらず、
+        # 次のボス遭遇までの回数を数え直す
         floor_progress.exploration_count = 0
 
         floor_progress.save(
@@ -387,20 +451,19 @@ def battle(request):
 
     drop_result = None
 
-    # 敵を倒した場合だけドロップ抽選
     if battle_result["winner"] == "player":
 
         drop_result = (
             grant_exploration_drop(
-            character=character,
-            floor=selected_floor,
-            debug_drop_rate=(
-            get_debug_drop_rate(request)
-        ),
-    )
-)
-
-
+                character=character,
+                floor=selected_floor,
+                debug_drop_rate=(
+                    get_debug_drop_rate(
+                        request
+                    )
+                ),
+            )
+        )
     # ========================================================
     # EXP / レベルアップ
     # ========================================================
@@ -884,5 +947,109 @@ def profile_battle(request, character_id):
 
             # プロフィール対戦用フラグ
             "is_profile_battle": True,
+        },
+    )
+
+    # ========================================================
+# モンスター図鑑
+# ========================================================
+
+@login_required
+@require_GET
+def monster_book(request):
+
+    character = Character.objects.filter(
+        user=request.user,
+    ).first()
+
+    if character is None:
+        return redirect(
+            "accounts:character_create"
+        )
+
+    # 発見済み図鑑データ
+    discovered_entries = {
+        entry.enemy_id: entry
+        for entry in (
+            MonsterBookEntry.objects
+            .filter(
+                character=character,
+            )
+            .select_related(
+                "enemy",
+            )
+        )
+    }
+
+    monsters = []
+
+    for enemy in Enemy.objects.order_by(
+        "floor",
+        "is_boss",
+        "id",
+    ):
+
+        entry = discovered_entries.get(
+            enemy.pk
+        )
+
+        discovered = (
+            entry is not None
+        )
+
+        monsters.append(
+            {
+                "enemy": enemy,
+                "discovered": discovered,
+
+                "defeat_count": (
+                    entry.defeat_count
+                    if entry
+                    else 0
+                ),
+
+                "image_path": (
+                    enemy_image_path(
+                        enemy.floor,
+                        enemy.name,
+                        enemy.is_boss,
+                    )
+                    if discovered
+                    else None
+                ),
+            }
+        )
+
+    total_count = len(monsters)
+
+    discovered_count = sum(
+        1
+        for monster in monsters
+        if monster["discovered"]
+    )
+    # ========================================================
+    # レイドボス討伐数
+    # ========================================================
+
+    from apps.raid.models import RaidBattleHistory
+
+    raid_defeat_count = (
+        RaidBattleHistory.objects
+        .filter(
+            participant__character=character,
+            participant__session__is_test=False,
+            result="victory",
+        )
+        .count()
+    )
+    return render(
+        request,
+        "monster_book.html",
+        {
+            "character": character,
+            "monsters": monsters,
+            "total_count": total_count,
+            "discovered_count": discovered_count,
+            "raid_defeat_count": raid_defeat_count,
         },
     )

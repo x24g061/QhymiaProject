@@ -62,19 +62,27 @@
                 ← フリーマーケットへ
             </a>
 
-            <a href="{% url 'inventory:inventory' %}" class="top-button">
-                倉庫を開く
-            </a>
+            <a
+    href="{% url 'inventory:inventory' %}"
+    class="top-button"
+>
+    倉庫を開く
+</a>
 
+<a
+    href="{% url 'inventory:synthesis' %}"
+    class="top-button"
+>
+    合成をする
+</a>
 
-            <button type="button" class="top-button" disabled>
-                合成をする
-            </button>
-
-
-            <button type="button" class="top-button" disabled>
-                銀行に行く
-            </button>
+<button
+    type="button"
+    class="top-button"
+    disabled
+>
+    銀行に行く
+</button>
 
 
             <div class="money-box">
