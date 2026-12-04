@@ -509,54 +509,14 @@ equipmentSlotFilters.forEach(input => {
                     [...equipmentItems];
 
 
-                if (
-                    type === "power-high"
-                ) {
-
-                    sorted.sort(
-                        (a, b) =>
-                            Number(
-                                b.dataset.power || 0
-                            ) -
-                            Number(
-                                a.dataset.power || 0
-                            )
-                    );
-
-                }
-
-
-                else if (
-                    type === "power-low"
-                ) {
-
-                    sorted.sort(
-                        (a, b) =>
-                            Number(
-                                a.dataset.power || 0
-                            ) -
-                            Number(
-                                b.dataset.power || 0
-                            )
-                    );
-
-                }
-
-
-                else if (
-                    type === "enhancement-high"
-                ) {
-
-                    sorted.sort(
-                        (a, b) =>
-                            Number(
-                                b.dataset.enhancement || 0
-                            ) -
-                            Number(
-                                a.dataset.enhancement || 0
-                            )
-                    );
-
+                if (type !== "default") {
+                    const field = type === "enhancement-high" ? "enhancement" : "power";
+                    const direction = type === "power-low" ? 1 : -1;
+                    sorted.sort((a, b) => {
+                        const first = BigInt(a.dataset[field]);
+                        const second = BigInt(b.dataset[field]);
+                        return direction * (Number(first > second) - Number(first < second));
+                    });
                 }
 
 

@@ -111,6 +111,19 @@ def legacy_equipment_stat_bonus(owned, stat_name):
     return int((owned.battle_power / 2) * (rate / 100))
 
 
+def legacy_equipment_battle_power(base_power, rank, enhancement_level):
+    """第1段階とボス・レイド測定の装備値を当時の丸め順序で再現する。"""
+    reference_powers = (11, 23, 43, 76, 132, 231, 412, 757, 1413, 2647, 5240, 9588)
+    rank_rates = {"F": 10, "E": 9, "D": 8, "C": 7, "B": 6, "A": 5, "S": 4}
+    if enhancement_level < 0 or rank not in rank_rates:
+        raise ValueError("過去測定の装備ランクまたは強化値が不正です。")
+
+    reference_power = reference_powers[min(enhancement_level, 11)]
+    for _ in range(11, enhancement_level):
+        reference_power = reference_power * 6 // 5
+    return base_power * (110 + (reference_power - 11) * rank_rates[rank]) // 110
+
+
 def load_profiles(comparisons=False):
     rows = json.loads(PROFILE_FILE.read_text())["records"]
     if len(rows) != 336:
@@ -164,11 +177,13 @@ def prepare_profile(row, label, use_scale=1):
         raise ValueError("永久習得スキルに未登録コードがあります")
     character.permanent_skills.set(learned)
     character.owned_equipments.all().delete()
+    module = baseline_module()
+    old_masters = {name: (rank, base) for name, rank, _, _, base, *_ in module.MASTERS}
     for entry in row["equipment"]:
         equipment = Equipment.objects.get(item__name=entry["name"])
-        from apps.inventory.services import calculate_equipment_battle_power
-        expected = calculate_equipment_battle_power(equipment.base_battle_power, equipment.rank, entry["enhancement"])
-        if expected != entry["power"]:
+        rank, base = old_masters[entry["name"]]
+        expected = legacy_equipment_battle_power(base, rank, entry["enhancement"])
+        if equipment.rank != rank or expected != entry["power"]:
             raise ValueError("装備マスター/強化値が第1段階と一致しません")
         OwnedEquipment.objects.create(character=character, equipment=equipment,
             enhancement_level=entry["enhancement"], battle_power=expected, is_equipped=True,
@@ -178,7 +193,6 @@ def prepare_profile(row, label, use_scale=1):
     for slot, (code, uses) in enumerate(profile_tactic(row, label, use_scale), 1):
         skill = available_skills(character).get(code=code)
         SkillPreset.objects.create(character=character, skill=skill, slot=slot, use_count=uses)
-    module = baseline_module()
     if module.power(character, sum(e["power"] for e in row["equipment"])) != row["power"]:
         raise ValueError("表示戦闘力が一致しません")
     from apps.battle.engine.character_stats import get_character_base_combat_stat, get_character_battle_max_resource

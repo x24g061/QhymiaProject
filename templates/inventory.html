@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static l10n %}
 
 {% block title %}倉庫 | Qhymia{% endblock %}
 
@@ -388,8 +388,8 @@
                     data-name="{{ row.owned.equipment.item.name }}"
                     data-rank="{{ row.owned.equipment.rank }}"
                     data-slot="{{ row.owned.equipment.slot }}"
-                    data-power="{{ row.owned.battle_power }}"
-                    data-enhancement="{{ row.owned.enhancement_level }}"
+                    data-power="{{ row.owned.battle_power|unlocalize }}"
+                    data-enhancement="{{ row.owned.enhancement_level|unlocalize }}"
                 >
 
                     <!-- 枠 -->
@@ -718,6 +718,6 @@
 
 </div>
 
-<script src="{% static 'js/inventory.js' %}?v=4"></script>
+<script src="{% static 'js/inventory.js' %}?v=5"></script>
 
 {% endblock %}

@@ -148,8 +148,24 @@ class AdminEquipmentGrantTests(TestCase):
 
             self.assertEqual(
                 owned.battle_power,
-                225,
+                51,
             )
+
+    def test_admin_grant_overflow_leaves_player_and_history_untouched(self):
+        url = reverse("admin_player_edit", args=[self.character.pk])
+        response = self.client.post(url, {
+            "gold": self.character.gold + 500,
+            "grant_equipment_id": self.equipment.pk,
+            "grant_quantity": 1,
+            "grant_enhancement_level": 2**63,
+        }, follow=True)
+        self.assertContains(response, "データベースの保存可能範囲を超えます")
+        old_gold = self.character.gold
+        self.character.refresh_from_db()
+        self.assertEqual(self.character.gold, old_gold)
+        self.assertFalse(self.character.owned_equipments.exists())
+        self.assertFalse(AdminChangeLog.objects.exists())
+
     def test_admin_update_without_equipment_grant(
         self,
     ):

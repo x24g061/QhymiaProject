@@ -7,6 +7,7 @@ from apps.accounts.beginner_buff import (
     BEGINNER_DROP_MULTIPLIER,
 )
 
+from apps.inventory.enhancement import calculate_equipment_battle_power
 from apps.inventory.models import (
     Equipment,
     InventoryItem,
@@ -179,9 +180,7 @@ def grant_exploration_drop(
                     character=character,
                     equipment=equipment,
                     enhancement_level=0,
-                    battle_power=(
-                        equipment.base_battle_power
-                    ),
+                    battle_power=calculate_equipment_battle_power(equipment.rank, 0),
                     is_equipped=False,
                 )
             )

@@ -71,6 +71,7 @@ from apps.inventory.models import (
     Item,
     InventoryItem,
 )
+from apps.inventory.enhancement import get_storable_equipment_battle_power
 
 from apps.inventory.boosts import (
     get_active_boosts,
@@ -1527,6 +1528,30 @@ def admin_player_edit(request, character_id):
     if request.method == "POST":
         character = Character.objects.select_for_update().get(pk=character.pk)
 
+        grant_equipment = None
+        grant_equipment_id = request.POST.get("grant_equipment_id", "")
+        if grant_equipment_id:
+            # 装備付与の保存範囲を、キャラクター情報や履歴を書き込む前に確認する。
+            try:
+                grant_equipment = Equipment.objects.filter(pk=int(grant_equipment_id)).first()
+                grant_quantity = int(request.POST.get("grant_quantity", 1))
+                grant_enhancement_level = int(request.POST.get("grant_enhancement_level", 0))
+            except ValueError:
+                messages.error(request, "数値項目には数字を入力してください。")
+                return redirect("admin_player_edit", character_id=character.pk)
+
+            try:
+                if grant_equipment is None:
+                    raise ValueError("付与する装備が見つかりません。")
+                if grant_quantity < 1:
+                    raise ValueError("付与する装備の個数は1以上にしてください。")
+                grant_battle_power = get_storable_equipment_battle_power(
+                    grant_equipment.rank, grant_enhancement_level,
+                )
+            except ValueError as error:
+                messages.error(request, str(error))
+                return redirect("admin_player_edit", character_id=character.pk)
+
         before_values = {
         "level": character.level,
         "exp": character.exp,
@@ -1757,55 +1782,7 @@ def admin_player_edit(request, character_id):
             # 装備付与
             # =================================================
 
-            grant_equipment_id = request.POST.get(
-                "grant_equipment_id",
-                "",
-            )
-
-            if grant_equipment_id:
-
-                grant_quantity = int(
-                    request.POST.get(
-                        "grant_quantity",
-                        1,
-                    )
-                )
-
-                grant_enhancement_level = int(
-                    request.POST.get(
-                        "grant_enhancement_level",
-                        0,
-                    )
-                )
-
-                if grant_quantity < 1:
-                    raise ValueError
-
-                if grant_enhancement_level < 0:
-                    raise ValueError
-
-                equipment = Equipment.objects.filter(
-                    id=grant_equipment_id
-                ).first()
-
-                if equipment is None:
-                    messages.error(
-                        request,
-                        "付与する装備が見つかりません。",
-                    )
-
-                    return redirect(
-                        "admin_player_edit",
-                        character_id=character.id,
-                    )
-
-                battle_power = int(
-                    equipment.base_battle_power
-                    * (
-                        1.5
-                        ** grant_enhancement_level
-                    )
-                )
+            if grant_equipment is not None:
 
                 for _ in range(
                     grant_quantity
@@ -1813,14 +1790,14 @@ def admin_player_edit(request, character_id):
 
                     OwnedEquipment.objects.create(
                         character=character,
-                        equipment=equipment,
+                        equipment=grant_equipment,
                         enhancement_level=(
                             grant_enhancement_level
                         ),
-                        battle_power=battle_power,
+                        battle_power=grant_battle_power,
                         is_equipped=False,
                     )
-                                # =================================================
+                # =================================================
                 # 管理者変更履歴：装備付与
                 # =================================================
 
@@ -1845,7 +1822,7 @@ def admin_player_edit(request, character_id):
                         "equipment": {
                             "label": "装備",
                             "before": "-",
-                            "after": equipment.item.name,
+                            "after": grant_equipment.item.name,
                         },
                         "quantity": {
                             "label": "個数",
