@@ -258,9 +258,9 @@
 
         </section>
 
-        <!-- =========================
-          装備付与
-         ========================== -->
+         <!-- =========================
+             装備付与
+        ========================== -->
 
         <section class="admin-edit-section">
 
@@ -268,61 +268,182 @@
                 装備付与
             </h2>
 
-            <div class="admin-edit-grid">
+            <p class="admin-grant-description">
+                付与したい装備を複数選択できます。
+                タブを切り替えても選択状態は保持されます。
+            </p>
 
-                <label>
-                    装備
 
-                    <select name="grant_equipment_id">
+            <!-- =========================
+                 装備種類タブ
+            ========================== -->
 
-                        <option value="">
-                            選択してください
-                        </option>
+            <div
+                class="admin-grant-tabs"
+                data-filter-group="equipment"
+            >
 
-                        {% for equipment in equipments %}
+                <button
+                    type="button"
+                    class="admin-grant-tab active"
+                    data-filter="all"
+                >
+                    すべて
+                </button>
 
-                        <option value="{{ equipment.id }}">
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="weapon"
+                >
+                    武器
+                </button>
 
-                            [{{ equipment.rank }}]
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="head"
+                >
+                    頭具
+                </button>
 
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="armor"
+                >
+                    防具
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="feet"
+                >
+                    足具
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="accessory"
+                >
+                    アクセサリー
+                </button>
+
+            </div>
+
+
+            <!-- =========================
+                 装備一覧
+            ========================== -->
+
+            <div
+                class="admin-grant-list"
+                id="equipment-grant-list"
+            >
+
+                {% for equipment in equipments %}
+
+                <label
+                    class="admin-grant-item"
+                    data-grant-type="equipment"
+                    data-category="{{ equipment.slot }}"
+                >
+
+                    <input
+                        type="checkbox"
+                        name="grant_equipment_ids"
+                        value="{{ equipment.id }}"
+                    >
+
+                    <div class="admin-grant-item-content">
+
+                        <strong>
+                            【{{ equipment.rank }}】
                             {{ equipment.item.name }}
+                        </strong>
 
-                            / {{ equipment.get_slot_display }}
+                        <span>
+                            {{ equipment.get_slot_display }}
+                            /
+                            {{ equipment.get_style_display }}
+                        </span>
 
-                        </option>
+                    </div>
 
-                        {% endfor %}
+                </label>
 
-                    </select>
+                {% empty %}
 
+                <p class="admin-grant-empty">
+                    付与できる装備がありません。
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- =========================
+                 装備付与設定
+            ========================== -->
+
+            <div class="admin-edit-grid admin-grant-settings">
+
+                <label>
+                    各装備の個数
+
+                    <input
+                        type="number"
+                        name="grant_quantity"
+                        value="1"
+                        min="1"
+                        max="100"
+                    >
                 </label>
 
 
                 <label>
-                    個数
+                    強化値
 
-                    <input type="number" name="grant_quantity" value="1" min="1" max="100">
-                </label>
-
-
-                <label>
-                    +値
-
-                    <input type="number" name="grant_enhancement_level" value="0" min="0">
+                    <input
+                        type="number"
+                        name="grant_enhancement_level"
+                        value="0"
+                        min="0"
+                    >
                 </label>
 
             </div>
 
-            <p>
-                装備を選択しなければ、
-                通常のプレイヤー情報更新だけを行います。
-            </p>
+
+            <div class="admin-grant-tools">
+
+                <button
+                    type="button"
+                    class="admin-grant-select-visible"
+                    data-target="equipment"
+                >
+                    表示中をすべて選択
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-clear"
+                    data-target="equipment"
+                >
+                    装備の選択を解除
+                </button>
+
+            </div>
 
         </section>
 
+
         <!-- =========================
-     アイテム付与
-========================== -->
+             アイテム付与
+        ========================== -->
 
         <section class="admin-edit-section">
 
@@ -330,43 +451,152 @@
                 アイテム付与
             </h2>
 
-            <div class="admin-edit-grid">
+            <p class="admin-grant-description">
+                付与したいアイテムを複数選択できます。
+                種類をまたいで選択可能です。
+            </p>
 
-                <label>
-                    アイテム
 
-                    <select name="grant_item_id">
+            <!-- =========================
+                 アイテム種類タブ
+            ========================== -->
 
-                        <option value="">
-                            選択してください
-                        </option>
+            <div
+                class="admin-grant-tabs"
+                data-filter-group="item"
+            >
 
-                        {% for item in items %}
+                <button
+                    type="button"
+                    class="admin-grant-tab active"
+                    data-filter="all"
+                >
+                    すべて
+                </button>
 
-                        <option value="{{ item.id }}">
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="consumable"
+                >
+                    消耗品
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="material"
+                >
+                    素材
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="key_item"
+                >
+                    重要アイテム
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-tab"
+                    data-filter="system"
+                >
+                    システム
+                </button>
+
+            </div>
+
+
+            <!-- =========================
+                 アイテム一覧
+            ========================== -->
+
+            <div
+                class="admin-grant-list"
+                id="item-grant-list"
+            >
+
+                {% for item in items %}
+
+                <label
+                    class="admin-grant-item"
+                    data-grant-type="item"
+                    data-category="{{ item.category }}"
+                >
+
+                    <input
+                        type="checkbox"
+                        name="grant_item_ids"
+                        value="{{ item.id }}"
+                    >
+
+                    <div class="admin-grant-item-content">
+
+                        <strong>
                             {{ item.name }}
-                        </option>
+                        </strong>
 
-                        {% endfor %}
+                        <span>
+                            {{ item.get_category_display }}
+                        </span>
 
-                    </select>
+                    </div>
 
                 </label>
 
+                {% empty %}
+
+                <p class="admin-grant-empty">
+                    付与できるアイテムがありません。
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- =========================
+                 アイテム付与設定
+            ========================== -->
+
+            <div class="admin-edit-grid admin-grant-settings">
 
                 <label>
-                    個数
+                    各アイテムの個数
 
-                    <input type="number" name="grant_item_quantity" value="1" min="1" max="999">
+                    <input
+                        type="number"
+                        name="grant_item_quantity"
+                        value="1"
+                        min="1"
+                        max="999"
+                    >
                 </label>
 
             </div>
 
 
-            <p>
-                アイテムを選択しなければ、
-                アイテム付与は行われません。
-            </p>
+            <div class="admin-grant-tools">
+
+                <button
+                    type="button"
+                    class="admin-grant-select-visible"
+                    data-target="item"
+                >
+                    表示中をすべて選択
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-grant-clear"
+                    data-target="item"
+                >
+                    アイテムの選択を解除
+                </button>
+
+            </div>
 
         </section>
         <!-- =========================
@@ -432,5 +662,116 @@
 
 
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    // =====================================================
+    // 種類タブ切り替え
+    // =====================================================
+
+    document.querySelectorAll(".admin-grant-tabs").forEach(function (tabGroup) {
+
+        const groupName = tabGroup.dataset.filterGroup;
+
+        tabGroup.querySelectorAll(".admin-grant-tab").forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const filter = button.dataset.filter;
+
+                // タブのactive切り替え
+                tabGroup.querySelectorAll(".admin-grant-tab").forEach(function (tab) {
+                    tab.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+
+                // 対象一覧取得
+                const items = document.querySelectorAll(
+                    '.admin-grant-item[data-grant-type="' + groupName + '"]'
+                );
+
+
+                items.forEach(function (item) {
+
+                    const category = item.dataset.category;
+
+                    if (
+                        filter === "all"
+                        || category === filter
+                    ) {
+                        item.classList.remove("is-hidden");
+                    } else {
+                        item.classList.add("is-hidden");
+                    }
+
+                });
+
+            });
+
+        });
+
+    });
+
+
+    // =====================================================
+    // 表示中をすべて選択
+    // =====================================================
+
+    document.querySelectorAll(".admin-grant-select-visible").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const target = button.dataset.target;
+
+            const items = document.querySelectorAll(
+                '.admin-grant-item[data-grant-type="' + target + '"]'
+            );
+
+            items.forEach(function (item) {
+
+                if (!item.classList.contains("is-hidden")) {
+
+                    const checkbox = item.querySelector(
+                        'input[type="checkbox"]'
+                    );
+
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+
+                }
+
+            });
+
+        });
+
+    });
+
+
+    // =====================================================
+    // 選択解除
+    // =====================================================
+
+    document.querySelectorAll(".admin-grant-clear").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const target = button.dataset.target;
+
+            const checkboxes = document.querySelectorAll(
+                '.admin-grant-item[data-grant-type="' + target + '"] input[type="checkbox"]'
+            );
+
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = false;
+            });
+
+        });
+
+    });
+
+});
+</script>
 {% endblock %}

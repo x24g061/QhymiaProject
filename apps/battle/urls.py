@@ -39,4 +39,9 @@ urlpatterns = [
         views.profile_battle,
         name="profile_battle",
     ),
+    path(
+        "monster-book/",
+        views.monster_book,
+        name="monster_book",
+    ),
 ]
