@@ -296,7 +296,19 @@ class BattlePowerDisplayTests(TestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(reverse("home"))
         equipment_queries = [q for q in queries if 'FROM "inventory_ownedequipment"' in q["sql"]]
-        self.assertEqual(len(equipment_queries), 2)
+        # 実績判定の最高強化値集計と戦闘用装備取得を分ける。
+        achievement_queries = [
+            q for q in equipment_queries
+            if "MAX(" in q["sql"].upper()
+            and '"enhancement_level"' in q["sql"]
+        ]
+        battle_equipment_queries = [
+            q for q in equipment_queries
+            if q not in achievement_queries
+        ]
+
+        self.assertEqual(len(achievement_queries), 1)
+        self.assertEqual(len(battle_equipment_queries), 2)
         self.assertContains(response, "あなたの闘技場HP：102 / 102")
         self.assertContains(response, "・MP：57 / 68")
         self.assertContains(response, 'data-max="108"', count=2)

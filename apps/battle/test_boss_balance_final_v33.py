@@ -21,6 +21,7 @@ SKILL_DESCRIPTIONS = "0018_update_skill_descriptions"
 V33 = "0019_boss_balance_final_v33"
 COMPLETE_SKILL_DESCRIPTIONS = "0020_complete_skill_descriptions"
 STAGE2_SKILL_DESCRIPTIONS = "0021_stage2_skill_descriptions"
+MONSTER_BOOK = "0022_monsterbookentry"
 COMPLETE_PLAYER_DESCRIPTIONS = {
     "frost_armor": "一定期間、受ける魔法ダメージを軽減する。水属性が有利な魔法に対しては、さらに軽減効果が高まる。",
     "purification": "自身に付与された弱体効果をランダムに一つ解除し、次に受ける弱体効果を無効化する。",
@@ -77,7 +78,9 @@ class BossFinalMigrationTests(TestCase):
         official = read_official_catalog()
         recorder = MigrationRecorder(connection)
         latest = set(recorder.applied_migrations()) - {
-            ("battle", COMPLETE_SKILL_DESCRIPTIONS), ("battle", STAGE2_SKILL_DESCRIPTIONS),
+            ("battle", COMPLETE_SKILL_DESCRIPTIONS),
+            ("battle", STAGE2_SKILL_DESCRIPTIONS),
+            ("battle", MONSTER_BOOK),
         }
         boss_migration = ("battle", V33)
         self.assertIn(boss_migration, latest)
@@ -180,8 +183,11 @@ class BossFinalMigrationTests(TestCase):
         self.assertNotIn(("battle", V33), MigrationRecorder(connection).applied_migrations())
 
     def test_upgrade_rejects_missing_boss_before_any_update(self):
-        MigrationExecutor(connection).migrate([("battle", SKILL_DESCRIPTIONS)])
-        Enemy.objects.filter(is_boss=True, floor=12).delete()
+        state = MigrationExecutor(connection).migrate(
+            [("battle", SKILL_DESCRIPTIONS)]
+        )
+        historical_enemy = state.apps.get_model("battle", "Enemy")
+        historical_enemy.objects.filter(is_boss=True, floor=12).delete()
         self.assert_upgrade_rejected("12階のボスが登録されていません")
 
     def test_upgrade_rejects_duplicate_floor_even_with_different_name(self):
