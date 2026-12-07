@@ -67,6 +67,15 @@ class RaidSession(models.Model):
 
     current_hp = models.PositiveBigIntegerField()
 
+    # 召喚時点のボス基礎能力値
+    max_mp = models.PositiveBigIntegerField()
+    strength = models.PositiveBigIntegerField()
+    intelligence = models.PositiveBigIntegerField()
+    dexterity = models.PositiveBigIntegerField()
+    agility = models.PositiveBigIntegerField()
+    vitality = models.PositiveBigIntegerField()
+    luck = models.PositiveBigIntegerField()
+
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

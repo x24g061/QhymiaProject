@@ -49,6 +49,13 @@ class RaidExchangeTests(TestCase):
         self.session = RaidSession.objects.create(
             boss=boss,
             max_hp=boss.max_hp,
+            max_mp=boss.max_mp,
+            strength=boss.strength,
+            intelligence=boss.intelligence,
+            dexterity=boss.dexterity,
+            agility=boss.agility,
+            vitality=boss.vitality,
+            luck=boss.luck,
             current_hp=0,
             status=RaidSession.Status.DEFEATED,
             is_test=False,

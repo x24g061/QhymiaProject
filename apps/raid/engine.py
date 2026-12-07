@@ -142,7 +142,7 @@ class RaidBattleEngine(BattleEngine):
         enemy = SimpleNamespace(
             name=target_name,
             max_hp=target_max_hp,
-            max_mp=session.boss.max_mp,
+            max_mp=session.max_mp,
             attribute="neutral",
             is_boss=False,
             max_stamina=None,

@@ -400,3 +400,73 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   レイドボス能力値変更フォーム
+   ======================================== */
+
+.admin-raid-stat-edit {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 8px;
+}
+
+.admin-raid-stat-edit h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.admin-raid-stat-edit p {
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.raid-stat-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.raid-stat-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.raid-stat-edit-field label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.raid-stat-edit-field input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+}
+
+.admin-raid-stat-edit button {
+    width: 100%;
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    .raid-stat-edit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .raid-stat-edit-grid {
+        grid-template-columns: 1fr;
+    }
+}

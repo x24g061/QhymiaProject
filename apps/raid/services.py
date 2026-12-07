@@ -65,6 +65,13 @@ def summon_raid_boss(
                 boss=boss,
                 max_hp=hp,
                 current_hp=hp,
+                max_mp=boss.max_mp,
+                strength=boss.strength,
+                intelligence=boss.intelligence,
+                dexterity=boss.dexterity,
+                agility=boss.agility,
+                vitality=boss.vitality,
+                luck=boss.luck,
                 status=RaidSession.Status.ACTIVE,
                 summoned_by=user,
                 is_test=is_test,
@@ -159,6 +166,193 @@ def heal_raid_boss(session_id):
 
     session.save(
         update_fields=["current_hp"],
+    )
+
+    return session
+
+
+# ========================================
+# テストレイドボス能力値変更
+# ========================================
+
+RAID_EDITABLE_STATS = (
+    "max_hp",
+    "max_mp",
+    "strength",
+    "intelligence",
+    "dexterity",
+    "agility",
+    "vitality",
+    "luck",
+)
+
+RAID_STAT_MAX = 10**15
+
+
+@transaction.atomic
+def update_raid_master_stats(stats):
+
+    if not isinstance(stats, dict):
+        raise RaidError("能力値の指定が不正です。")
+
+    if set(stats) != set(RAID_EDITABLE_STATS):
+        raise RaidError(
+            "すべての能力値を指定してください。"
+        )
+
+    for field in RAID_EDITABLE_STATS:
+
+        value = stats[field]
+        minimum = 1 if field == "max_hp" else 0
+
+        if (
+            type(value) is not int
+            or not minimum <= value <= RAID_STAT_MAX
+        ):
+            raise RaidError(
+                f"{field}は{minimum}以上、"
+                "1000兆以下の整数で指定してください。"
+            )
+
+    boss = (
+        RaidBoss.objects
+        .select_for_update()
+        .filter(
+            code="acherodia",
+            is_enabled=True,
+        )
+        .first()
+    )
+
+    if boss is None:
+        raise RaidError(
+            "対象のレイドボスが存在しません。"
+        )
+
+    for field, value in stats.items():
+        setattr(boss, field, value)
+
+    boss.save(
+        update_fields=list(RAID_EDITABLE_STATS)
+    )
+
+    return boss
+
+
+def scale_remaining_hp(current_hp, old_max_hp, new_max_hp):
+
+    if current_hp == 0:
+        return 0
+
+    return min(
+        new_max_hp,
+        max(1, current_hp * new_max_hp // old_max_hp),
+    )
+
+
+@transaction.atomic
+def update_raid_boss_stats(session_id, stats):
+
+    session = (
+        RaidSession.objects
+        .select_for_update()
+        .filter(
+            pk=session_id,
+            status=RaidSession.Status.ACTIVE,
+        )
+        .first()
+    )
+
+    if session is None:
+        raise RaidError(
+            "対象のレイドボスは召喚されていません。"
+        )
+
+    if not session.is_test:
+        raise RaidError(
+            "能力値変更はテスト召喚専用です。"
+        )
+
+    if session.current_hp <= 0:
+        raise RaidError(
+            "討伐済みのボスは変更できません。"
+        )
+
+    if not isinstance(stats, dict):
+        raise RaidError("能力値の指定が不正です。")
+
+    if set(stats) != set(RAID_EDITABLE_STATS):
+        raise RaidError(
+            "すべての能力値を指定してください。"
+        )
+
+    for field in RAID_EDITABLE_STATS:
+
+        value = stats[field]
+        minimum = 1 if field == "max_hp" else 0
+
+        if (
+            type(value) is not int
+            or not minimum <= value <= RAID_STAT_MAX
+        ):
+            raise RaidError(
+                f"{field}は{minimum}以上、"
+                "1000兆以下の整数で指定してください。"
+            )
+
+    old_max_hp = session.max_hp
+    new_max_hp = stats["max_hp"]
+
+    if old_max_hp != new_max_hp:
+
+        parts = list(
+            session.parts
+            .select_for_update()
+            .select_related("part")
+            .all()
+        )
+
+        if len(parts) != 5:
+            raise RaidError(
+                "部位データが不足しています。"
+            )
+
+        session.current_hp = scale_remaining_hp(
+            session.current_hp,
+            old_max_hp,
+            new_max_hp,
+        )
+
+        for part in parts:
+
+            new_part_max_hp = max(
+                1,
+                new_max_hp * part.part.hp_ratio // 100,
+            )
+
+            part.current_hp = scale_remaining_hp(
+                part.current_hp,
+                part.max_hp,
+                new_part_max_hp,
+            )
+
+            part.max_hp = new_part_max_hp
+
+            part.save(
+                update_fields=[
+                    "max_hp",
+                    "current_hp",
+                ],
+            )
+
+    for field, value in stats.items():
+        setattr(session, field, value)
+
+    session.save(
+        update_fields=[
+            *RAID_EDITABLE_STATS,
+            "current_hp",
+        ],
     )
 
     return session

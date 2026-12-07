@@ -10,6 +10,9 @@ from .services import (
     summon_raid_boss,
     cancel_raid_boss,
     heal_raid_boss,
+    update_raid_boss_stats,
+    update_raid_master_stats,
+    RAID_EDITABLE_STATS,
 )
 
 
@@ -79,7 +82,30 @@ def admin_raid_action(request):
                 f"{session.boss.name}を{mode_name}しました！",
             )
 
-        elif action in ("cancel", "heal"):
+        elif action == "update_master_stats":
+
+            stats = {}
+
+            for field in RAID_EDITABLE_STATS:
+
+                try:
+                    stats[field] = int(
+                        request.POST.get(field, "")
+                    )
+
+                except ValueError:
+                    raise RaidError(
+                        f"{field}は整数で入力してください。"
+                    )
+
+            boss = update_raid_master_stats(stats)
+
+            messages.success(
+                request,
+                f"{boss.name}の次回召喚用能力値を変更しました。",
+            )
+
+        elif action in ("cancel", "heal", "update_stats"):
 
             try:
                 session_id = int(
@@ -102,6 +128,32 @@ def admin_raid_action(request):
                 messages.success(
                     request,
                     f"{session.boss.name}を強制消滅させました。",
+                )
+
+            elif action == "update_stats":
+
+                stats = {}
+
+                for field in RAID_EDITABLE_STATS:
+
+                    try:
+                        stats[field] = int(
+                            request.POST.get(field, "")
+                        )
+
+                    except ValueError:
+                        raise RaidError(
+                            f"{field}は整数で入力してください。"
+                        )
+
+                session = update_raid_boss_stats(
+                    session_id,
+                    stats,
+                )
+
+                messages.success(
+                    request,
+                    f"{session.boss.name}の能力値を変更しました。",
                 )
 
             else:

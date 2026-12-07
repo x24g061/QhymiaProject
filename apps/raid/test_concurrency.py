@@ -627,6 +627,8 @@ class RaidConcurrencyTests(TransactionTestCase):
         self,
         action,
         damage=100000,
+        stats=None,
+        target_code="body",
     ):
 
         from threading import Event
@@ -634,6 +636,8 @@ class RaidConcurrencyTests(TransactionTestCase):
         from .services import (
             cancel_raid_boss,
             heal_raid_boss,
+            update_raid_boss_stats,
+            update_raid_master_stats,
         )
 
         battle_started = Event()
@@ -673,6 +677,7 @@ class RaidConcurrencyTests(TransactionTestCase):
                     character=character,
                     session_id=self.raid.pk,
                     buff_codes=self.buffs,
+                    target_code=target_code,
                     request_id=uuid4(),
                 )
 
@@ -699,6 +704,17 @@ class RaidConcurrencyTests(TransactionTestCase):
                 elif action == "heal":
 
                     heal_raid_boss(self.raid.pk)
+
+                elif action == "update_stats":
+
+                    update_raid_boss_stats(
+                        self.raid.pk,
+                        stats,
+                    )
+
+                elif action == "update_master_stats":
+
+                    update_raid_master_stats(stats)
 
                 else:
 
@@ -930,4 +946,206 @@ class RaidConcurrencyTests(TransactionTestCase):
         self.assertEqual(
             RaidReward.objects.count(),
             1,
+        )
+
+
+    # ========================================
+    # 能力値変更との競合
+    # ========================================
+
+    def make_edit_stats(self, **changes):
+        from .services import RAID_EDITABLE_STATS
+
+        stats = {
+            field: getattr(self.raid, field)
+            for field in RAID_EDITABLE_STATS
+        }
+
+        stats.update(changes)
+        return stats
+
+    def enable_test_raid(self):
+        self.raid.is_test = True
+        self.raid.save(update_fields=["is_test"])
+
+    def test_stat_update_during_battle(self):
+        self.enable_test_raid()
+
+        results = self.parallel_admin_action(
+            "update_stats",
+            stats=self.make_edit_stats(
+                strength=500000,
+            ),
+        )
+
+        self.assertEqual(results, ["ok", "ok"])
+        self.assertEqual(self.raid.strength, 500000)
+        self.assertEqual(
+            self.raid.current_hp,
+            999900000,
+        )
+
+        self.assertEqual(
+            RaidBattleHistory.objects.count(),
+            1,
+        )
+
+    def test_max_hp_update_during_battle(self):
+        self.enable_test_raid()
+
+        results = self.parallel_admin_action(
+            "update_stats",
+            stats=self.make_edit_stats(
+                max_hp=2_000_000_000,
+            ),
+        )
+
+        self.assertEqual(results, ["ok", "ok"])
+
+        self.assertEqual(
+            self.raid.max_hp,
+            2_000_000_000,
+        )
+
+        self.assertEqual(
+            self.raid.current_hp,
+            1_999_800_000,
+        )
+
+        history = RaidBattleHistory.objects.get()
+
+        self.assertEqual(
+            history.boss_hp_before,
+            1_000_000_000,
+        )
+
+        self.assertEqual(
+            history.boss_hp_after,
+            999900000,
+        )
+
+    def test_max_hp_update_during_part_attack(self):
+        self.enable_test_raid()
+
+        part = self.raid.parts.get(
+            part__code="abyss_eye",
+        )
+
+        old_part_hp = part.max_hp
+
+        results = self.parallel_admin_action(
+            "update_stats",
+            damage=100000,
+            target_code="abyss_eye",
+            stats=self.make_edit_stats(
+                max_hp=2_000_000_000,
+            ),
+        )
+
+        self.assertEqual(results, ["ok", "ok"])
+
+        part.refresh_from_db()
+
+        self.assertEqual(
+            part.max_hp,
+            old_part_hp * 2,
+        )
+
+        self.assertEqual(
+            part.current_hp,
+            (old_part_hp - 100000) * 2,
+        )
+
+    def test_stat_update_during_final_attack(self):
+        self.enable_test_raid()
+
+        original_strength = self.raid.strength
+
+        results = self.parallel_admin_action(
+            "update_stats",
+            damage=self.raid.max_hp,
+            stats=self.make_edit_stats(
+                strength=500000,
+            ),
+        )
+
+        self.assertEqual(
+            results,
+            ["ok", "rejected"],
+        )
+
+        self.assertEqual(
+            self.raid.status,
+            RaidSession.Status.DEFEATED,
+        )
+
+        self.assertEqual(self.raid.current_hp, 0)
+
+        self.assertEqual(
+            self.raid.strength,
+            original_strength,
+        )
+
+    def test_official_stat_update_during_battle(self):
+        original_strength = self.raid.strength
+
+        results = self.parallel_admin_action(
+            "update_stats",
+            stats=self.make_edit_stats(
+                strength=500000,
+            ),
+        )
+
+        self.assertEqual(
+            results,
+            ["ok", "rejected"],
+        )
+
+        self.assertEqual(
+            self.raid.strength,
+            original_strength,
+        )
+
+        self.assertEqual(
+            self.raid.current_hp,
+            999900000,
+        )
+
+    def test_master_update_during_battle(self):
+        original_strength = self.raid.strength
+
+        results = self.parallel_admin_action(
+            "update_master_stats",
+            stats=self.make_edit_stats(
+                strength=500000,
+                max_hp=2_000_000_000,
+            ),
+        )
+
+        self.assertEqual(results, ["ok", "ok"])
+
+        self.assertEqual(
+            self.raid.strength,
+            original_strength,
+        )
+
+        self.assertEqual(
+            self.raid.max_hp,
+            1_000_000_000,
+        )
+
+        self.assertEqual(
+            self.raid.current_hp,
+            999900000,
+        )
+
+        boss = RaidBoss.objects.get(
+            code="acherodia",
+        )
+
+        self.assertEqual(boss.strength, 500000)
+
+        self.assertEqual(
+            boss.max_hp,
+            2_000_000_000,
         )
