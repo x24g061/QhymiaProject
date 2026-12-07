@@ -1,0 +1,27 @@
+.raid-deadline-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    margin: 14px 0;
+    border: 1px solid rgba(155, 110, 220, 0.35);
+    border-radius: 8px;
+    background: rgba(120, 80, 180, 0.08);
+    text-align: center;
+}
+
+.raid-deadline-panel strong {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+.raid-deadline-panel small {
+    font-size: 12px;
+}
+
+.raid-deadline-warning {
+    color: #e05252;
+}

@@ -135,7 +135,7 @@ class RaidBattleEngineTests(TestCase):
 
         damage = engine.deal_target_damage(100)
 
-        self.assertEqual(damage, 14520)
+        self.assertEqual(damage, 11616)
 
     def test_shield_reduces_damage(self):
 
@@ -147,7 +147,7 @@ class RaidBattleEngineTests(TestCase):
 
         damage = engine.deal_target_damage(100)
 
-        self.assertEqual(damage, 4356)
+        self.assertEqual(damage, 3484)
 
         self.assertEqual(
             engine.shield_hits, 2

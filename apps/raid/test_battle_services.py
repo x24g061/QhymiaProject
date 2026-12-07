@@ -95,7 +95,7 @@ class RaidBattleServiceTests(TestCase):
         ).update(
             last_attempt_at=(
                 timezone.now()
-                - timedelta(seconds=11)
+                - timedelta(seconds=41)
             )
         )
 

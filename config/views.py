@@ -508,6 +508,29 @@ def admin_panel(request):
         is_enabled=True,
     ).first()
 
+    from apps.raid.activity_services import (
+        get_active_player_count,
+        get_peak_activity_snapshot,
+    )
+    from apps.raid.hp_services import calculate_raid_hp
+
+    raid_current_players = 0
+    raid_peak_snapshot = None
+    raid_hp_preview = None
+    raid_hp_error = None
+
+    if raid_boss:
+        raid_now = timezone.now()
+        raid_current_players = get_active_player_count(now=raid_now)
+        raid_peak_snapshot = get_peak_activity_snapshot(now=raid_now)
+
+        try:
+            raid_hp_preview = calculate_raid_hp(
+                raid_boss, now=raid_now
+            )
+        except ValueError as exc:
+            raid_hp_error = str(exc)
+
     active_raid = get_active_raid()
 
     raid_participant_count = (
@@ -520,6 +543,11 @@ def admin_panel(request):
         "admin_panel.html",
         {
             "raid_boss": raid_boss,
+            "raid_current_players": raid_current_players,
+            "raid_peak_snapshot": raid_peak_snapshot,
+            "raid_hp_preview": raid_hp_preview,
+            "raid_hp_error": raid_hp_error,
+
             "active_raid": active_raid,
             "raid_core_unlocked": (
                 is_core_unlocked(active_raid)

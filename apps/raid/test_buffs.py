@@ -78,15 +78,15 @@ class RaidBuffTests(SimpleTestCase):
         ])
 
         self.assertEqual(
-            effects["strength_percent"], 400
+            effects["strength_percent"], 200
         )
 
         self.assertEqual(
-            effects["defense_ignore_percent"], 100
+            effects["defense_ignore_percent"], 25
         )
 
         self.assertEqual(
-            effects["damage_percent"], 150
+            effects["damage_percent"], 120
         )
 
         self.assertEqual(
@@ -102,16 +102,27 @@ class RaidBuffTests(SimpleTestCase):
         ])
 
         self.assertEqual(
-            effects["intelligence_percent"], 400
+            effects["intelligence_percent"], 200
         )
 
         self.assertEqual(
-            effects["agility_percent"], 300
+            effects["agility_percent"], 150
         )
 
         self.assertEqual(
-            effects["critical_rate_bonus"], 60
+            effects["critical_rate_bonus"], 30
         )
+
+    def test_accuracy_and_critical_damage(self):
+
+        effects = get_raid_buff_effects([
+            "godspeed",
+            "fortune",
+            "soul_echo",
+        ])
+
+        self.assertEqual(effects["hit_rate_bonus"], 15)
+        self.assertEqual(effects["critical_damage_percent"], 120)
 
     def test_survival_build(self):
 
@@ -122,15 +133,15 @@ class RaidBuffTests(SimpleTestCase):
         ])
 
         self.assertEqual(
-            effects["max_hp_percent"], 400
+            effects["max_hp_percent"], 200
         )
 
         self.assertEqual(
-            effects["vitality_percent"], 400
+            effects["vitality_percent"], 200
         )
 
         self.assertEqual(
-            effects["heal_per_action_percent"], 20
+            effects["heal_per_action_percent"], 5
         )
 
         self.assertEqual(
@@ -156,11 +167,11 @@ class RaidBuffTests(SimpleTestCase):
             ],
         )
 
-        self.assertEqual(result["strength"], 4000)
+        self.assertEqual(result["strength"], 2000)
         self.assertEqual(result["intelligence"], 500)
-        self.assertEqual(result["agility"], 900)
-        self.assertEqual(result["vitality"], 800)
-        self.assertEqual(result["max_hp"], 40000)
+        self.assertEqual(result["agility"], 450)
+        self.assertEqual(result["vitality"], 400)
+        self.assertEqual(result["max_hp"], 20000)
 
     def test_original_stats_unchanged(self):
 

@@ -86,6 +86,10 @@ MIDDLEWARE = [
     # プレイヤーBAN
     'apps.accounts.middleware.PlayerBanMiddleware',
 
+    # プレイヤーの最終活動時刻
+    'apps.accounts.activity_middleware.PlayerActivityMiddleware',
+
+
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

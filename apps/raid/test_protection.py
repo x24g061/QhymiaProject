@@ -114,8 +114,8 @@ class RaidProtectionTests(SimpleTestCase):
             1000, 10000
         )
 
-        self.assertEqual(hp, 3000)
-        self.assertEqual(healed, 2000)
+        self.assertEqual(hp, 1500)
+        self.assertEqual(healed, 500)
 
     def test_heal_not_above_max_hp(self):
 

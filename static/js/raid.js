@@ -25,6 +25,19 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
+    function isRaidExpired() {
+        return Array.from(
+            document.querySelectorAll("[data-raid-deadline]")
+        ).some(element => {
+            const deadline = Date.parse(
+                element.dataset.raidDeadline
+            );
+
+            return Number.isFinite(deadline)
+                && Date.now() >= deadline;
+        });
+    }
+
     function updateState() {
 
         const count = buffs.filter(
@@ -40,12 +53,17 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         button.disabled = (
+            isRaidExpired() ||
             submitting ||
             count !== 3 ||
             remaining > 0
         );
 
-        if (submitting) {
+        if (isRaidExpired()) {
+
+            button.textContent = "討伐期限終了";
+
+        } else if (submitting) {
 
             button.textContent = "戦闘中...";
 
@@ -78,6 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ).length;
 
         if (
+            isRaidExpired() ||
             submitting ||
             count !== 3 ||
             remainingCooldown() > 0

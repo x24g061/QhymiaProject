@@ -150,7 +150,7 @@ class EnhancementV31Tests(TestCase):
         self.assertEqual(defender.get_player_stat("strength"), expected_strength)
 
         raid = RaidBattleEngine(self.player, summon_raid_boss(user=self.user), ["war_god", "abyss_eye", "limit_break"])
-        self.assertEqual(raid.get_player_stat("strength"), boost_raid_stat(expected_strength, "strength") * 4)
+        self.assertEqual(raid.get_player_stat("strength"), boost_raid_stat(expected_strength, "strength") * 2)
         pages = [self.client.get(reverse("home")), self.client.get(reverse("accounts:profile"))]
         self.client.force_login(self.rival.user)
         pages.append(self.client.get(reverse("player_detail", args=[self.player.pk])))

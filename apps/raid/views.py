@@ -10,6 +10,9 @@ from .services import (
     summon_raid_boss,
     cancel_raid_boss,
     heal_raid_boss,
+    update_raid_boss_stats,
+    update_raid_master_stats,
+    RAID_EDITABLE_STATS,
 )
 
 
@@ -79,7 +82,58 @@ def admin_raid_action(request):
                 f"{session.boss.name}を{mode_name}しました！",
             )
 
-        elif action in ("cancel", "heal"):
+        elif action == "update_auto_hp":
+
+            from .services import update_raid_auto_hp_settings
+
+            enabled = request.POST.get("auto_hp_enabled", "0")
+
+            if enabled not in ("0", "1"):
+                raise RaidError("自動HP設定が不正です。")
+
+            try:
+                per_player = int(request.POST.get("hp_per_active_player", ""))
+                minimum = int(request.POST.get("auto_hp_min", ""))
+                maximum = int(request.POST.get("auto_hp_max", ""))
+            except ValueError:
+                raise RaidError("HP設定は整数で入力してください。")
+
+            boss = update_raid_auto_hp_settings(
+                enabled=enabled == "1",
+                per_player=per_player,
+                minimum=minimum,
+                maximum=maximum,
+            )
+
+            messages.success(
+                request,
+                f"{boss.name}の自動HP設定を保存しました。",
+            )
+
+        elif action == "update_master_stats":
+
+            stats = {}
+
+            for field in RAID_EDITABLE_STATS:
+
+                try:
+                    stats[field] = int(
+                        request.POST.get(field, "")
+                    )
+
+                except ValueError:
+                    raise RaidError(
+                        f"{field}は整数で入力してください。"
+                    )
+
+            boss = update_raid_master_stats(stats)
+
+            messages.success(
+                request,
+                f"{boss.name}の次回召喚用能力値を変更しました。",
+            )
+
+        elif action in ("cancel", "heal", "update_stats"):
 
             try:
                 session_id = int(
@@ -99,9 +153,41 @@ def admin_raid_action(request):
 
                 session = cancel_raid_boss(session_id)
 
+                if session.status == RaidSession.Status.EXPIRED:
+                    messages.warning(
+                        request,
+                        f"{session.boss.name}は制限時間超過により討伐失敗となりました。",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"{session.boss.name}を強制消滅させました。",
+                    )
+
+            elif action == "update_stats":
+
+                stats = {}
+
+                for field in RAID_EDITABLE_STATS:
+
+                    try:
+                        stats[field] = int(
+                            request.POST.get(field, "")
+                        )
+
+                    except ValueError:
+                        raise RaidError(
+                            f"{field}は整数で入力してください。"
+                        )
+
+                session = update_raid_boss_stats(
+                    session_id,
+                    stats,
+                )
+
                 messages.success(
                     request,
-                    f"{session.boss.name}を強制消滅させました。",
+                    f"{session.boss.name}の能力値を変更しました。",
                 )
 
             else:
@@ -154,6 +240,17 @@ from .battle_services import (
     get_raid_cooldown_remaining,
 )
 
+
+
+def is_raid_debug_mode(request):
+
+    from apps.accounts.debug_mode import is_debug_mode
+    from config.views import is_admin_authorized
+
+    return (
+        is_debug_mode(request)
+        and is_admin_authorized(request.user)
+    )
 
 
 @login_required
@@ -215,7 +312,10 @@ def raid_home(request):
             "buffs": get_raid_buff_choices(),
             "request_id": str(uuid4()),
             "cooldown_remaining":
-                get_raid_cooldown_remaining(participant),
+                get_raid_cooldown_remaining(
+                    participant,
+                    debug_mode=is_raid_debug_mode(request),
+                ),
         },
     )
 
@@ -282,6 +382,7 @@ def raid_challenge(request):
             buff_codes=buff_codes,
             target_code=target_code,
             request_id=request_id,
+            debug_mode=is_raid_debug_mode(request),
         )
 
     except RaidError as exc:

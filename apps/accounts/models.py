@@ -56,6 +56,14 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     username = None
 
+    last_activity_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        editable=False,
+        help_text="プレイヤーの最終活動時刻",
+    )
+
     signup_bonus_pending = models.BooleanField(
         default=True,
         editable=False,

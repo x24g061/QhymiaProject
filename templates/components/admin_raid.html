@@ -58,15 +58,296 @@
         <div class="admin-raid-stats">
 
             <div><span>LEVEL</span><strong>{{ raid_boss.level|intcomma }}</strong></div>
-            <div><span>MP</span><strong>{{ raid_boss.max_mp|intcomma }}</strong></div>
-            <div><span>STR</span><strong>{{ raid_boss.strength|intcomma }}</strong></div>
-            <div><span>INT</span><strong>{{ raid_boss.intelligence|intcomma }}</strong></div>
-            <div><span>DEX</span><strong>{{ raid_boss.dexterity|intcomma }}</strong></div>
-            <div><span>AGI</span><strong>{{ raid_boss.agility|intcomma }}</strong></div>
-            <div><span>VIT</span><strong>{{ raid_boss.vitality|intcomma }}</strong></div>
-            <div><span>LUK</span><strong>{{ raid_boss.luck|intcomma }}</strong></div>
+            <div><span>MP</span><strong>{% if active_raid %}{{ active_raid.max_mp|intcomma }}{% else %}{{ raid_boss.max_mp|intcomma }}{% endif %}</strong></div>
+            <div><span>STR</span><strong>{% if active_raid %}{{ active_raid.strength|intcomma }}{% else %}{{ raid_boss.strength|intcomma }}{% endif %}</strong></div>
+            <div><span>INT</span><strong>{% if active_raid %}{{ active_raid.intelligence|intcomma }}{% else %}{{ raid_boss.intelligence|intcomma }}{% endif %}</strong></div>
+            <div><span>DEX</span><strong>{% if active_raid %}{{ active_raid.dexterity|intcomma }}{% else %}{{ raid_boss.dexterity|intcomma }}{% endif %}</strong></div>
+            <div><span>AGI</span><strong>{% if active_raid %}{{ active_raid.agility|intcomma }}{% else %}{{ raid_boss.agility|intcomma }}{% endif %}</strong></div>
+            <div><span>VIT</span><strong>{% if active_raid %}{{ active_raid.vitality|intcomma }}{% else %}{{ raid_boss.vitality|intcomma }}{% endif %}</strong></div>
+            <div><span>LUK</span><strong>{% if active_raid %}{{ active_raid.luck|intcomma }}{% else %}{{ raid_boss.luck|intcomma }}{% endif %}</strong></div>
 
         </div>
+
+
+
+        <details class="admin-raid-stat-edit">
+
+            <summary>レイドボス自動HP設定</summary>
+
+            <div class="admin-raid-stats raid-auto-hp-preview">
+
+                <div>
+                    <span>現在の活動人数</span>
+                    <strong>{{ raid_current_players }}人</strong>
+                </div>
+
+                <div>
+                    <span>過去6時間のピーク</span>
+                    <strong>
+                        {% if raid_peak_snapshot %}
+                            {{ raid_peak_snapshot.active_player_count }}人
+                        {% else %}
+                            未記録
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>ピーク記録時刻</span>
+                    <strong>
+                        {% if raid_peak_snapshot %}
+                            {{ raid_peak_snapshot.recorded_at|date:"m/d H:i" }}
+                        {% else %}
+                            未記録
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="raid-auto-hp-preview-value">
+                    <span>正式召喚時の予想HP</span>
+                    <strong>
+                        {% if raid_hp_preview %}
+                            {{ raid_hp_preview.hp|intcomma }}
+                        {% else %}
+                            計算不可
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% if raid_hp_error %}
+                <p>{{ raid_hp_error }}</p>
+            {% elif raid_hp_preview.source == "fallback" %}
+                <p>集計記録がないため、マスターHPを使用します。</p>
+            {% elif raid_hp_preview.source == "manual" %}
+                <p>自動計算OFF：マスターHPを使用します。</p>
+            {% endif %}
+
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  onsubmit="return confirm('自動HP設定を保存しますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_auto_hp">
+
+                <label class="raid-auto-hp-switch">
+                    <input type="checkbox"
+                           name="auto_hp_enabled"
+                           value="1"
+                           {% if raid_boss.auto_hp_enabled %}checked{% endif %}>
+                    正式召喚時のHP自動計算を有効にする
+                </label>
+
+                <div class="raid-stat-edit-grid">
+
+                    <div class="raid-stat-edit-field">
+                        <label for="raid-hp-per-player">
+                            1人あたりのHP
+                        </label>
+                        <input type="number"
+                               id="raid-hp-per-player"
+                               name="hp_per_active_player"
+                               min="1"
+                               max="1000000000000000"
+                               step="1"
+                               value="{{ raid_boss.hp_per_active_player|stringformat:'d' }}"
+                               required>
+                    </div>
+
+                    <div class="raid-stat-edit-field">
+                        <label for="raid-auto-hp-min">最低HP</label>
+                        <input type="number"
+                               id="raid-auto-hp-min"
+                               name="auto_hp_min"
+                               min="1"
+                               max="1000000000000000"
+                               step="1"
+                               value="{{ raid_boss.auto_hp_min|stringformat:'d' }}"
+                               required>
+                    </div>
+
+                    <div class="raid-stat-edit-field">
+                        <label for="raid-auto-hp-max">最大HP</label>
+                        <input type="number"
+                               id="raid-auto-hp-max"
+                               name="auto_hp_max"
+                               min="1"
+                               max="1000000000000000"
+                               step="1"
+                               value="{{ raid_boss.auto_hp_max|stringformat:'d' }}"
+                               required>
+                    </div>
+
+                </div>
+
+                <p>
+                    直近60分以内に活動したプレイヤーを5分ごとに集計し、
+                    過去6時間のピーク人数から最大HPを計算します。
+                </p>
+
+                <p>
+                    設定は次回の正式召喚から適用されます。
+                    現在召喚中のボスには影響しません。
+                    プレビューは保存済み設定を使用します。
+                </p>
+
+                <button type="submit" class="raid-summon-button">
+                    自動HP設定を保存
+                </button>
+
+            </form>
+
+        </details>
+
+        <details class="admin-raid-stat-edit">
+
+            <summary>
+                次回召喚用ボス能力値設定
+            </summary>
+
+            <form method="post"
+                  action="{% url 'raid:admin_action' %}"
+                  onsubmit="return confirm('次回召喚用の能力値を保存しますか？');">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_master_stats">
+
+                <p>
+                    ここで変更した能力値は次回召喚時に適用されます。
+                    現在召喚中のボスには影響しません。
+                </p>
+
+                <div class="raid-stat-edit-grid">
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-max_hp">
+                        最大HP
+                    </label>
+                    <input type="number"
+                           id="raid-master-max_hp"
+                           name="max_hp"
+                           min="1"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.max_hp|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-max_mp">
+                        最大MP
+                    </label>
+                    <input type="number"
+                           id="raid-master-max_mp"
+                           name="max_mp"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.max_mp|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-strength">
+                        STR
+                    </label>
+                    <input type="number"
+                           id="raid-master-strength"
+                           name="strength"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.strength|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-intelligence">
+                        INT
+                    </label>
+                    <input type="number"
+                           id="raid-master-intelligence"
+                           name="intelligence"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.intelligence|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-dexterity">
+                        DEX
+                    </label>
+                    <input type="number"
+                           id="raid-master-dexterity"
+                           name="dexterity"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.dexterity|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-agility">
+                        AGI
+                    </label>
+                    <input type="number"
+                           id="raid-master-agility"
+                           name="agility"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.agility|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-vitality">
+                        VIT
+                    </label>
+                    <input type="number"
+                           id="raid-master-vitality"
+                           name="vitality"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.vitality|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-master-luck">
+                        LUK
+                    </label>
+                    <input type="number"
+                           id="raid-master-luck"
+                           name="luck"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ raid_boss.luck|stringformat:'d' }}"
+                           required>
+                </div>
+
+                </div>
+
+                <button type="submit"
+                        class="raid-summon-button">
+                    次回召喚用の能力値を保存
+                </button>
+
+            </form>
+
+        </details>
 
         {% if active_raid %}
 
@@ -83,6 +364,37 @@
             </p>
 
         {% endif %}
+
+
+        <div class="admin-raid-stat-edit">
+
+            <h3>召喚時のHP計算情報</h3>
+
+            <p>
+                計算方式：
+                {{ active_raid.get_hp_calculation_source_display }}
+            </p>
+
+            {% if active_raid.hp_calculation_source == "automatic" %}
+
+                <p>ピーク人数：{{ active_raid.peak_active_player_count }}人</p>
+
+                <p>
+                    ピーク記録時刻：
+                    {{ active_raid.peak_activity_at|date:"Y/m/d H:i:s" }}
+                </p>
+
+                <p>
+                    1人あたりHP：
+                    {{ active_raid.applied_hp_per_player|intcomma }}
+                </p>
+
+                <p>最低HP：{{ active_raid.applied_hp_min|intcomma }}</p>
+                <p>最大HP上限：{{ active_raid.applied_hp_max|intcomma }}</p>
+
+            {% endif %}
+
+        </div>
 
         <div class="admin-raid-hp-label">
             <span>BOSS HP</span>
@@ -106,6 +418,21 @@
         <p>
             召喚日時：{{ active_raid.summoned_at|date:"Y/m/d H:i:s" }}
         </p>
+
+        {% if not active_raid.is_test %}
+        <div class="raid-deadline-panel">
+            <small>討伐失敗まで</small>
+            <strong data-raid-deadline="{{ active_raid.deadline|date:'c' }}">
+                計算中
+            </strong>
+            <small>
+                討伐期限：
+                {{ active_raid.deadline|date:"Y/m/d H:i:s" }}
+            </small>
+        </div>
+        {% else %}
+        <p>討伐制限時間：なし</p>
+        {% endif %}
 
         <div class="admin-raid-parts">
 
@@ -155,6 +482,158 @@
             {% endfor %}
 
         </div>
+
+
+        {% if active_raid.is_test %}
+
+        <form method="post"
+              action="{% url 'raid:admin_action' %}"
+              class="admin-raid-stat-edit"
+              onsubmit="return confirm('レイドボスの能力値を変更しますか？');">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="update_stats">
+
+            <input type="hidden"
+                   name="session_id"
+                   value="{{ active_raid.pk }}">
+
+            <h3>ボス能力値変更</h3>
+
+            <p>テスト召喚専用の調整機能です。</p>
+
+            <div class="raid-stat-edit-grid">
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-max_hp">
+                        最大HP
+                    </label>
+                    <input type="number"
+                           id="raid-edit-max_hp"
+                           name="max_hp"
+                           min="1"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.max_hp|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-max_mp">
+                        最大MP
+                    </label>
+                    <input type="number"
+                           id="raid-edit-max_mp"
+                           name="max_mp"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.max_mp|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-strength">
+                        STR
+                    </label>
+                    <input type="number"
+                           id="raid-edit-strength"
+                           name="strength"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.strength|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-intelligence">
+                        INT
+                    </label>
+                    <input type="number"
+                           id="raid-edit-intelligence"
+                           name="intelligence"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.intelligence|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-dexterity">
+                        DEX
+                    </label>
+                    <input type="number"
+                           id="raid-edit-dexterity"
+                           name="dexterity"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.dexterity|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-agility">
+                        AGI
+                    </label>
+                    <input type="number"
+                           id="raid-edit-agility"
+                           name="agility"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.agility|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-vitality">
+                        VIT
+                    </label>
+                    <input type="number"
+                           id="raid-edit-vitality"
+                           name="vitality"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.vitality|stringformat:'d' }}"
+                           required>
+                </div>
+
+                <div class="raid-stat-edit-field">
+                    <label for="raid-edit-luck">
+                        LUK
+                    </label>
+                    <input type="number"
+                           id="raid-edit-luck"
+                           name="luck"
+                           min="0"
+                           max="1000000000000000"
+                           step="1"
+                           value="{{ active_raid.luck|stringformat:'d' }}"
+                           required>
+                </div>
+
+            </div>
+
+            <p>
+                最大HP変更時は本体・部位の残存HP割合を維持します。
+                破壊済み部位は復活しません。
+            </p>
+
+            <button type="submit"
+                    class="raid-summon-button">
+                能力値を変更する
+            </button>
+
+        </form>
+
+        {% endif %}
 
         <div class="admin-raid-actions">
 
@@ -213,7 +692,12 @@
 
                 <h3>正式召喚</h3>
 
-                <p>最大HP：{{ raid_boss.max_hp|intcomma }}</p>
+                {% if raid_hp_preview %}
+                    <p>予想最大HP：{{ raid_hp_preview.hp|intcomma }}</p>
+                    <small>実際のHPは召喚時に確定します。</small>
+                {% else %}
+                    <p>HP計算設定を確認してください。</p>
+                {% endif %}
 
                 <small>
                     討伐報酬・限定称号が付与されます。

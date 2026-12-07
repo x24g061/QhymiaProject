@@ -55,6 +55,13 @@ class RaidExchangeExpirationTests(TestCase):
         return RaidSession.objects.create(
             boss=self.boss,
             max_hp=self.boss.max_hp,
+            max_mp=self.boss.max_mp,
+            strength=self.boss.strength,
+            intelligence=self.boss.intelligence,
+            dexterity=self.boss.dexterity,
+            agility=self.boss.agility,
+            vitality=self.boss.vitality,
+            luck=self.boss.luck,
             current_hp=0,
             status=RaidSession.Status.DEFEATED,
             is_test=is_test,

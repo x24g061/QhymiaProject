@@ -137,7 +137,7 @@ def get_effective_boss_stats(session):
         "luck",
     ):
 
-        base = getattr(session.boss, field)
+        base = getattr(session, field)
 
         stats[field] = max(
             0,
