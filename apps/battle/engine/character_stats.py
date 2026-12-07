@@ -29,6 +29,9 @@ JOB_STAT_MULTIPLIERS = {
     "wanderer": {
         "luck": 1.10,
     },
+    "gambler": {
+        "luck": 1.10,
+    },
     "assassin": {
         "agility": 1.10,
     },

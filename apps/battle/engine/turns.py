@@ -48,6 +48,18 @@ class BattleTurnsMixin:
             # パッシブスキルはスキップ
             # ========================================
 
+            if (
+                skill.code == "all_in"
+                and getattr(
+                    self,
+                    "gambler_all_in_used",
+                    False,
+                )
+            ):
+                self.advance_preset()
+                checked += 1
+                continue
+
             if skill.is_passive:
 
                 self.advance_preset()

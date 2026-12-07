@@ -1275,6 +1275,10 @@ def npc_shop(request):
                     item__name="暗殺者の職業変更証",
                     then=Value(206),
                 ),
+                When(
+                    item__name="ギャンブラーの職業変更証",
+                    then=Value(207),
+                ),
 
                 default=Value(0),
                 output_field=IntegerField(),

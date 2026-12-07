@@ -48,7 +48,7 @@ class BattleCoreMixin:
         turn_timeline = []
 
         reference_agi = max(
-            [1.0, self.get_player_stat("agility")]
+            [1.0, self.get_effective_initiative_stat()]
             + [
                 self.get_enemy_stat("agility", enemy)
                 for enemy in self.get_alive_enemy_combatants()
@@ -75,7 +75,7 @@ class BattleCoreMixin:
             # 全員のゲージを加算し、行動可能者を集める
             ready = []
 
-            player_agi = self.get_player_stat("agility")
+            player_agi = self.get_effective_initiative_stat()
             player_before = self.player_initiative
             player_gain = calculate_gauge_gain(
                 player_agi, reference_agi

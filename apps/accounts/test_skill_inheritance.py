@@ -81,7 +81,7 @@ class InheritanceTests(TestCase):
         self.character.permanent_skills.add(*Skill.objects.all())
         skill = Skill.objects.first()
         self.character.permanent_skills.add(skill)
-        self.assertEqual(self.character.permanent_skills.count(), 35)
+        self.assertEqual(self.character.permanent_skills.count(), 40)
         through = Character.permanent_skills.through
         with self.assertRaises(IntegrityError), transaction.atomic():
             through.objects.create(character_id=self.character.pk, skill_id=skill.pk)

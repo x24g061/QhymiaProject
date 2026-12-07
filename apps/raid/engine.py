@@ -478,6 +478,11 @@ class RaidBattleEngine(BattleEngine):
 
     def resolve_player_death(self):
 
+        # オールイン敗北時は死亡保護を無視する
+        if getattr(self, "gambler_all_in_fatal", False):
+            self.player_hp = 0
+            return
+
         if self.player_hp > 0:
             return
 
@@ -543,6 +548,20 @@ class RaidBattleEngine(BattleEngine):
             action_code
         )
 
+        # オールインによる自滅は復活・回復不可
+        if getattr(self, "gambler_all_in_fatal", False):
+            self.player_hp = 0
+
+            # 即死した行動も正常に記録する
+            self.protection.finish_action(
+                0,
+                self.player_max_hp,
+                acted=action_code != "skip",
+            )
+
+            self.clear_boss_status()
+            return
+
         self.resolve_player_death()
 
         hp, healed = (
@@ -592,7 +611,10 @@ class RaidBattleEngine(BattleEngine):
 
         if not fixed:
 
-            if not self.roll_percent(self.get_boss_hit_rate()):
+            if (
+                not self.is_gambler()
+                and not self.roll_percent(self.get_boss_hit_rate())
+            ):
                 self.logs.append(
                     f"{skill_name}！ しかし攻撃は外れた！"
                 )
@@ -621,6 +643,12 @@ class RaidBattleEngine(BattleEngine):
                     "damage_reduction"
                 )
             )
+
+        if not fixed and self.is_gambler():
+            damage = self.apply_gambler_received_damage(damage)
+
+            if damage == 0:
+                return
 
         damage = max(1, int(damage))
 
@@ -736,9 +764,7 @@ class RaidBattleEngine(BattleEngine):
 
             self.receive_boss_damage(
                 self.boss_stats["strength"]
-                - self.get_player_stat(
-                    "vitality"
-                ) * 0.5,
+                - self.get_effective_defense_stat("vitality") * 0.5,
                 "アケロディアの通常攻撃",
             )
 
@@ -767,9 +793,7 @@ class RaidBattleEngine(BattleEngine):
                 * self.part_effects[
                     "claw_power_percent"
                 ] / 100
-                - self.get_player_stat(
-                    "vitality"
-                ) * 0.5 * 0.7
+                - self.get_effective_defense_stat("vitality") * 0.5 * 0.7
             )
 
             self.receive_boss_damage(
@@ -782,9 +806,7 @@ class RaidBattleEngine(BattleEngine):
             damage = (
                 self.boss_stats["intelligence"]
                 * 3.0
-                - self.get_player_stat(
-                    "intelligence"
-                ) * 0.3 * 0.5
+                - self.get_effective_defense_stat("intelligence") * 0.3 * 0.5
             )
 
             self.receive_boss_damage(
@@ -869,7 +891,7 @@ class RaidBattleEngine(BattleEngine):
 
         reference_agi = max(
             1.0,
-            self.get_player_stat("agility"),
+            self.get_effective_initiative_stat(),
             self.boss_stats["agility"],
         )
 
@@ -896,9 +918,7 @@ class RaidBattleEngine(BattleEngine):
             ):
                 break
 
-            player_agi = self.get_player_stat(
-                "agility"
-            )
+            player_agi = self.get_effective_initiative_stat()
 
             enemy_agi = self.boss_stats[
                 "agility"

@@ -173,6 +173,7 @@ class Character(models.Model):
         ("priest", "プリースト"),
         ("wanderer", "放浪人"),
         ("assassin", "暗殺者"),
+        ("gambler", "ギャンブラー"),
     ]
 
     race = models.CharField(
