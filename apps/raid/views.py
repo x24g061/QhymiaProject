@@ -153,10 +153,16 @@ def admin_raid_action(request):
 
                 session = cancel_raid_boss(session_id)
 
-                messages.success(
-                    request,
-                    f"{session.boss.name}を強制消滅させました。",
-                )
+                if session.status == RaidSession.Status.EXPIRED:
+                    messages.warning(
+                        request,
+                        f"{session.boss.name}は制限時間超過により討伐失敗となりました。",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"{session.boss.name}を強制消滅させました。",
+                    )
 
             elif action == "update_stats":
 

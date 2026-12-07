@@ -68,12 +68,26 @@ class RaidBoss(models.Model):
 
 
 class RaidSession(models.Model):
+
+    @property
+    def deadline(self):
+        from .timeout_services import get_raid_deadline
+
+        return get_raid_deadline(self)
+
+    @property
+    def remaining_seconds(self):
+        from .timeout_services import get_raid_remaining_seconds
+
+        return get_raid_remaining_seconds(self)
+
     """召喚されたレイドボスの状態"""
 
     class Status(models.TextChoices):
         ACTIVE = "active", "召喚中"
         DEFEATED = "defeated", "討伐済み"
         CANCELLED = "cancelled", "強制消滅"
+        EXPIRED = "expired", "討伐失敗"
 
     boss = models.ForeignKey(
         RaidBoss,

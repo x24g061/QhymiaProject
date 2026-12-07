@@ -41,6 +41,18 @@
         </p>
         {% endif %}
 
+        {% if not home_raid.is_test %}
+        <div class="raid-deadline-panel">
+            <small>討伐失敗まで</small>
+            <strong data-raid-deadline="{{ home_raid.deadline|date:'c' }}">
+                計算中
+            </strong>
+            <small>
+                {{ home_raid.deadline|date:"Y/m/d H:i:s" }}まで
+            </small>
+        </div>
+        {% endif %}
+
         <div class="home-raid-boss">
 
             <p class="home-raid-epithet">

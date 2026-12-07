@@ -27,6 +27,19 @@
 
         <span class="raid-active-label">● 召喚中</span>
 
+        {% if not raid.is_test %}
+        <div class="raid-deadline-panel">
+            <small>討伐失敗まで</small>
+            <strong data-raid-deadline="{{ raid.deadline|date:'c' }}">
+                計算中
+            </strong>
+            <small>
+                討伐期限：
+                {{ raid.deadline|date:"Y/m/d H:i:s" }}
+            </small>
+        </div>
+        {% endif %}
+
         {% if raid.is_test %}
 
         <p class="raid-test-notice">

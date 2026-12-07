@@ -3,6 +3,11 @@ from django.utils import timezone
 
 from .models import RaidBoss, RaidSession, RaidSessionPart
 from .hp_services import calculate_raid_hp
+from .timeout_services import (
+    expire_raid_sessions,
+    get_raid_deadline,
+    is_raid_time_expired,
+)
 
 
 class RaidError(Exception):
@@ -35,6 +40,8 @@ def summon_raid_boss(
         raise RaidError(
             "召喚可能なレイドボスが存在しません。"
         )
+
+    expire_raid_sessions()
 
     if RaidSession.objects.filter(
         status=RaidSession.Status.ACTIVE,
@@ -158,8 +165,14 @@ def cancel_raid_boss(session_id):
             "対象のレイドボスは召喚されていません。"
         )
 
-    session.status = RaidSession.Status.CANCELLED
-    session.ended_at = timezone.now()
+    now = timezone.now()
+
+    if is_raid_time_expired(session, now=now):
+        session.status = RaidSession.Status.EXPIRED
+        session.ended_at = get_raid_deadline(session)
+    else:
+        session.status = RaidSession.Status.CANCELLED
+        session.ended_at = now
 
     session.save(
         update_fields=["status", "ended_at"],
@@ -397,6 +410,8 @@ def update_raid_boss_stats(session_id, stats):
 # ========================================
 
 def get_active_raid():
+
+    expire_raid_sessions()
 
     return (
         RaidSession.objects

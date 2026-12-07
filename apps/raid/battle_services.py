@@ -15,6 +15,7 @@ from .models import (
 )
 
 from .services import RaidError
+from .timeout_services import is_raid_time_expired
 from .engine import RaidBattleEngine
 
 from .buffs import (
@@ -149,6 +150,11 @@ def challenge_raid_boss(
             "対象のレイドボスは召喚されていません。"
         )
 
+    if is_raid_time_expired(session):
+        raise RaidError(
+            "レイドの制限時間が終了しました。"
+        )
+
     if session.current_hp <= 0:
         raise RaidError(
             "レイドボスは討伐済みです。"
@@ -223,6 +229,13 @@ def challenge_raid_boss(
 
     result = engine.run()
 
+    now = timezone.now()
+
+    if is_raid_time_expired(session, now=now):
+        raise RaidError(
+            "戦闘中にレイドの制限時間が終了しました。"
+        )
+
     # ========================================
     # 実際のダメージ確定
     # ========================================
@@ -238,8 +251,6 @@ def challenge_raid_boss(
 
     part_hp_before = None
     part_hp_after = None
-
-    now = timezone.now()
 
     # ========================================
     # 部位HPの減少

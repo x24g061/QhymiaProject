@@ -419,6 +419,21 @@
             召喚日時：{{ active_raid.summoned_at|date:"Y/m/d H:i:s" }}
         </p>
 
+        {% if not active_raid.is_test %}
+        <div class="raid-deadline-panel">
+            <small>討伐失敗まで</small>
+            <strong data-raid-deadline="{{ active_raid.deadline|date:'c' }}">
+                計算中
+            </strong>
+            <small>
+                討伐期限：
+                {{ active_raid.deadline|date:"Y/m/d H:i:s" }}
+            </small>
+        </div>
+        {% else %}
+        <p>討伐制限時間：なし</p>
+        {% endif %}
+
         <div class="admin-raid-parts">
 
             <h3>部位破壊状況</h3>
