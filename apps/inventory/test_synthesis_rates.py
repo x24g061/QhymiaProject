@@ -1,3 +1,4 @@
+from math import inf, nextafter
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -53,18 +54,15 @@ class SynthesisRateTests(SimpleTestCase):
                     rates["great_success"], 1.1
                 )
 
-    # 05: 強化値が高いほど失敗率が上昇
-    def test_failure_rate_increases(self):
-        for rank in self.RANKS:
-            for level in range(15):
-                self.assertGreater(
-                    get_synthesis_failure_rate(
-                        rank, level + 1
-                    ),
-                    get_synthesis_failure_rate(
-                        rank, level
-                    ),
-                )
+    # 05: +10まで2.5ポイントずつ上昇し、以後は固定
+    def test_failure_rate_increases_and_caps(self):
+        for rank, base in zip(self.RANKS, (5, 8, 11, 14, 17, 20, 25), strict=True):
+            for level in (*range(11), 11, 15, 1000):
+                with self.subTest(rank=rank, level=level):
+                    self.assertEqual(
+                        get_synthesis_failure_rate(rank, level),
+                        base + min(level, 10) * 2.5,
+                    )
 
     # 06: 強化値が高いほど大成功率が低下
     def test_great_success_rate_decreases(self):
@@ -137,8 +135,8 @@ class SynthesisRateTests(SimpleTestCase):
         self.assertEqual(
             get_synthesis_rates("S", 15),
             {
-                "failure": 80,
-                "success": 17.9,
+                "failure": 50,
+                "success": 47.9,
                 "great_success": 1.1,
                 "super_success": 1,
             },
@@ -147,22 +145,23 @@ class SynthesisRateTests(SimpleTestCase):
     # 12: 全ランク・全強化段階の抽選境界値
     def test_roll_boundaries(self):
         for rank in self.RANKS:
-            for level in range(16):
+            for level in (*range(16), 1000):
                 rates = get_synthesis_rates(rank, level)
 
                 failure = rates["failure"]
-                success_end = (
-                    failure + rates["success"]
-                )
+                success_end = round(99 - rates["great_success"], 2)
 
                 cases = [
                     (0, "failure"),
-                    (failure - 0.001, "failure"),
+                    (nextafter(failure, -inf), "failure"),
                     (failure, "success"),
-                    (success_end - 0.001, "success"),
+                    (nextafter(failure, inf), "success"),
+                    (nextafter(success_end, -inf), "success"),
                     (success_end, "great_success"),
-                    (98.999, "great_success"),
+                    (nextafter(success_end, inf), "great_success"),
+                    (nextafter(99, -inf), "great_success"),
                     (99, "super_success"),
+                    (nextafter(99, inf), "super_success"),
                     (100, "super_success"),
                 ]
 

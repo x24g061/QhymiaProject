@@ -6,40 +6,55 @@ from django.test import SimpleTestCase, TestCase
 from apps.accounts.models import User, Character
 from apps.accounts.growth import apply_attribute_growth
 from apps.inventory.models import Equipment, OwnedEquipment
-from apps.inventory.services import calculate_equipment_battle_power
+from apps.inventory.enhancement import calculate_equipment_battle_power
 from apps.battle.models import Enemy
 from apps.battle.services import BattleEngine
 
 EXPECTED = {
-    "F": [11,231,412,9588,11505,13806], "E": [11,209,371,8630,10355,12426],
-    "D": [11,187,331,7672,9206,11047], "C": [11,165,291,6714,8056,9667],
-    "B": [11,143,251,5757,6907,8288], "A": [11,121,211,4799,5758,6908],
-    "S": [11,99,171,3841,4608,5529],
+    "F": [12, 21, 38, 69, 125, 226, 408, 734, 1322, 2380, 4284, 7712, 13881, 20050,
+          26219, 32388, 38557, 44726, 50895, 57064, 63233, 248303, 556753, 6108853],
+    "E": [16, 28, 51, 93, 167, 302, 544, 979, 1763, 3173, 5712, 10282, 18509, 26736,
+          34963, 43190, 51417, 59644, 67871, 76098, 84325, 331135, 742485, 8146785],
+    "D": [26, 46, 84, 151, 272, 491, 884, 1591, 2865, 5157, 9283, 16709, 30077, 43445,
+          56813, 70181, 83549, 96917, 110285, 123653, 137021, 538061, 1206461, 13237661],
+    "C": [36, 64, 116, 209, 377, 680, 1224, 2203, 3967, 7140, 12853, 23136, 41645, 60154,
+          78663, 97172, 115681, 134190, 152699, 171208, 189717, 744987, 1670437, 18328537],
+    "B": [46, 82, 149, 268, 482, 869, 1564, 2816, 5069, 9124, 16424, 29563, 53214, 76865,
+          100516, 124167, 147818, 171469, 195120, 218771, 242422, 951952, 2134502, 23420402],
+    "A": [56, 106, 202, 384, 729, 1386, 2634, 5005, 9510, 18070, 34333, 65234, 123945, 182656,
+          241367, 300078, 358789, 417500, 476211, 534922, 593633, 2354963, 5290513, 58130413],
+    "S": [86, 167, 327, 637, 1243, 2424, 4728, 9220, 17979, 35059, 68366, 133315, 259964, 386613,
+          513262, 639911, 766560, 893209, 1019858, 1146507, 1273156, 5072626, 11405076, 125389176],
 }
 
 
 class EnhancementBoundaryTests(SimpleTestCase):
-    pass
-
-
-def enhancement(self,rank):
-    master=Equipment(rank=rank,base_battle_power=11,strength_rate=55,dexterity_rate=20,
-                     agility_rate=10,vitality_rate=10,luck_rate=5)
-    previous=0
-    for level,expected in zip([0,5,6,11,12,13],EXPECTED[rank]):
-        with self.subTest(level=level):
-            power=calculate_equipment_battle_power(11,rank,level)
-            self.assertEqual(power,expected)
-            self.assertGreaterEqual(power,previous);previous=power
-            owned=OwnedEquipment(equipment=master,battle_power=power,enhancement_level=level)
-            self.assertEqual(owned.get_stat_bonus("strength"), floor(expected * Fraction(11, 25)))
-            self.assertEqual(owned.get_stat_bonus("dexterity"), floor(expected * Fraction(4, 25)))
-            self.assertEqual(owned.get_stat_bonus("intelligence"),0)
+    def assert_rank_thresholds_and_bonuses(self, rank):
+        levels = (*range(21), 50, 100, 1000)
+        powers = EXPECTED[rank]
+        master = Equipment(
+            rank=rank, base_battle_power=powers[0], strength_rate=55, dexterity_rate=20,
+            agility_rate=10, vitality_rate=10, luck_rate=5,
+        )
+        previous = 0
+        for level, expected in zip(levels, powers, strict=True):
+            with self.subTest(level=level):
+                power = calculate_equipment_battle_power(rank, level)
+                self.assertEqual(power, expected)
+                self.assertGreater(power, previous)
+                previous = power
+                owned = OwnedEquipment(equipment=master, battle_power=power, enhancement_level=level)
+                self.assertEqual(owned.get_stat_bonus("strength"), floor(expected * Fraction(11, 25)))
+                self.assertEqual(owned.get_stat_bonus("dexterity"), floor(expected * Fraction(4, 25)))
+                self.assertEqual(owned.get_stat_bonus("intelligence"), 0)
 
 
 for _rank in EXPECTED:
-    def test(self,rank=_rank): enhancement(self,rank)
-    setattr(EnhancementBoundaryTests,"test_rank_"+_rank+"_thresholds_and_bonuses",test)
+    def test(self, rank=_rank):
+        self.assert_rank_thresholds_and_bonuses(rank)
+
+    setattr(EnhancementBoundaryTests, f"test_rank_{_rank}_thresholds_and_bonuses", test)
+
 
 
 class AttributeCombatIntegrationTests(TestCase):

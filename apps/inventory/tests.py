@@ -8,6 +8,7 @@ from django.utils import timezone
 from apps.accounts.models import Character
 from unittest.mock import patch
 
+from .enhancement import calculate_equipment_battle_power
 from .models import (
     InventoryItem,
     Item,
@@ -20,7 +21,6 @@ from .services import (
     unequip_item,
     validate_synthesis_equipments,
     synthesize_equipments,
-    calculate_equipment_battle_power,
 )
 
 User = get_user_model()
@@ -1021,49 +1021,49 @@ class EquipmentModelTests(TestCase):
 
 class EquipmentBalanceTests(TestCase):
 
-    def test_base_power_unchanged(self):
+    def test_base_power_is_rank_value(self):
         self.assertEqual(
-            calculate_equipment_battle_power(10, "F", 0),
-            10,
+            calculate_equipment_battle_power("F", 0),
+            12,
         )
 
     def test_f_rank_plus_three(self):
         self.assertEqual(
-            calculate_equipment_battle_power(11, "F", 3),
-            76,
+            calculate_equipment_battle_power("F", 3),
+            69,
         )
 
     def test_s_rank_plus_three(self):
         self.assertEqual(
-            calculate_equipment_battle_power(78, "S", 3),
-            262,
+            calculate_equipment_battle_power("S", 3),
+            637,
         )
 
     def test_f_rank_plus_ten(self):
         self.assertEqual(
-            calculate_equipment_battle_power(10, "F", 10),
-            4763,
+            calculate_equipment_battle_power("F", 10),
+            4284,
         )
 
     def test_enhancement_above_eleven(self):
         self.assertEqual(
-            calculate_equipment_battle_power(11, "F", 12),
-            11505,
+            calculate_equipment_battle_power("F", 12),
+            13881,
         )
 
         self.assertEqual(
-            calculate_equipment_battle_power(11, "F", 13),
-            13806,
+            calculate_equipment_battle_power("F", 13),
+            20050,
         )
 
         self.assertEqual(
-            calculate_equipment_battle_power(78, "S", 12),
-            32679,
+            calculate_equipment_battle_power("S", 12),
+            259964,
         )
 
     def test_invalid_rank(self):
         with self.assertRaises(ValueError):
-            calculate_equipment_battle_power(10, "X", 3)
+            calculate_equipment_battle_power("X", 3)
 from unittest.mock import patch
 from apps.inventory.services import determine_special_effect
 

@@ -22,8 +22,7 @@ from apps.accounts.models import Character
 from apps.accounts.growth import level_up_once, JOB_GROWTH_WEIGHTS
 from config.views import generate_reincarnation_bonus, calculate_reincarnation_stats
 from apps.inventory.models import Equipment, OwnedEquipment
-from apps.inventory.services import calculate_equipment_battle_power
-from apps.battle.simulation_v2 import legacy_equipment_stat_bonus
+from apps.battle.simulation_v2 import legacy_equipment_battle_power, legacy_equipment_stat_bonus
 from apps.battle.engine.character_stats import (
     get_character_base_combat_stat, get_character_battle_max_resource,
 )
@@ -43,7 +42,7 @@ def equipment(job, levels):
         name, rank, slot, style, base, *rates = data
         master = Equipment(rank=rank, slot=slot, style=style, base_battle_power=base,
                            **{key + "_rate": value for key, value in zip(STATS[2:], rates)})
-        power = calculate_equipment_battle_power(base, rank, enhancement)
+        power = legacy_equipment_battle_power(base, rank, enhancement)
         owned = OwnedEquipment(equipment=master, battle_power=power, enhancement_level=enhancement)
         for key in bonuses:
             bonuses[key] += legacy_equipment_stat_bonus(owned, key)

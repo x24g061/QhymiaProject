@@ -1,89 +1,10 @@
 
 from django.db import transaction
 from apps.shop.models import MarketListing
+from .enhancement import get_storable_equipment_battle_power
 from .models import InventoryItem, OwnedEquipment
 import random
 
-
-# ========================================
-# 装備強化バランス
-# ========================================
-# 基礎戦闘力11を基準とした強化テーブル
-# +0 ～ +11
-ENHANCEMENT_POWER_TABLE = [
-    11, 23, 43, 76, 132, 231,
-    412, 757, 1413, 2647, 5240, 9588,
-]
-
-# ランク別の強化係数
-# 10 = 100%
-RANK_ENHANCEMENT_RATE = {
-    "F": 10,
-    "E": 9,
-    "D": 8,
-    "C": 7,
-    "B": 6,
-    "A": 5,
-    "S": 4,
-}
-
-
-
-def calculate_equipment_battle_power(
-    base_battle_power,
-    rank,
-    enhancement_level,
-):
-    """
-    装備戦闘力を計算する。
-
-    +0～+11：既存の強化テーブル
-    +12以降：1段階ごとに1.20倍
-
-    ランク別の強化係数も適用する。
-    """
-
-    if enhancement_level < 0:
-        raise ValueError(
-            "強化値は0以上にしてください。"
-        )
-
-    if rank not in RANK_ENHANCEMENT_RATE:
-        raise ValueError(
-            "未対応の装備ランクです。"
-        )
-
-    # +0～+11は既存テーブルを使用
-    if enhancement_level < len(
-        ENHANCEMENT_POWER_TABLE
-    ):
-        reference_power = (
-            ENHANCEMENT_POWER_TABLE[enhancement_level]
-        )
-
-    else:
-        # +11の基準戦闘力から開始
-        reference_power = (
-            ENHANCEMENT_POWER_TABLE[-1]
-        )
-
-        # +12以降は1段階につき1.20倍
-        for _ in range(
-            11,
-            enhancement_level,
-        ):
-            reference_power = (
-                reference_power * 6 // 5
-            )
-
-    rate = RANK_ENHANCEMENT_RATE[rank]
-
-    # ランク別補正を適用
-    return (
-        base_battle_power
-        * (110 + (reference_power - 11) * rate)
-        // 110
-    )
 
 # ========================================
 # 特殊能力の抽選
@@ -333,13 +254,6 @@ def lock_synthesis_materials(character, requested_ids, *, count=1):
 # 合成失敗率
 # ========================================
 
-# 強化値ごとの基本失敗率
-SYNTHESIS_FAILURE_RATES = (
-    5, 7, 10, 15, 20, 25,
-    30, 35, 40, 45, 50,
-    52, 54, 56, 58, 60,
-)
-
 # 強化値ごとの大成功率
 SYNTHESIS_GREAT_SUCCESS_RATES = (
     10, 9, 8, 7, 6, 5,
@@ -347,15 +261,15 @@ SYNTHESIS_GREAT_SUCCESS_RATES = (
     2, 1.8, 1.6, 1.4, 1.2,
 )
 
-# 装備ランクによる失敗率補正
-SYNTHESIS_RANK_FAILURE_BONUS = {
-    "F": 0,
-    "E": 3,
-    "D": 6,
-    "C": 9,
-    "B": 12,
-    "A": 15,
-    "S": 20,
+# 装備ランク別の+0の失敗率（%）
+SYNTHESIS_BASE_FAILURE_RATES = {
+    "F": 5,
+    "E": 8,
+    "D": 11,
+    "C": 14,
+    "B": 17,
+    "A": 20,
+    "S": 25,
 }
 
 # 装備ランクによる大成功率補正
@@ -379,12 +293,8 @@ def get_synthesis_failure_rate(
 ):
     """装備ランクと強化値から失敗率を取得する。"""
 
-    index = max(0, min(enhancement_level, 15))
-
-    return (
-        SYNTHESIS_FAILURE_RATES[index]
-        + SYNTHESIS_RANK_FAILURE_BONUS.get(rank, 0)
-    )
+    level = max(0, min(enhancement_level, 10))
+    return SYNTHESIS_BASE_FAILURE_RATES.get(rank, 5) + 2.5 * level
 
 
 def get_synthesis_rates(
@@ -443,10 +353,7 @@ def determine_synthesis_result(
     if roll < rates["failure"]:
         return "failure"
 
-    if roll < (
-        rates["failure"]
-        + rates["success"]
-    ):
+    if roll < round(rates["failure"] + rates["success"], 2):
         return "success"
 
     if roll < (
@@ -483,11 +390,8 @@ def synthesize_equipments(
     失敗:
         素材3つ消失
 
-    合成成功時の装備戦闘力には
-    新しいランク別強化テーブルを適用する。
-
-    未対応の強化値になった場合、
-    素材とQを消費する前に中断する。
+    合成成功時は強化後の戦闘力を計算し、保存範囲を超える場合は
+    素材・Q・保証書を消費する前に中断する。
     """
 
     # ========================================
@@ -589,14 +493,8 @@ def synthesize_equipments(
         )
 
         # Qや素材を消費する前に検証する
-        new_battle_power = (
-            calculate_equipment_battle_power(
-                equipment_master.base_battle_power,
-                rank,
-                new_level,
-            )
-        )
-            # 特殊能力の引き継ぎ・抽選
+        new_battle_power = get_storable_equipment_battle_power(rank, new_level)
+        # 特殊能力の引き継ぎ・抽選
         special_effect = determine_special_effect(
             equipments,
             new_level,

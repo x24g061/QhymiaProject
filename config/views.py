@@ -72,6 +72,8 @@ from apps.inventory.models import (
     InventoryItem,
 )
 
+from apps.inventory.enhancement import get_storable_equipment_battle_power
+
 from apps.inventory.boosts import (
     get_active_boosts,
 )
@@ -1527,6 +1529,67 @@ def admin_player_edit(request, character_id):
     if request.method == "POST":
         character = Character.objects.select_for_update().get(pk=character.pk)
 
+        # 装備付与はキャラクター情報の保存前に全件検証する。
+        grant_equipment_ids = request.POST.getlist("grant_equipment_ids")
+
+        # 旧形式の単一装備指定にも対応する。
+        if not grant_equipment_ids:
+            legacy_id = request.POST.get("grant_equipment_id")
+            if legacy_id:
+                grant_equipment_ids = [legacy_id]
+
+        equipments_to_grant = []
+        grant_powers = {}
+
+        if grant_equipment_ids:
+            try:
+                grant_equipment_ids = list(dict.fromkeys(
+                    int(pk) for pk in grant_equipment_ids
+                ))
+
+                grant_quantity = int(
+                    request.POST.get("grant_quantity", 1)
+                )
+                grant_enhancement_level = int(
+                    request.POST.get("grant_enhancement_level", 0)
+                )
+
+                if not 1 <= grant_quantity <= 100:
+                    raise ValueError(
+                        "装備の付与個数は1～100にしてください。"
+                    )
+
+                if grant_enhancement_level < 0:
+                    raise ValueError(
+                        "装備の強化値は0以上にしてください。"
+                    )
+
+                equipments_to_grant = list(
+                    Equipment.objects
+                    .select_related("item")
+                    .filter(pk__in=grant_equipment_ids)
+                )
+
+                if len(equipments_to_grant) != len(grant_equipment_ids):
+                    raise ValueError(
+                        "存在しない装備が選択されています。"
+                    )
+
+                for equipment in equipments_to_grant:
+                    grant_powers[equipment.pk] = (
+                        get_storable_equipment_battle_power(
+                            equipment.rank,
+                            grant_enhancement_level,
+                        )
+                    )
+
+            except (TypeError, ValueError) as error:
+                messages.error(request, str(error))
+                return redirect(
+                    "admin_player_edit",
+                    character_id=character.pk,
+                )
+
         before_values = {
         "level": character.level,
         "exp": character.exp,
@@ -1757,86 +1820,13 @@ def admin_player_edit(request, character_id):
             # 装備複数付与
             # =================================================
 
-            grant_equipment_ids = request.POST.getlist(
-                "grant_equipment_ids"
-            )
-
-            if grant_equipment_ids:
-
-                grant_quantity = int(
-                    request.POST.get(
-                        "grant_quantity",
-                        1,
-                    )
-                )
-
-                grant_enhancement_level = int(
-                    request.POST.get(
-                        "grant_enhancement_level",
-                        0,
-                    )
-                )
-
-                if grant_quantity < 1:
-                    raise ValueError(
-                        "装備の付与個数は1以上にしてください。"
-                    )
-
-                if grant_quantity > 100:
-                    raise ValueError(
-                        "装備の付与個数は100以下にしてください。"
-                    )
-
-                if grant_enhancement_level < 0:
-                    raise ValueError(
-                        "装備の強化値は0以上にしてください。"
-                    )
-
-
-                # =============================================
-                # 重複IDを除外
-                # =============================================
-
-                grant_equipment_ids = list(
-                    dict.fromkeys(
-                        grant_equipment_ids
-                    )
-                )
-
-
-                equipments_to_grant = list(
-                    Equipment.objects
-                    .select_related("item")
-                    .filter(
-                        id__in=grant_equipment_ids
-                    )
-                )
-
-
-                # 不正なIDが含まれていないか確認
-                if (
-                    len(equipments_to_grant)
-                    != len(grant_equipment_ids)
-                ):
-
-                    raise ValueError(
-                        "存在しない装備が選択されています。"
-                    )
-
+            if equipments_to_grant:
 
                 granted_equipment_names = []
 
-
                 for equipment in equipments_to_grant:
 
-                    battle_power = int(
-                        equipment.base_battle_power
-                        * (
-                            1.5
-                            ** grant_enhancement_level
-                        )
-                    )
-
+                    battle_power = grant_powers[equipment.pk]
 
                     for _ in range(
                         grant_quantity
