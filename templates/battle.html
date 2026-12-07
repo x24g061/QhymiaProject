@@ -101,6 +101,35 @@
     <div class="qh-return"><a href="{% url 'home' %}" class="return-button">街へ戻る</a></div>
   </main>
     {% include "components/achievement_notifications.html" %}
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const edgeWidth = 25;
+
+        document.addEventListener("click", function (event) {
+            const x = event.clientX;
+            const screenWidth = window.innerWidth;
+
+            // 左右25px以内をクリックした場合
+            if (x <= edgeWidth || x >= screenWidth - edgeWidth) {
+
+                // ボタンやリンクなどの操作は邪魔しない
+                if (event.target.closest(
+                    "button, a, input, select, textarea"
+                )) {
+                    return;
+                }
+
+                // ページ最下部までスクロール
+                window.scrollTo({
+                    top: document.documentElement.scrollHeight,
+                    behavior: "smooth"
+                });
+            }
+        });
+    });
+  </script>
+
 </body>
 
 </html>
