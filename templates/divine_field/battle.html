@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}神域戦 | Qhymia{% endblock %}
+
+{% block content %}
+<style>
+    body:has(#divine-field-app) header.site-header {
+        display: none !important;
+    }
+</style>
+<link rel="stylesheet" href="{% static 'css/divine_field.css' %}">
+
+<div
+    id="divine-field-app"
+    class="divine-field df-battle-page"
+    data-card-url="{% url 'divine_field:use_card' %}"
+    data-defend-url="{% url 'divine_field:defend' %}"
+    data-pray-url="{% url 'divine_field:pray' %}"
+    data-reset-url="{% url 'divine_field:reset_battle' %}"
+    data-advance-url="{% url 'divine_field:advance' %}"
+>
+    {% csrf_token %}
+
+    <header class="df-header">
+        <div>
+            <p>QHYMIA MINI GAME</p>
+            <h1>神域戦</h1>
+        </div>
+
+        <div class="df-header-buttons">
+            <button type="button" id="df-reset">最初から</button>
+            <a href="{% url 'home' %}">ホームへ</a>
+        </div>
+    </header>
+
+    <main class="df-game-layout">
+        <section class="df-battlefield" aria-label="戦場">
+            <article class="df-player df-cpu">
+                <div class="df-player-heading">
+                    <div class="df-player-identity">
+                        <span class="df-side-label">ENEMY</span>
+                        <strong>CPU</strong>
+                    </div>
+                    <div id="df-cpu-guardian" class="df-guardian-name">
+                        守護神なし
+                    </div>
+                </div>
+
+                <div class="df-resource-row">
+                    <div class="df-resource df-hp">
+                        <span>HP</span>
+                        <strong id="df-cpu-hp">40</strong>
+                    </div>
+                    <div class="df-resource df-mp">
+                        <span>MP</span>
+                        <strong id="df-cpu-mp">10</strong>
+                    </div>
+                    <div class="df-resource">
+                        <span>手札</span>
+                        <strong id="df-cpu-hand">7</strong>
+                    </div>
+                </div>
+            </article>
+
+            <section class="df-center" aria-live="polite">
+                <div class="df-turn">
+                    <span>TURN</span>
+                    <strong id="df-turn-number">0</strong>
+                </div>
+
+                <div id="df-status-message" class="df-status-message">
+                    戦闘準備中
+                </div>
+
+                <div id="df-action-card" class="df-action-card" hidden>
+                    <span id="df-action-side" class="df-action-side"></span>
+                    <strong id="df-action-card-name"></strong>
+                    <p id="df-action-card-description"></p>
+                    <div id="df-action-card-stats" class="df-action-card-stats"></div>
+                </div>
+
+                <div id="df-defense-panel" class="df-defense-panel" hidden>
+                    <div class="df-defense-heading">
+                        <span>DEFENSE</span>
+                        <strong>攻撃を受けている</strong>
+                    </div>
+                    <p>
+                        相手の攻撃
+                        <strong id="df-attack-power">0</strong>
+                        ダメージ
+                    </p>
+                    <div class="df-defense-actions">
+                        <button type="button" id="df-defend">選択した防御カードを使う</button>
+                        <button type="button" id="df-take-hit">防御せず受ける</button>
+                    </div>
+                </div>
+
+                <div id="df-result" class="df-result" hidden></div>
+
+                <button type="button" id="df-advance" class="df-advance-button" hidden>
+                    次へ
+                </button>
+            </section>
+
+            <article class="df-player df-user">
+                <div class="df-player-heading">
+                    <div class="df-player-identity">
+                        <span class="df-side-label">PLAYER</span>
+                        <strong>あなた</strong>
+                    </div>
+                    <div id="df-player-guardian" class="df-guardian-name">
+                        守護神なし
+                    </div>
+                </div>
+
+                <div class="df-resource-row">
+                    <div class="df-resource df-hp">
+                        <span>HP</span>
+                        <strong id="df-player-hp">40</strong>
+                    </div>
+                    <div class="df-resource df-mp">
+                        <span>MP</span>
+                        <strong id="df-player-mp">10</strong>
+                    </div>
+                    <div class="df-resource">
+                        <span>山札</span>
+                        <strong id="df-deck-count">46</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <aside class="df-side-panel">
+            <section class="df-hand-section">
+                <div class="df-section-heading">
+                    <div>
+                        <span>YOUR HAND</span>
+                        <h2>手札</h2>
+                    </div>
+                    <p>カードを選んで行動</p>
+                </div>
+
+                <div id="df-hand" class="df-hand"></div>
+
+                <div class="df-actions">
+                    <button type="button" id="df-use-card" disabled>カードを使う</button>
+                    <button type="button" id="df-pray" disabled>祈る</button>
+                </div>
+            </section>
+
+            <section class="df-log-section">
+                <div class="df-section-heading">
+                    <div>
+                        <span>BATTLE LOG</span>
+                        <h2>戦闘ログ</h2>
+                    </div>
+                </div>
+                <div id="df-log" class="df-log"></div>
+            </section>
+        </aside>
+    </main>
+</div>
+
+{{ initial_state|json_script:"divine-field-initial-state" }}
+<script src="{% static 'js/divine_field.js' %}"></script>
+{% endblock %}

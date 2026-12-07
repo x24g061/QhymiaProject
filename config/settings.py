@@ -67,6 +67,9 @@ INSTALLED_APPS = [
     "apps.game.apps.GameConfig",
     "apps.achievements.apps.AchievementsConfig",
     "apps.raid.apps.RaidConfig",
+
+    #ターン制カードゲーム
+    "apps.divine_field",
 ]
 
 
