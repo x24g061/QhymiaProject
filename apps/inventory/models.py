@@ -335,7 +335,7 @@ class OwnedEquipment(models.Model):
     # 強化値
     # 上限なし
     enhancement_level = (
-        models.PositiveIntegerField(
+        models.PositiveBigIntegerField(
             default=0,
         )
     )
@@ -345,7 +345,7 @@ class OwnedEquipment(models.Model):
     # +0ならbase_battle_power。
     # 合成成功時にここを上昇させる。
     battle_power = (
-        models.PositiveIntegerField()
+        models.PositiveBigIntegerField()
     )
 
     # 現在装備しているか

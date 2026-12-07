@@ -202,7 +202,7 @@ class AchievementStats(models.Model):
         default=0,
     )
 
-    max_enhancement_level = models.PositiveIntegerField(
+    max_enhancement_level = models.PositiveBigIntegerField(
         default=0,
     )
 

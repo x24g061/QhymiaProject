@@ -72,6 +72,8 @@ from apps.inventory.models import (
     InventoryItem,
 )
 
+from apps.inventory.enhancement import get_storable_equipment_battle_power
+
 from apps.inventory.boosts import (
     get_active_boosts,
 )
@@ -1527,6 +1529,67 @@ def admin_player_edit(request, character_id):
     if request.method == "POST":
         character = Character.objects.select_for_update().get(pk=character.pk)
 
+        # 装備付与はキャラクター情報の保存前に全件検証する。
+        grant_equipment_ids = request.POST.getlist("grant_equipment_ids")
+
+        # 旧形式の単一装備指定にも対応する。
+        if not grant_equipment_ids:
+            legacy_id = request.POST.get("grant_equipment_id")
+            if legacy_id:
+                grant_equipment_ids = [legacy_id]
+
+        equipments_to_grant = []
+        grant_powers = {}
+
+        if grant_equipment_ids:
+            try:
+                grant_equipment_ids = list(dict.fromkeys(
+                    int(pk) for pk in grant_equipment_ids
+                ))
+
+                grant_quantity = int(
+                    request.POST.get("grant_quantity", 1)
+                )
+                grant_enhancement_level = int(
+                    request.POST.get("grant_enhancement_level", 0)
+                )
+
+                if not 1 <= grant_quantity <= 100:
+                    raise ValueError(
+                        "装備の付与個数は1～100にしてください。"
+                    )
+
+                if grant_enhancement_level < 0:
+                    raise ValueError(
+                        "装備の強化値は0以上にしてください。"
+                    )
+
+                equipments_to_grant = list(
+                    Equipment.objects
+                    .select_related("item")
+                    .filter(pk__in=grant_equipment_ids)
+                )
+
+                if len(equipments_to_grant) != len(grant_equipment_ids):
+                    raise ValueError(
+                        "存在しない装備が選択されています。"
+                    )
+
+                for equipment in equipments_to_grant:
+                    grant_powers[equipment.pk] = (
+                        get_storable_equipment_battle_power(
+                            equipment.rank,
+                            grant_enhancement_level,
+                        )
+                    )
+
+            except (TypeError, ValueError) as error:
+                messages.error(request, str(error))
+                return redirect(
+                    "admin_player_edit",
+                    character_id=character.pk,
+                )
+
         before_values = {
         "level": character.level,
         "exp": character.exp,
@@ -1754,81 +1817,47 @@ def admin_player_edit(request, character_id):
                     changes=changes,
                 )
             # =================================================
-            # 装備付与
+            # 装備複数付与
             # =================================================
 
-            grant_equipment_id = request.POST.get(
-                "grant_equipment_id",
-                "",
-            )
+            if equipments_to_grant:
 
-            if grant_equipment_id:
+                granted_equipment_names = []
 
-                grant_quantity = int(
-                    request.POST.get(
-                        "grant_quantity",
-                        1,
-                    )
-                )
+                for equipment in equipments_to_grant:
 
-                grant_enhancement_level = int(
-                    request.POST.get(
-                        "grant_enhancement_level",
-                        0,
-                    )
-                )
+                    battle_power = grant_powers[equipment.pk]
 
-                if grant_quantity < 1:
-                    raise ValueError
+                    for _ in range(
+                        grant_quantity
+                    ):
 
-                if grant_enhancement_level < 0:
-                    raise ValueError
+                        OwnedEquipment.objects.create(
+                            character=character,
+                            equipment=equipment,
+                            enhancement_level=(
+                                grant_enhancement_level
+                            ),
+                            battle_power=battle_power,
+                            is_equipped=False,
+                        )
 
-                equipment = Equipment.objects.filter(
-                    id=grant_equipment_id
-                ).first()
 
-                if equipment is None:
-                    messages.error(
-                        request,
-                        "付与する装備が見つかりません。",
+                    granted_equipment_names.append(
+                        equipment.item.name
                     )
 
-                    return redirect(
-                        "admin_player_edit",
-                        character_id=character.id,
-                    )
 
-                battle_power = int(
-                    equipment.base_battle_power
-                    * (
-                        1.5
-                        ** grant_enhancement_level
-                    )
-                )
-
-                for _ in range(
-                    grant_quantity
-                ):
-
-                    OwnedEquipment.objects.create(
-                        character=character,
-                        equipment=equipment,
-                        enhancement_level=(
-                            grant_enhancement_level
-                        ),
-                        battle_power=battle_power,
-                        is_equipped=False,
-                    )
-                                # =================================================
-                # 管理者変更履歴：装備付与
-                # =================================================
+                # =============================================
+                # 管理者変更履歴：装備一括付与
+                # =============================================
 
                 admin_character = getattr(
                     request.user,
                     "character",
                     None,
                 )
+
 
                 AdminChangeLog.objects.create(
                     user=request.user,
@@ -1839,37 +1868,54 @@ def admin_player_edit(request, character_id):
                         else ""
                     ),
                     target_character=character,
-                    target_character_name=character.name,
+                    target_character_name=(
+                        character.name
+                    ),
                     action_type="equipment_grant",
                     changes={
                         "equipment": {
                             "label": "装備",
                             "before": "-",
-                            "after": equipment.item.name,
+                            "after": (
+                                "、".join(
+                                    granted_equipment_names
+                                )
+                            ),
+                        },
+                        "equipment_types": {
+                            "label": "種類数",
+                            "before": "-",
+                            "after": (
+                                len(
+                                    granted_equipment_names
+                                )
+                            ),
                         },
                         "quantity": {
-                            "label": "個数",
+                            "label": "各装備の個数",
                             "before": "-",
                             "after": grant_quantity,
                         },
                         "enhancement_level": {
                             "label": "強化値",
                             "before": "-",
-                            "after": f"+{grant_enhancement_level}",
+                            "after": (
+                                f"+{grant_enhancement_level}"
+                            ),
                         },
                     },
                 )
 
-                            # =================================================
-            # アイテム付与
+
+            # =================================================
+            # アイテム複数付与
             # =================================================
 
-            grant_item_id = request.POST.get(
-                "grant_item_id",
-                "",
+            grant_item_ids = request.POST.getlist(
+                "grant_item_ids"
             )
 
-            if grant_item_id:
+            if grant_item_ids:
 
                 grant_item_quantity = int(
                     request.POST.get(
@@ -1878,66 +1924,92 @@ def admin_player_edit(request, character_id):
                     )
                 )
 
-                if grant_item_quantity < 1:
-                    raise ValueError
 
-                item = (
+                if grant_item_quantity < 1:
+                    raise ValueError(
+                        "アイテムの付与個数は1以上にしてください。"
+                    )
+
+                if grant_item_quantity > 999:
+                    raise ValueError(
+                        "アイテムの付与個数は999以下にしてください。"
+                    )
+
+
+                # =============================================
+                # 重複IDを除外
+                # =============================================
+
+                grant_item_ids = list(
+                    dict.fromkeys(
+                        grant_item_ids
+                    )
+                )
+
+
+                items_to_grant = list(
                     Item.objects
                     .exclude(
-                        category=Item.Category.EQUIPMENT,
+                        category=(
+                            Item.Category.EQUIPMENT
+                        )
                     )
                     .filter(
-                        id=grant_item_id,
-                    )
-                    .first()
-                )
-
-                if item is None:
-
-                    messages.error(
-                        request,
-                        "付与するアイテムが見つかりません。",
-                    )
-
-                    return redirect(
-                        "admin_player_edit",
-                        character_id=character.id,
-                    )
-
-
-                # =============================================
-                # すでに持っていれば個数を加算
-                # 持っていなければ新規作成
-                # =============================================
-
-                inventory_item, created = (
-                    InventoryItem.objects
-                    .get_or_create(
-                        character=character,
-                        item=item,
-                        defaults={
-                            "quantity":
-                                grant_item_quantity,
-                        },
+                        id__in=grant_item_ids
                     )
                 )
 
 
-                if not created:
+                # 装備アイテムや存在しないIDを弾く
+                if (
+                    len(items_to_grant)
+                    != len(grant_item_ids)
+                ):
 
-                    inventory_item.quantity += (
-                        grant_item_quantity
+                    raise ValueError(
+                        "存在しない、または付与できない"
+                        "アイテムが選択されています。"
                     )
 
-                    inventory_item.save(
-                        update_fields=[
-                            "quantity",
-                        ]
+
+                granted_item_names = []
+
+
+                for item in items_to_grant:
+
+                    inventory_item, created = (
+                        InventoryItem.objects
+                        .get_or_create(
+                            character=character,
+                            item=item,
+                            defaults={
+                                "quantity":
+                                    grant_item_quantity,
+                            },
+                        )
+                    )
+
+
+                    if not created:
+
+                        inventory_item.quantity += (
+                            grant_item_quantity
+                        )
+
+                        inventory_item.save(
+                            update_fields=[
+                                "quantity",
+                            ]
+                        )
+
+
+                    granted_item_names.append(
+                        item.name
                     )
 
 
                 # =============================================
-                # 管理者変更履歴：アイテム付与
+                # 管理者変更履歴：アイテム一括付与
                 # =============================================
 
                 admin_character = getattr(
@@ -1956,21 +2028,35 @@ def admin_player_edit(request, character_id):
                         else ""
                     ),
                     target_character=character,
-                    target_character_name=
-                        character.name,
+                    target_character_name=(
+                        character.name
+                    ),
                     action_type="item_grant",
                     changes={
                         "item": {
                             "label": "アイテム",
                             "before": "-",
-                            "after": item.name,
+                            "after": (
+                                "、".join(
+                                    granted_item_names
+                                )
+                            ),
                         },
-
-                        "quantity": {
-                            "label": "個数",
+                        "item_types": {
+                            "label": "種類数",
                             "before": "-",
-                            "after":
-                                grant_item_quantity,
+                            "after": (
+                                len(
+                                    granted_item_names
+                                )
+                            ),
+                        },
+                        "quantity": {
+                            "label": "各アイテムの個数",
+                            "before": "-",
+                            "after": (
+                                grant_item_quantity
+                            ),
                         },
                     },
                 )
@@ -1981,10 +2067,10 @@ def admin_player_edit(request, character_id):
 
             return redirect("admin_panel")
 
-        except ValueError:
+        except ValueError as error:
             messages.error(
                 request,
-                "数値項目には数字を入力してください。",
+                str(error),
             )
 
     # GET / POST どちらでも装備一覧を使えるよう、
@@ -2071,6 +2157,58 @@ def home(request):
 
     if character is None:
         return redirect("accounts:character_create")
+
+        # ========================================
+    # マイメニュー：実績・称号
+    # ========================================
+
+    from apps.achievements.models import (
+        Achievement,
+        CharacterAchievement,
+    )
+
+    from apps.achievements.services import (
+        unlock_achievements,
+        get_public_title,
+    )
+
+    # 現在の状態から獲得可能な実績を更新
+    unlock_achievements(character)
+
+    # 完全隠し実績は達成率に含めない
+    achievement_total = (
+        Achievement.objects
+        .filter(
+            is_active=True,
+            is_secret=False,
+        )
+        .count()
+    )
+
+    achievement_count = (
+        CharacterAchievement.objects
+        .filter(
+            character=character,
+            achievement__is_active=True,
+            achievement__is_secret=False,
+        )
+        .count()
+    )
+
+    achievement_completion = (
+        round(
+            achievement_count
+            / achievement_total
+            * 100,
+            1,
+        )
+        if achievement_total
+        else 0
+    )
+
+    equipped_title = get_public_title(
+        character
+    )
 
     from apps.raid.material_services import (
         expire_raid_materials,
@@ -2471,6 +2609,13 @@ def home(request):
     context = {
 
         "character": character,
+
+        # 実績・称号
+        "equipped_title": equipped_title,
+        "achievement_total": achievement_total,
+        "achievement_count": achievement_count,
+        "achievement_completion": achievement_completion,
+
         "max_level": MAX_LEVEL,
         "max_overflow_exp": MAX_OVERFLOW_EXP,
         "reincarnation_exp_cost": REINCARNATION_EXP_CLAIM_COST,

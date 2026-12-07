@@ -20,8 +20,142 @@
 
 {% block header_right_extra %}
 
+<!-- ========================================
+     マイメニュー
+========================================= -->
 
-<button type="button" id="sns-open-home" class="header-mini-sns-button">
+<details class="header-my-menu">
+
+    <summary class="header-my-menu-button">
+        マイメニュー
+    </summary>
+
+    <div class="header-my-menu-panel">
+
+        <div class="header-my-menu-title">
+            MY MENU
+        </div>
+
+
+        <!-- ========================================
+             モンスター図鑑
+        ========================================= -->
+
+        <a
+            href="{% url 'battle:monster_book' %}"
+            class="header-my-menu-link"
+        >
+            <span class="header-my-menu-icon">
+                📖
+            </span>
+
+            <div>
+                <strong>
+                    モンスター図鑑
+                </strong>
+
+                <small>
+                    発見したモンスターを確認
+                </small>
+            </div>
+        </a>
+
+
+        <!-- ========================================
+             実績・称号
+        ========================================= -->
+
+        <div class="header-achievement-card">
+
+            <div class="header-achievement-head">
+
+                <span class="header-my-menu-icon">
+                    🏆
+                </span>
+
+                <div>
+                    <strong>
+                        実績・称号
+                    </strong>
+
+                    <small>
+                        現在の称号
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="header-achievement-title">
+
+                {% if equipped_title %}
+
+                <strong class="header-title-rank-{{ equipped_title.achievement.rank }}">
+                    {{ equipped_title.achievement.title_name }}
+                </strong>
+
+                {% else %}
+
+                <strong>
+                    称号なし
+                </strong>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="header-achievement-rate">
+
+                <span>
+                    達成率
+                </span>
+
+                <strong>
+                    {{ achievement_count }}
+                    /
+                    {{ achievement_total }}
+                    （{{ achievement_completion }}%）
+                </strong>
+
+            </div>
+
+
+            <div class="header-achievement-progress">
+
+                <div
+                    style="width: {{ achievement_completion }}%"
+                ></div>
+
+            </div>
+
+
+            <a
+                href="{% url 'achievements:list' %}"
+                class="header-achievement-link"
+            >
+                実績・称号一覧へ
+
+                <span>
+                    ›
+                </span>
+            </a>
+
+        </div>
+
+    </div>
+
+</details>
+
+<!-- ========================================
+     ミニSNS
+========================================= -->
+
+<button
+    type="button"
+    id="sns-open-home"
+    class="header-mini-sns-button"
+>
     ミニSNSを開く
 </button>
 

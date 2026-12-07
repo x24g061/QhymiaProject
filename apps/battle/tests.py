@@ -3414,8 +3414,9 @@ class ExplorationDropTests(TestCase):
 
         self.assertEqual(
             owned.battle_power,
-            120,
+            16,
         )
+        self.assertEqual(result["battle_power"], 16)
 
         self.assertEqual(
             result["kind"],

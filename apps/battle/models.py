@@ -219,6 +219,58 @@ class Enemy(models.Model):
     def __str__(self):
         return self.name
 
+class MonsterBookEntry(models.Model):
+    """
+    キャラクターごとのモンスター図鑑。
+
+    レコードが存在する = 発見済み。
+    """
+
+    character = models.ForeignKey(
+        Character,
+        on_delete=models.CASCADE,
+        related_name="monster_book_entries",
+    )
+
+    enemy = models.ForeignKey(
+        Enemy,
+        on_delete=models.CASCADE,
+        related_name="monster_book_entries",
+    )
+
+    defeat_count = models.PositiveIntegerField(
+        default=0,
+        help_text="このモンスターを倒した累計回数",
+    )
+
+    first_discovered_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "enemy__floor",
+            "enemy__is_boss",
+            "enemy__id",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "character",
+                    "enemy",
+                ],
+                name="unique_character_monster_book_entry",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.character.name} - "
+            f"{self.enemy.name} "
+            f"({self.defeat_count}体)"
+        )
+
 
 class FloorProgress(models.Model):
     """

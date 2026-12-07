@@ -1683,3 +1683,340 @@ html[data-game-theme="dark"] .admin-announcement-form textarea {
 
     filter: brightness(1.08);
 }
+
+/* =========================================================
+   ADMIN GRANT UI
+========================================================= */
+
+.admin-grant-description {
+    margin: 0 0 16px;
+    color: #66757d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   タブ
+========================================================= */
+
+.admin-grant-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.admin-grant-tab {
+    padding: 9px 16px;
+
+    color: #46565f;
+    background: #f4f7f8;
+
+    border: 1px solid #cbd6db;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.admin-grant-tab:hover {
+    color: #22343d;
+    background: #e9f2f6;
+    border-color: #8fb6c7;
+}
+
+.admin-grant-tab.active {
+    color: #ffffff;
+    background: #4d879f;
+    border-color: #4d879f;
+
+    box-shadow:
+        0 3px 8px rgba(50, 100, 120, 0.18);
+}
+
+
+/* =========================================================
+   装備 / アイテム一覧
+========================================================= */
+
+.admin-grant-list {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fill,
+            minmax(250px, 1fr)
+        );
+
+    gap: 10px;
+
+    max-height: 420px;
+    overflow-y: auto;
+
+    padding: 14px;
+    margin-bottom: 20px;
+
+    background: #f4f6f7;
+
+    border: 1px solid #d3dde1;
+    border-radius: 12px;
+}
+
+
+/* スクロールバー */
+
+.admin-grant-list::-webkit-scrollbar {
+    width: 9px;
+}
+
+.admin-grant-list::-webkit-scrollbar-track {
+    background: #e9edef;
+    border-radius: 999px;
+}
+
+.admin-grant-list::-webkit-scrollbar-thumb {
+    background: #aebcc2;
+    border-radius: 999px;
+}
+
+.admin-grant-list::-webkit-scrollbar-thumb:hover {
+    background: #879ba4;
+}
+
+
+/* =========================================================
+   個別カード
+========================================================= */
+
+.admin-grant-item {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-height: 64px;
+
+    padding: 12px 14px;
+
+    color: #293940;
+
+    background: #ffffff;
+
+    border: 1px solid #d8e0e3;
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03);
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+.admin-grant-item:hover {
+    background: #f7fbfc;
+
+    border-color: #91b9ca;
+
+    box-shadow:
+        0 3px 8px rgba(40, 90, 110, 0.10);
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   チェックボックス
+========================================================= */
+
+.admin-grant-item input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+
+    flex: 0 0 auto;
+
+    cursor: pointer;
+
+    accent-color: #3d829f;
+}
+
+
+/* =========================================================
+   選択済み
+========================================================= */
+
+.admin-grant-item:has(
+    input[type="checkbox"]:checked
+) {
+    background: #e9f5fa;
+
+    border-color: #4e9abb;
+
+    box-shadow:
+        0 0 0 2px rgba(78, 154, 187, 0.10);
+}
+
+
+/* =========================================================
+   カード内文字
+========================================================= */
+
+.admin-grant-item-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.admin-grant-item-content strong {
+    color: #24373f;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+.admin-grant-item-content span {
+    color: #71838b;
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   付与設定
+========================================================= */
+
+.admin-grant-settings {
+    margin-top: 12px;
+}
+
+
+/* =========================================================
+   全選択 / 解除
+========================================================= */
+
+.admin-grant-tools {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 14px;
+}
+
+.admin-grant-select-visible,
+.admin-grant-clear {
+    padding: 9px 14px;
+
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+
+/* 表示中を選択 */
+
+.admin-grant-select-visible {
+    color: #ffffff;
+
+    background: #4d879f;
+
+    border: 1px solid #4d879f;
+}
+
+.admin-grant-select-visible:hover {
+    background: #3e7187;
+    border-color: #3e7187;
+}
+
+
+/* 選択解除 */
+
+.admin-grant-clear {
+    color: #596970;
+
+    background: #ffffff;
+
+    border: 1px solid #cbd6da;
+}
+
+.admin-grant-clear:hover {
+    color: #2e4149;
+
+    background: #f1f5f6;
+
+    border-color: #9fb0b7;
+}
+
+
+/* =========================================================
+   非表示
+========================================================= */
+
+.admin-grant-item.is-hidden {
+    display: none;
+}
+
+
+/* =========================================================
+   空表示
+========================================================= */
+
+.admin-grant-empty {
+    margin: 0;
+    padding: 20px;
+
+    color: #788990;
+
+    font-size: 12px;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 720px) {
+
+    .admin-grant-list {
+        grid-template-columns: 1fr;
+        max-height: 450px;
+    }
+
+    .admin-grant-tabs {
+        gap: 6px;
+    }
+
+    .admin-grant-tab {
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+}

@@ -148,8 +148,151 @@ class AdminEquipmentGrantTests(TestCase):
 
             self.assertEqual(
                 owned.battle_power,
-                225,
+                51,
             )
+
+    def test_admin_grant_overflow_leaves_player_and_history_untouched(self):
+        url = reverse("admin_player_edit", args=[self.character.pk])
+        response = self.client.post(url, {
+            "gold": self.character.gold + 500,
+            "grant_equipment_id": self.equipment.pk,
+            "grant_quantity": 1,
+            "grant_enhancement_level": 2**63,
+        }, follow=True)
+        self.assertContains(response, "データベースの保存可能範囲を超えます")
+        old_gold = self.character.gold
+        self.character.refresh_from_db()
+        self.assertEqual(self.character.gold, old_gold)
+        self.assertFalse(self.character.owned_equipments.exists())
+        self.assertFalse(AdminChangeLog.objects.exists())
+
+    def create_second_grant_equipment(self):
+        item = Item.objects.create(
+            name="管理テストSランク剣",
+            category=Item.Category.EQUIPMENT,
+        )
+        return Equipment.objects.create(
+            item=item,
+            rank=Equipment.Rank.S,
+            slot=Equipment.Slot.WEAPON,
+            style=Equipment.Style.PHYSICAL,
+            base_battle_power=86,
+            strength_rate=100,
+            intelligence_rate=0,
+            dexterity_rate=0,
+            agility_rate=0,
+            vitality_rate=0,
+            luck_rate=0,
+        )
+
+    def test_admin_multiple_equipment_grant_v31(self):
+        second = self.create_second_grant_equipment()
+
+        response = self.client.post(
+            reverse("admin_player_edit", args=[self.character.pk]),
+            {
+                "grant_equipment_ids": [
+                    self.equipment.pk,
+                    second.pk,
+                    self.equipment.pk,
+                ],
+                "grant_quantity": 2,
+                "grant_enhancement_level": 2,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        owned = OwnedEquipment.objects.filter(
+            character=self.character
+        )
+
+        self.assertEqual(owned.count(), 4)
+
+        for equipment, power in [
+            (self.equipment, 51),
+            (second, 327),
+        ]:
+            rows = owned.filter(equipment=equipment)
+            self.assertEqual(rows.count(), 2)
+
+            for row in rows:
+                self.assertEqual(row.enhancement_level, 2)
+                self.assertEqual(row.battle_power, power)
+                self.assertFalse(row.is_equipped)
+
+        log = AdminChangeLog.objects.get(
+            action_type="equipment_grant"
+        )
+        self.assertEqual(
+            log.changes["equipment_types"]["after"], 2
+        )
+        self.assertEqual(
+            log.changes["quantity"]["after"], 2
+        )
+
+    def test_admin_multiple_grant_overflow_is_rejected(self):
+        second = self.create_second_grant_equipment()
+        old_gold = self.character.gold
+
+        response = self.client.post(
+            reverse("admin_player_edit", args=[self.character.pk]),
+            {
+                "gold": old_gold + 500,
+                "grant_equipment_ids": [
+                    self.equipment.pk,
+                    second.pk,
+                ],
+                "grant_quantity": 1,
+                "grant_enhancement_level": 10**14,
+            },
+            follow=True,
+        )
+
+        self.assertContains(
+            response,
+            "データベースの保存可能範囲を超えます",
+        )
+
+        self.character.refresh_from_db()
+        self.assertEqual(self.character.gold, old_gold)
+        self.assertFalse(
+            self.character.owned_equipments.exists()
+        )
+        self.assertFalse(AdminChangeLog.objects.exists())
+
+    def test_admin_multiple_grant_invalid_input_is_rejected(self):
+        old_gold = self.character.gold
+
+        for ids, quantity in [
+            ([self.equipment.pk, 999999], 1),
+            ([self.equipment.pk], 0),
+            ([self.equipment.pk], 101),
+        ]:
+            with self.subTest(ids=ids, quantity=quantity):
+                response = self.client.post(
+                    reverse(
+                        "admin_player_edit",
+                        args=[self.character.pk],
+                    ),
+                    {
+                        "gold": old_gold + 500,
+                        "grant_equipment_ids": ids,
+                        "grant_quantity": quantity,
+                        "grant_enhancement_level": 2,
+                    },
+                )
+
+                self.assertEqual(response.status_code, 302)
+                self.character.refresh_from_db()
+                self.assertEqual(self.character.gold, old_gold)
+                self.assertFalse(
+                    self.character.owned_equipments.exists()
+                )
+                self.assertFalse(
+                    AdminChangeLog.objects.exists()
+                )
+
     def test_admin_update_without_equipment_grant(
         self,
     ):

@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+モンスター図鑑 | Qhymia
+{% endblock %}
+
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/monster_book.css' %}"
+>
+
+
+<div class="monster-book-page">
+
+
+    <!-- ========================================
+         HEADER
+    ========================================= -->
+
+    <section class="monster-book-header">
+
+        <div>
+
+            <p class="monster-book-label">
+                MONSTER ARCHIVE
+            </p>
+
+            <h1>
+                モンスター図鑑
+            </h1>
+
+            <p class="monster-book-description">
+                探索で遭遇したモンスターが記録されます。
+            </p>
+
+        </div>
+
+
+        <div class="monster-book-progress">
+
+            <span>
+                発見数
+            </span>
+
+            <strong>
+                {{ discovered_count }}
+                /
+                {{ total_count }}
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         NAVIGATION
+    ========================================= -->
+
+    <div class="monster-book-navigation">
+
+        <a
+            href="{% url 'home' %}"
+            class="monster-book-back"
+        >
+            ← ホームへ戻る
+        </a>
+
+    </div>
+
+
+    <!-- ========================================
+         MONSTER LIST
+    ========================================= -->
+
+    <section class="monster-book-grid">
+
+        {% for monster in monsters %}
+
+
+            {% if monster.discovered %}
+
+                <!-- ========================================
+                     発見済み
+                ========================================= -->
+
+                <article class="monster-card discovered">
+
+
+                    <div class="monster-floor">
+
+                        {% if monster.enemy.is_boss %}
+                            BOSS
+                        {% else %}
+                            {{ monster.enemy.floor }}F
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="monster-image-area">
+
+                        {% if monster.image_path %}
+
+                            <img
+                                src="{% static monster.image_path %}"
+                                alt="{{ monster.enemy.name }}"
+                                class="monster-image"
+                            >
+
+                        {% else %}
+
+                            <div class="monster-no-image">
+                                ?
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="monster-information">
+
+                        <span class="monster-discovered-label">
+                            DISCOVERED
+                        </span>
+
+
+                        <h2>
+                            {{ monster.enemy.name }}
+                        </h2>
+
+
+                        <div class="monster-details">
+
+                            <div>
+
+                                <span>
+                                    階層
+                                </span>
+
+                                <strong>
+                                    {{ monster.enemy.floor }}F
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    討伐数
+                                </span>
+
+                                <strong>
+                                    {{ monster.defeat_count }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+            {% else %}
+
+                <!-- ========================================
+                     未発見
+                ========================================= -->
+
+                <article class="monster-card unknown">
+
+
+                    <div class="monster-floor">
+                        ???
+                    </div>
+
+
+                    <div class="monster-image-area">
+
+                        <div class="monster-unknown-symbol">
+                            ?
+                        </div>
+
+                    </div>
+
+
+                    <div class="monster-information">
+
+                        <span class="monster-undiscovered-label">
+                            UNDISCOVERED
+                        </span>
+
+
+                        <h2>
+                            ？？？？？？？
+                        </h2>
+
+
+                        <div class="monster-details">
+
+                            <div>
+
+                                <span>
+                                    階層
+                                </span>
+
+                                <strong>
+                                    ???
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    討伐数
+                                </span>
+
+                                <strong>
+                                    0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endif %}
+
+
+        {% empty %}
+
+            <div class="monster-book-empty">
+
+                モンスターが登録されていません。
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+<!-- ========================================
+     RAID BOSS RECORD
+========================================= -->
+
+<section class="monster-book-raid-record">
+
+    <div class="monster-book-raid-label">
+        RAID BOSS
+    </div>
+
+    <div class="monster-book-raid-content">
+
+        <span>
+            レイドボス討伐数
+        </span>
+
+        <strong>
+            {{ raid_defeat_count }}
+        </strong>
+
+        <small>
+            回
+        </small>
+
+    </div>
+
+</section>
+
+</div>
+
+{% endblock %}
