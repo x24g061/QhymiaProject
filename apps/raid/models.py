@@ -22,6 +22,24 @@ class RaidBoss(models.Model):
         default=10_000_000_000,
     )
 
+
+    auto_hp_enabled = models.BooleanField(
+        default=True,
+        help_text="正式召喚時のHP自動計算",
+    )
+
+    hp_per_active_player = models.PositiveBigIntegerField(
+        default=250_000_000,
+    )
+
+    auto_hp_min = models.PositiveBigIntegerField(
+        default=1_000_000_000,
+    )
+
+    auto_hp_max = models.PositiveBigIntegerField(
+        default=1_000_000_000_000,
+    )
+
     max_mp = models.PositiveBigIntegerField(
         default=10000000,
     )
@@ -66,6 +84,44 @@ class RaidSession(models.Model):
     max_hp = models.PositiveBigIntegerField()
 
     current_hp = models.PositiveBigIntegerField()
+
+    # 召喚時のHP計算情報
+    hp_calculation_source = models.CharField(
+        max_length=20,
+        default="legacy",
+        choices=[
+            ("legacy", "旧召喚データ"),
+            ("automatic", "人数による自動計算"),
+            ("manual", "マスターHP"),
+            ("fallback", "集計データなし"),
+            ("test", "テスト召喚"),
+        ],
+    )
+
+    peak_active_player_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    peak_activity_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    applied_hp_per_player = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    applied_hp_min = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    applied_hp_max = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+    )
 
     # 召喚時点のボス基礎能力値
     max_mp = models.PositiveBigIntegerField()
@@ -573,3 +629,26 @@ class RaidTreasureLot(models.Model):
                 name="raid_treasure_lot_positive_qty",
             ),
         ]
+
+
+class RaidActivitySnapshot(models.Model):
+    """レイドHP計算用の活動人数記録"""
+
+    recorded_at = models.DateTimeField(
+        unique=True,
+        help_text="5分単位の集計時刻",
+    )
+
+    active_player_count = models.PositiveIntegerField(
+        default=0,
+        help_text="活動中のプレイヤー人数",
+    )
+
+    class Meta:
+        ordering = ["-recorded_at"]
+
+    def __str__(self):
+        return (
+            f"{self.recorded_at}: "
+            f"{self.active_player_count}人"
+        )

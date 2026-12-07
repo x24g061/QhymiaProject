@@ -82,6 +82,34 @@ def admin_raid_action(request):
                 f"{session.boss.name}を{mode_name}しました！",
             )
 
+        elif action == "update_auto_hp":
+
+            from .services import update_raid_auto_hp_settings
+
+            enabled = request.POST.get("auto_hp_enabled", "0")
+
+            if enabled not in ("0", "1"):
+                raise RaidError("自動HP設定が不正です。")
+
+            try:
+                per_player = int(request.POST.get("hp_per_active_player", ""))
+                minimum = int(request.POST.get("auto_hp_min", ""))
+                maximum = int(request.POST.get("auto_hp_max", ""))
+            except ValueError:
+                raise RaidError("HP設定は整数で入力してください。")
+
+            boss = update_raid_auto_hp_settings(
+                enabled=enabled == "1",
+                per_player=per_player,
+                minimum=minimum,
+                maximum=maximum,
+            )
+
+            messages.success(
+                request,
+                f"{boss.name}の自動HP設定を保存しました。",
+            )
+
         elif action == "update_master_stats":
 
             stats = {}

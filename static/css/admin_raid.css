@@ -470,3 +470,62 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* レイドボス自動HP設定 */
+
+.raid-auto-hp-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 16px;
+    background: #30243d;
+    border: 1px solid #76528a;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.raid-auto-hp-switch input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #a66bdf;
+}
+
+
+/* 自動HPプレビューの表示改善 */
+
+.raid-auto-hp-preview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.raid-auto-hp-preview-value {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.raid-auto-hp-preview-value strong {
+    font-size: clamp(16px, 3vw, 28px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow-x: auto;
+    padding: 8px 0;
+}
+
+@media (max-width: 900px) {
+    .raid-auto-hp-preview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .raid-auto-hp-preview > div:nth-child(3) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .raid-auto-hp-preview {
+        grid-template-columns: 1fr;
+    }
+}

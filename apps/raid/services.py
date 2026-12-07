@@ -2,6 +2,7 @@ from django.db import transaction, IntegrityError
 from django.utils import timezone
 
 from .models import RaidBoss, RaidSession, RaidSessionPart
+from .hp_services import calculate_raid_hp
 
 
 class RaidError(Exception):
@@ -52,7 +53,25 @@ def summon_raid_boss(
             "正式召喚では最大HPを指定できません。"
         )
 
-    hp = boss.max_hp if max_hp is None else max_hp
+    if is_test:
+        hp = boss.max_hp if max_hp is None else max_hp
+
+        hp_result = {
+            "hp": hp,
+            "player_count": None,
+            "peak_at": None,
+            "source": "test",
+        }
+    else:
+        try:
+            hp_result = calculate_raid_hp(boss)
+        except ValueError as exc:
+            raise RaidError(str(exc)) from exc
+
+        hp = hp_result["hp"]
+
+    used_auto_hp = hp_result["source"] == "automatic"
+
 
     if type(hp) is not int or not 1 <= hp <= 10**15:
         raise RaidError(
@@ -65,6 +84,21 @@ def summon_raid_boss(
                 boss=boss,
                 max_hp=hp,
                 current_hp=hp,
+                hp_calculation_source=hp_result["source"],
+                peak_active_player_count=hp_result["player_count"],
+                peak_activity_at=hp_result["peak_at"],
+                applied_hp_per_player=(
+                    boss.hp_per_active_player
+                    if used_auto_hp else None
+                ),
+                applied_hp_min=(
+                    boss.auto_hp_min
+                    if used_auto_hp else None
+                ),
+                applied_hp_max=(
+                    boss.auto_hp_max
+                    if used_auto_hp else None
+                ),
                 max_mp=boss.max_mp,
                 strength=boss.strength,
                 intelligence=boss.intelligence,
@@ -372,3 +406,49 @@ def get_active_raid():
         )
         .first()
     )
+
+
+@transaction.atomic
+def update_raid_auto_hp_settings(
+    *,
+    enabled,
+    per_player,
+    minimum,
+    maximum,
+):
+    if type(enabled) is not bool:
+        raise RaidError("自動HP設定が不正です。")
+
+    for value in (per_player, minimum, maximum):
+        if type(value) is not int or not 1 <= value <= RAID_STAT_MAX:
+            raise RaidError(
+                "HP設定は1以上、1000兆以下の整数で指定してください。"
+            )
+
+    if minimum > maximum:
+        raise RaidError(
+            "最低HPは最大HP以下にしてください。"
+        )
+
+    boss = (
+        RaidBoss.objects.select_for_update()
+        .filter(code="acherodia", is_enabled=True)
+        .first()
+    )
+
+    if boss is None:
+        raise RaidError("対象のレイドボスが存在しません。")
+
+    boss.auto_hp_enabled = enabled
+    boss.hp_per_active_player = per_player
+    boss.auto_hp_min = minimum
+    boss.auto_hp_max = maximum
+
+    boss.save(update_fields=[
+        "auto_hp_enabled",
+        "hp_per_active_player",
+        "auto_hp_min",
+        "auto_hp_max",
+    ])
+
+    return boss
