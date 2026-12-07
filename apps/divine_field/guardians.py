@@ -1,0 +1,51 @@
+GUARDIAN_MASTER = [
+    {
+        "id": "ignis",
+        "name": "炎帝イグニス",
+        "attribute": "fire",
+        "description": "火属性攻撃のダメージ+1。",
+        "effect": "fire_attack_plus_1",
+    },
+    {
+        "id": "nereis",
+        "name": "深海神ネレイス",
+        "attribute": "water",
+        "description": "対戦開始時MP+3。",
+        "effect": "starting_mp_plus_3",
+    },
+    {
+        "id": "yggdra",
+        "name": "森羅神ユグドラ",
+        "attribute": "grass",
+        "description": "5ターンごとにHP2回復。",
+        "effect": "heal_every_5_turns",
+    },
+    {
+        "id": "gald",
+        "name": "岩王ガルド",
+        "attribute": "rock",
+        "description": "最初に受けるダメージを4軽減。",
+        "effect": "first_damage_minus_4",
+    },
+    {
+        "id": "celestia",
+        "name": "セレスティア",
+        "attribute": "light",
+        "description": "初めてHP10以下になった時HP4回復。",
+        "effect": "low_hp_heal_4",
+    },
+    {
+        "id": "nox",
+        "name": "冥神ノクス",
+        "attribute": "dark",
+        "description": "闇属性カード使用時20%で1枚追加ドロー。",
+        "effect": "dark_draw_20",
+    },
+    {
+        "id": "apocalypse",
+        "name": "アポカリプス",
+        "attribute": "neutral",
+        "description": "3ターンごとに神域効果が発生する。",
+        "effect": "chaos_every_3_turns",
+    },
+]

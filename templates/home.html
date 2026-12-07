@@ -509,41 +509,58 @@
             <!-- ============================
      ミニゲーム
 ============================ -->
-            <section class="mini-game-section">
+<section class="mini-game-section">
 
-                <div class="mini-game-header">
-                    <p class="mini-game-label">MINI GAME</p>
-                    <h2>ミニゲーム</h2>
-                </div>
+    <div class="mini-game-header">
+        <p class="mini-game-label">MINI GAME</p>
+        <h2>ミニゲーム</h2>
+    </div>
 
-                <p class="mini-game-description">
-                    冒険の合間に、ちょっとひと休み。
-                </p>
+    <p class="mini-game-description">
+        冒険の合間に、ちょっとひと休み。
+    </p>
 
-                <div class="mini-game-list">
+    <div class="mini-game-list">
 
-                    <a href="{% url 'game:fishing' %}" class="mini-game-item">
+        <!-- 釣り -->
+        <a href="{% url 'game:fishing' %}" class="mini-game-item">
 
-                        <span class="mini-game-icon">🎣</span>
+            <span class="mini-game-icon">🎣</span>
 
-                        <span class="mini-game-info">
-                            <strong>釣り</strong>
-                            <small>
-                                魚を引き寄せて釣り上げよう！
-                            </small>
-                        </span>
+            <span class="mini-game-info">
+                <strong>釣り</strong>
+                <small>
+                    魚を引き寄せて釣り上げよう！
+                </small>
+            </span>
 
-                        <span class="mini-game-arrow">→</span>
+            <span class="mini-game-arrow">→</span>
 
-                    </a>
+        </a>
 
-                </div>
+        <!-- 神域戦 -->
+        <a href="{% url 'divine_field:index' %}" class="mini-game-item">
 
-                <p class="mini-game-footer">
-                    今後もミニゲームを追加予定！
-                </p>
+            <span class="mini-game-icon">🃏</span>
 
-                       </section>
+            <span class="mini-game-info">
+                <strong>神域戦</strong>
+                <small>
+                    引き・判断・守護神で勝利を掴め！
+                </small>
+            </span>
+
+            <span class="mini-game-arrow">→</span>
+
+        </a>
+
+    </div>
+
+    <p class="mini-game-footer">
+        今後もミニゲームを追加予定！
+    </p>
+
+</section>
 
 
             <!-- ============================

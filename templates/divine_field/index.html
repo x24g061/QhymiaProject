@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+神域戦 | Qhymia
+{% endblock %}
+
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/divine_field.css' %}"
+>
+
+
+<div class="df-top-page">
+
+    <!-- ==============================
+         HERO
+    ============================== -->
+
+    <section class="df-top-hero">
+
+        <div class="df-top-hero-glow"></div>
+
+        <p class="df-top-eyebrow">
+            QHYMIA MINI GAME
+        </p>
+
+        <h1 class="df-top-title">
+            神域戦
+        </h1>
+
+        <p class="df-top-subtitle">
+            引き、判断、そして守護神。
+            <br>
+            本編の強さを持ち込まない、
+            完全同条件のカードバトル。
+        </p>
+
+
+        <div class="df-top-actions">
+
+            <a
+                href="{% url 'divine_field:battle' %}"
+                class="df-top-start"
+            >
+                <span class="df-top-start-small">
+                    VS CPU
+                </span>
+
+                <strong>
+                    CPU戦を始める
+                </strong>
+            </a>
+
+
+            <a
+                href="{% url 'home' %}"
+                class="df-top-back"
+            >
+                ホームへ戻る
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==============================
+         STATUS
+    ============================== -->
+
+    <section class="df-top-status">
+
+        <article class="df-top-status-card">
+
+            <span>
+                CARD TYPES
+            </span>
+
+            <strong>
+                {{ card_types_count }}
+            </strong>
+
+            <p>
+                カード種類
+            </p>
+
+        </article>
+
+
+        <article class="df-top-status-card">
+
+            <span>
+                DECK
+            </span>
+
+            <strong>
+                {{ deck_count }}
+            </strong>
+
+            <p>
+                共通山札
+            </p>
+
+        </article>
+
+
+        <article class="df-top-status-card">
+
+            <span>
+                GUARDIANS
+            </span>
+
+            <strong>
+                {{ guardian_count }}
+            </strong>
+
+            <p>
+                守護神
+            </p>
+
+        </article>
+
+    </section>
+
+
+    <!-- ==============================
+         CONCEPT
+    ============================== -->
+
+    <section class="df-top-panel">
+
+        <div class="df-top-panel-heading">
+
+            <span>
+                GAME CONCEPT
+            </span>
+
+            <h2>
+                勝敗を決める3つの要素
+            </h2>
+
+        </div>
+
+
+        <div class="df-top-concepts">
+
+            <article>
+
+                <div class="df-top-concept-number">
+                    01
+                </div>
+
+                <h3>
+                    引き
+                </h3>
+
+                <p>
+                    共通山札からカードを引く。
+                    どんな手札になるかは毎試合変化する。
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <div class="df-top-concept-number">
+                    02
+                </div>
+
+                <h3>
+                    判断
+                </h3>
+
+                <p>
+                    攻める、守る、回復する、
+                    あるいは祈る。
+                    手札の使い方が勝敗を左右する。
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <div class="df-top-concept-number">
+                    03
+                </div>
+
+                <h3>
+                    守護神
+                </h3>
+
+                <p>
+                    神託の祭具を使用すると、
+                    守護神がランダムで降臨する。
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==============================
+         RULE
+    ============================== -->
+
+    <section class="df-top-panel">
+
+        <div class="df-top-panel-heading">
+
+            <span>
+                BASIC RULE
+            </span>
+
+            <h2>
+                基本ルール
+            </h2>
+
+        </div>
+
+
+        <div class="df-top-rules">
+
+            <div>
+                <span>
+                    START HP
+                </span>
+
+                <strong>
+                    40
+                </strong>
+            </div>
+
+
+            <div>
+                <span>
+                    START MP
+                </span>
+
+                <strong>
+                    10
+                </strong>
+            </div>
+
+
+            <div>
+                <span>
+                    START HAND
+                </span>
+
+                <strong>
+                    7
+                </strong>
+            </div>
+
+
+            <div>
+                <span>
+                    HAND LIMIT
+                </span>
+
+                <strong>
+                    10
+                </strong>
+            </div>
+
+
+            <div>
+                <span>
+                    TURN LIMIT
+                </span>
+
+                <strong>
+                    30
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="df-top-rule-notes">
+
+            <p>
+                使用したカード枚数分、
+                処理後にカードを補充する。
+            </p>
+
+            <p>
+                防具は攻撃を受けた瞬間に
+                複数枚使用できる。
+            </p>
+
+            <p>
+                レベル・装備・回帰回数など、
+                本編の能力値は一切使用しない。
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==============================
+         GUARDIAN
+    ============================== -->
+
+    <section class="df-top-panel df-top-guardian-info">
+
+        <div>
+
+            <span class="df-top-mini-label">
+                GUARDIAN SYSTEM
+            </span>
+
+            <h2>
+                神託の祭具
+            </h2>
+
+            <p>
+                対戦開始時、守護神は存在しない。
+                山札から「神託の祭具」を引き、
+                使用することでランダムな守護神が降臨する。
+            </p>
+
+            <p>
+                すでに守護神がいる状態で再び使用すると、
+                現在の守護神と入れ替わる。
+            </p>
+
+        </div>
+
+
+        <div class="df-top-relic">
+
+            <span>
+                RARE ITEM
+            </span>
+
+            <strong>
+                神託の祭具
+            </strong>
+
+            <p>
+                守護神をランダムで1体召喚
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==============================
+         BOTTOM START
+    ============================== -->
+
+    <section class="df-top-bottom">
+
+        <p>
+            READY TO ENTER THE DIVINE FIELD?
+        </p>
+
+        <a
+            href="{% url 'divine_field:battle' %}"
+        >
+            CPU戦を始める
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

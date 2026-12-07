@@ -170,6 +170,12 @@ urlpatterns = [
     path('chat/', include('apps.chat.urls')),
         # ミニゲーム
     path('game/', include('apps.game.urls')),
+
+    # 神域戦
+    path(
+        "divine-field/",
+        include("apps.divine_field.urls"),
+    ),
 ]
 
 if settings.DEBUG:
