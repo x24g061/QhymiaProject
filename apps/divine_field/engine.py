@@ -11,11 +11,20 @@ from .guardians import (
 )
 
 
-MAX_HP = 40
+BASE_HP = 40
+MAX_HP = 100
+
 BASE_MP = 10
+MAX_MP = 100
+
 MAX_HAND = 10
 INITIAL_HAND = 7
 MAX_TURNS = 30
+
+CARD_DRAW_POOL = [
+    card["id"]
+    for card in build_deck()
+]
 
 
 ATTRIBUTE_ADVANTAGE = {
@@ -53,6 +62,27 @@ def get_guardian(guardian_id):
 
     return None
 
+def get_guardian_passive_id(guardian):
+    """
+    守護神のパッシブIDを取得する。
+
+    新仕様:
+        guardian["passive"]["id"]
+
+    旧仕様:
+        guardian["effect"]
+
+    移行途中でも動くように旧形式も一時的に対応する。
+    """
+    if not guardian:
+        return None
+
+    passive = guardian.get("passive")
+
+    if isinstance(passive, dict):
+        return passive.get("id")
+
+    return guardian.get("effect")
 
 def serialize_hand(hand):
 
@@ -87,9 +117,9 @@ def draw_cards(
     count,
 ):
 
-    hand_key = f"{side}_hand"
-
-    hand = state[hand_key]
+    hand = state[
+        f"{side}_hand"
+    ]
 
     drawn = 0
 
@@ -98,23 +128,8 @@ def draw_cards(
         and len(hand) < MAX_HAND
     ):
 
-        if not state["deck"]:
-
-            if not state["discard"]:
-                break
-
-            state["deck"] = (
-                state["discard"]
-            )
-
-            state["discard"] = []
-
-            random.shuffle(
-                state["deck"]
-            )
-
-        card_id = (
-            state["deck"].pop()
+        card_id = random.choice(
+            CARD_DRAW_POOL
         )
 
         hand.append(
@@ -125,31 +140,22 @@ def draw_cards(
 
     return drawn
 
-
 # =========================================================
 # 新規ゲーム
 # =========================================================
 
 def create_game():
 
-    deck = [
-        card["id"]
-        for card in build_deck()
-    ]
-
-    random.shuffle(deck)
-
     state = {
-        "player_hp": MAX_HP,
+        "player_hp": BASE_HP,
         "player_mp": BASE_MP,
 
-        "cpu_hp": MAX_HP,
+        "cpu_hp": BASE_HP,
         "cpu_mp": BASE_MP,
 
         "player_hand": [],
         "cpu_hand": [],
 
-        "deck": deck,
         "discard": [],
 
         # 最初は守護神なし
@@ -175,6 +181,42 @@ def create_game():
 
         "player_attack_down": 0,
         "cpu_attack_down": 0,
+
+        "guardian_skill_event": None,
+        "guardian_skill_event_id": 0,
+
+                # 守護神 個人スキル用
+        "player_next_attack_bonus": 0,
+        "cpu_next_attack_bonus": 0,
+
+        "player_next_damage_reduction": 0,
+        "cpu_next_damage_reduction": 0,
+
+        "player_iron_wall": False,
+        "cpu_iron_wall": False,
+
+        "player_next_damage_nullify": False,
+        "cpu_next_damage_nullify": False,
+
+        "player_counter_damage": 0,
+        "cpu_counter_damage": 0,
+
+        "player_regeneration_turns": 0,
+        "cpu_regeneration_turns": 0,
+
+        "player_last_used_card_id": None,
+        "cpu_last_used_card_id": None,
+
+        "player_last_used_attribute": None,
+        "cpu_last_used_attribute": None,
+
+        "player_guardian_skill_block_turns": 0,
+        "cpu_guardian_skill_block_turns": 0,
+        "player_blocked_card_uid": None,
+        "cpu_blocked_card_uid": None,
+
+        "player_blocked_card_turns": 0,
+        "cpu_blocked_card_turns": 0,
 
         "player_poison_turns": 0,
         "cpu_poison_turns": 0,
@@ -437,9 +479,13 @@ def apply_start_guardian(
     if not guardian:
         return
 
+    effect = get_guardian_passive_id(
+        guardian
+    )
 
+    # ネレイス
     if (
-        guardian["effect"]
+        effect
         == "starting_mp_plus_3"
     ):
 
@@ -447,16 +493,15 @@ def apply_start_guardian(
             f"{side}_mp"
         ] += 3
 
-
+    # ガルド
     if (
-        guardian["effect"]
+        effect
         == "first_damage_minus_4"
     ):
 
         state[
             f"{side}_first_damage_guard"
         ] = True
-
 
 # =========================================================
 # ターン開始
@@ -472,6 +517,66 @@ def begin_turn(
 
 
     state["turn_number"] += 1
+
+        # ------------------------------
+    # 黒蝕 使用不能ターン管理
+    # ------------------------------
+
+    blocked_turns_key = (
+        f"{side}_blocked_card_turns"
+    )
+
+    if state[
+        blocked_turns_key
+    ] > 0:
+
+        state[
+            blocked_turns_key
+        ] -= 1
+
+        if (
+            state[
+                blocked_turns_key
+            ] == 0
+        ):
+
+            state[
+                f"{side}_blocked_card_uid"
+            ] = None
+
+        # ------------------------------
+    # 再生
+    # ------------------------------
+
+    regeneration_key = (
+        f"{side}_regeneration_turns"
+    )
+
+    if state[
+        regeneration_key
+    ] > 0:
+
+        recovered = heal(
+            state,
+            side,
+            1,
+        )
+
+        state[
+            regeneration_key
+        ] -= 1
+
+        state["log"].append(
+            (
+                "あなた"
+                if side == "player"
+                else "CPU"
+            )
+            + f"は再生でHP{recovered}回復。"
+        )
+
+
+        
 
 
     # ------------------------------
@@ -525,8 +630,9 @@ def begin_turn(
 
     if guardian:
 
-        effect = guardian["effect"]
-
+        effect = get_guardian_passive_id(
+            guardian
+        )
 
         # ユグドラ
 
@@ -627,9 +733,13 @@ def guardian_attack_bonus(
     if not guardian:
         return 0
 
+    effect = get_guardian_passive_id(
+        guardian
+    )
 
+    # イグニス
     if (
-        guardian["effect"]
+        effect
         == "fire_attack_plus_1"
         and
         card.get(
@@ -640,9 +750,7 @@ def guardian_attack_bonus(
 
         return 1
 
-
     return 0
-
 
 # =========================================================
 # 回復
@@ -749,7 +857,6 @@ def card_can_be_used(
 
         return False
 
-
     mp_cost = card.get(
         "mp_cost",
         0,
@@ -764,7 +871,6 @@ def card_can_be_used(
 
         return False
 
-
     # 回帰の時計はv2
     if (
         card.get("effect")
@@ -772,7 +878,6 @@ def card_can_be_used(
     ):
 
         return False
-
 
     return True
 
@@ -793,7 +898,6 @@ def play_card(
         else "cpu_turn"
     )
 
-
     if (
         state["phase"]
         != expected_phase
@@ -808,15 +912,34 @@ def play_card(
         uid,
     )
 
-
     if not entry:
+        return False
+
+
+    # ------------------------------
+    # 黒蝕：使用不能カード判定
+    # ------------------------------
+
+    blocked_uid = state.get(
+        f"{side}_blocked_card_uid"
+    )
+
+    if (
+        blocked_uid
+        and
+        entry["uid"] == blocked_uid
+    ):
+
+        state["log"].append(
+            "黒蝕の影響でそのカードは使用できない。"
+        )
+
         return False
 
 
     card = get_card(
         entry["card_id"]
     )
-
 
     if not card:
         return False
@@ -858,6 +981,19 @@ def play_card(
     state["log"].append(
         f"{actor_name}は"
         f"「{card['name']}」を使用。"
+    )
+
+        # 守護神個人スキル用：
+    # 最後に使用したカードを記録
+    state[
+        f"{side}_last_used_card_id"
+    ] = card["id"]
+
+    state[
+        f"{side}_last_used_attribute"
+    ] = card.get(
+        "attribute",
+        "neutral",
     )
 
     apply_nox(
@@ -1060,6 +1196,35 @@ def create_attack(
         side,
         card,
     )
+
+        # 守護神個人スキル：次回攻撃強化
+    attack_bonus_key = (
+        f"{side}_next_attack_bonus"
+    )
+
+    if (
+        state[
+            attack_bonus_key
+        ]
+        > 0
+    ):
+
+        damage += state[
+            attack_bonus_key
+        ]
+
+        state["log"].append(
+            (
+                "あなた"
+                if side == "player"
+                else "CPU"
+            )
+            + "の攻撃が守護神の力で強化された！"
+        )
+
+        state[
+            attack_bonus_key
+        ] = 0
 
 
     attack_down_key = (
@@ -1463,6 +1628,43 @@ def resolve_defense(
         attack["attacker"]
     )
 
+        # 守護神個人スキル：岩砕反撃
+    counter_key = (
+        f"{defender}_counter_damage"
+    )
+
+    if (
+        damage > 0
+        and
+        state[
+            counter_key
+        ] > 0
+    ):
+
+        counter_damage = state[
+            counter_key
+        ]
+
+        state[
+            counter_key
+        ] = 0
+
+        apply_damage(
+            state,
+            attacker,
+            counter_damage,
+        )
+
+        state["log"].append(
+            (
+                "あなた"
+                if defender == "player"
+                else "CPU"
+            )
+            + f"の岩砕反撃！"
+            f"{counter_damage}ダメージを返した。"
+        )
+
 
     if (
         damage > 0
@@ -1610,6 +1812,30 @@ def apply_damage(
     if damage <= 0:
         return
 
+            # 守護神個人スキル：天護
+    nullify_key = (
+        f"{side}_next_damage_nullify"
+    )
+
+    if state[
+        nullify_key
+    ]:
+
+        state[
+            nullify_key
+        ] = False
+
+        state["log"].append(
+            (
+                "あなた"
+                if side == "player"
+                else "CPU"
+            )
+            + "は天護によってダメージを無効化した！"
+        )
+
+        return
+
 
     guard_key = (
         f"{side}_first_damage_guard"
@@ -1638,6 +1864,65 @@ def apply_damage(
         )
 
 
+    # ここに追加
+    # 守護神個人スキル：岩壁
+    reduction_key = (
+        f"{side}_next_damage_reduction"
+    )
+
+    if state[
+        reduction_key
+    ] > 0:
+
+        reduction = state[
+            reduction_key
+        ]
+
+        damage = max(
+            0,
+            damage - reduction,
+        )
+
+        state[
+            reduction_key
+        ] = 0
+
+        state["log"].append(
+            (
+                "あなた"
+                if side == "player"
+                else "CPU"
+            )
+            + f"は岩壁でダメージを{reduction}軽減。"
+        )
+
+
+    # 守護神個人スキル：鉄壁
+    iron_wall_key = (
+        f"{side}_iron_wall"
+    )
+
+    if state[
+        iron_wall_key
+    ]:
+
+        damage //= 2
+
+        state[
+            iron_wall_key
+        ] = False
+
+        state["log"].append(
+            (
+                "あなた"
+                if side == "player"
+                else "CPU"
+            )
+            + "は鉄壁でダメージを半減した。"
+        )
+
+
+    # この既存処理の前まで
     state[
         f"{side}_hp"
     ] -= damage
@@ -1647,7 +1932,6 @@ def apply_damage(
         state,
         side,
     )
-
 
 # =========================================================
 # セレスティア守護神
@@ -1664,18 +1948,19 @@ def check_low_hp_guardian(
         ]
     )
 
-
     if not guardian:
         return
 
+    effect = get_guardian_passive_id(
+        guardian
+    )
 
     used_key = (
         f"{side}_low_hp_guardian_used"
     )
 
-
     if (
-        guardian["effect"]
+        effect
         == "low_hp_heal_4"
         and
         state[
@@ -1707,7 +1992,6 @@ def check_low_hp_guardian(
             + "をセレスティアが"
             "癒した。HP4回復。"
         )
-
 
 # =========================================================
 # 敗北判定
@@ -1867,13 +2151,15 @@ def apply_nox(
         ]
     )
 
-
     if not guardian:
         return
 
+    effect = get_guardian_passive_id(
+        guardian
+    )
 
     if (
-        guardian["effect"]
+        effect
         == "dark_draw_20"
         and
         card.get(
@@ -1895,7 +2181,6 @@ def apply_nox(
             "ノクスの加護で"
             "カードを1枚引いた。"
         )
-
 
 # =========================================================
 # アポカリプス守護神
@@ -2012,12 +2297,804 @@ def activate_apocalypse_guardian(
                     entry["uid"],
                 )
 
+# =========================================================
+# 守護神 個人スキル
+# =========================================================
 
+def get_available_guardian_personal_skills(
+    state,
+    side,
+    guardian,
+):
+
+    available = []
+
+    hp = state[
+        f"{side}_hp"
+    ]
+
+    last_attribute = state.get(
+        f"{side}_last_used_attribute"
+    )
+
+    last_card_id = state.get(
+        f"{side}_last_used_card_id"
+    )
+
+    for skill in guardian.get(
+        "personal_skills",
+        [],
+    ):
+
+        skill_id = skill["id"]
+
+        # イグニス：爆炎連鎖
+        if (
+            skill_id
+            == "flame_chain"
+            and
+            last_attribute
+            != "fire"
+        ):
+            continue
+
+        # ネレイス：還流
+        if (
+            skill_id
+            == "reflux"
+            and
+            not last_card_id
+        ):
+            continue
+
+        # セレスティア：最後の奇跡
+        if (
+            skill_id
+            == "last_miracle"
+            and
+            hp > 5
+        ):
+            continue
+
+        # ノクス：死影
+        if (
+            skill_id
+            == "death_shadow"
+            and
+            last_attribute
+            != "dark"
+        ):
+            continue
+
+        available.append(
+            skill
+        )
+
+    return available
+
+
+def activate_guardian_personal_skill(
+    state,
+    side,
+    guardian,
+    skill,
+):
+
+    opponent = (
+        "cpu"
+        if side == "player"
+        else "player"
+    )
+
+    actor_name = (
+        "あなた"
+        if side == "player"
+        else "CPU"
+    )
+
+    skill_id = skill["id"]
+
+    state["guardian_skill_event_id"] += 1
+
+    state["guardian_skill_event"] = {
+        "id": state["guardian_skill_event_id"],
+        "side": side,
+        "guardian_id": guardian["id"],
+        "guardian_name": guardian["name"],
+        "attribute": guardian.get(
+            "attribute",
+            "neutral",
+        ),
+        "skill_id": skill["id"],
+        "skill_name": skill["name"],
+    }
+
+    state["log"].append(
+        f"{guardian['name']}の個人スキル"
+        f"「{skill['name']}」が発動！"
+    )
+
+        # =====================================================
+    # 炎帝イグニス
+    # =====================================================
+
+    # 灼熱
+    if skill_id == "scorch":
+
+        apply_damage(
+            state,
+            opponent,
+            2,
+        )
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + "は灼熱により2ダメージ！"
+        )
+
+        check_defeat(
+            state,
+            opponent,
+        )
+
+        return
+
+
+    # 業火
+    if skill_id == "inferno":
+
+        state[
+            f"{side}_next_attack_bonus"
+        ] = 3
+
+        state["log"].append(
+            f"{actor_name}の次の攻撃ダメージが"
+            "3上昇する！"
+        )
+
+        return
+
+
+    # 爆炎連鎖
+    if skill_id == "flame_chain":
+
+        apply_damage(
+            state,
+            opponent,
+            3,
+        )
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + "は爆炎連鎖により3ダメージ！"
+        )
+
+        check_defeat(
+            state,
+            opponent,
+        )
+
+        return
+
+            # =====================================================
+    # 深海神ネレイス
+    # =====================================================
+
+    # 潮の恵み
+    if skill_id == "tide_blessing":
+
+        restore_mp(
+            state,
+            side,
+            2,
+        )
+
+        state["log"].append(
+            f"{actor_name}は潮の恵みでMP2回復。"
+        )
+
+        return
+
+
+    # 魔力浸食
+    if skill_id == "mana_erosion":
+
+        mp_key = f"{opponent}_mp"
+
+        before = state[mp_key]
+
+        state[mp_key] = max(
+            0,
+            state[mp_key] - 2,
+        )
+
+        reduced = before - state[mp_key]
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + f"のMPが{reduced}減少した。"
+        )
+
+        return
+
+
+    # 還流
+    if skill_id == "reflux":
+
+        card_id = state.get(
+            f"{side}_last_used_card_id"
+        )
+
+        if not card_id:
+            return
+
+        hand = state[
+            f"{side}_hand"
+        ]
+
+        if len(hand) >= MAX_HAND:
+
+            state["log"].append(
+                "還流が発動したが、"
+                "手札が上限のためカードを戻せなかった。"
+            )
+
+            return
+
+        # 捨て札から対象カードを1枚だけ取り除く
+        if card_id in state["discard"]:
+
+            state["discard"].remove(
+                card_id
+            )
+
+            hand.append(
+                _hand_card(
+                    card_id
+                )
+            )
+
+            card = get_card(
+                card_id
+            )
+
+            card_name = (
+                card["name"]
+                if card
+                else card_id
+            )
+
+            state["log"].append(
+                f"還流により"
+                f"「{card_name}」が手札へ戻った！"
+            )
+
+        return
+
+            # =====================================================
+    # 森羅神ユグドラ
+    # =====================================================
+
+    # 世界樹の雫
+    if skill_id == "world_tree_drop":
+
+        recovered = heal(
+            state,
+            side,
+            3,
+        )
+
+        state["log"].append(
+            f"{actor_name}は世界樹の雫で"
+            f"HP{recovered}回復。"
+        )
+
+        return
+
+
+    # 再生
+    if skill_id == "regeneration":
+
+        state[
+            f"{side}_regeneration_turns"
+        ] = 3
+
+        state["log"].append(
+            f"{actor_name}に再生効果が付与された。"
+            "3ターンの間、ターン開始時にHP1回復する。"
+        )
+
+        return
+
+
+    # 浄化の葉
+    if skill_id == "purification_leaf":
+
+        cleansed = False
+
+        # 毒を優先して解除
+        if (
+            state[
+                f"{side}_poison_turns"
+            ]
+            > 0
+        ):
+
+            state[
+                f"{side}_poison_turns"
+            ] = 0
+
+            cleansed = True
+
+        # 攻撃低下を解除
+        elif (
+            state[
+                f"{side}_attack_down"
+            ]
+            > 0
+        ):
+
+            state[
+                f"{side}_attack_down"
+            ] = 0
+
+            cleansed = True
+
+        if cleansed:
+
+            state["log"].append(
+                f"{actor_name}の状態異常が"
+                "浄化の葉によって解除された。"
+            )
+
+        else:
+
+            state["log"].append(
+                "浄化の葉が発動したが、"
+                "解除できる状態異常はなかった。"
+            )
+
+        return
+
+            # =====================================================
+    # 岩王ガルド
+    # =====================================================
+
+    # 岩壁
+    if skill_id == "stone_wall":
+
+        state[
+            f"{side}_next_damage_reduction"
+        ] = 3
+
+        state["log"].append(
+            f"{actor_name}に岩壁が展開された。"
+            "次に受けるダメージを3軽減する。"
+        )
+
+        return
+
+
+    # 鉄壁
+    if skill_id == "iron_wall":
+
+        state[
+            f"{side}_iron_wall"
+        ] = True
+
+        state["log"].append(
+            f"{actor_name}は鉄壁状態になった。"
+            "次に受けるダメージを半減する。"
+        )
+
+        return
+
+
+    # 岩砕反撃
+    if skill_id == "stone_counter":
+
+        state[
+            f"{side}_counter_damage"
+        ] = 2
+
+        state["log"].append(
+            f"{actor_name}は岩砕反撃を構えた。"
+            "次に攻撃を受けた時、相手に2ダメージを返す。"
+        )
+
+        return
+
+            # =====================================================
+    # セレスティア
+    # =====================================================
+
+    # 聖光
+    if skill_id == "holy_light":
+
+        heal_amount = (
+            5
+            if state[f"{side}_hp"] <= 10
+            else 3
+        )
+
+        recovered = heal(
+            state,
+            side,
+            heal_amount,
+        )
+
+        state["log"].append(
+            f"{actor_name}は聖光で"
+            f"HP{recovered}回復。"
+        )
+
+        return
+
+
+    # 天護
+    if skill_id == "divine_protection":
+
+        state[
+            f"{side}_next_damage_nullify"
+        ] = True
+
+        state["log"].append(
+            f"{actor_name}は天護を受けた。"
+            "次に受けるダメージを1回無効化する。"
+        )
+
+        return
+
+
+    # 最後の奇跡
+    if skill_id == "last_miracle":
+
+        hp_key = f"{side}_hp"
+
+        if state[hp_key] < 5:
+            state[hp_key] = 5
+
+        restore_mp(
+            state,
+            side,
+            2,
+        )
+
+        state["log"].append(
+            f"{actor_name}に最後の奇跡が発動！"
+            "HPを5まで回復し、MP2回復。"
+        )
+
+        return
+
+            # =====================================================
+    # 冥神ノクス
+    # =====================================================
+
+    # 冥府の導き
+    if skill_id == "underworld_guidance":
+
+        drawn = draw_cards(
+            state,
+            side,
+            1,
+        )
+
+        state["log"].append(
+            f"{actor_name}は冥府の導きで"
+            f"カードを{drawn}枚引いた。"
+        )
+
+        return
+
+
+    # 黒蝕
+    if skill_id == "black_eclipse":
+
+        opponent_hand = state[
+            f"{opponent}_hand"
+        ]
+
+        if not opponent_hand:
+
+            state["log"].append(
+                "黒蝕が発動したが、"
+                "対象の手札がなかった。"
+            )
+
+            return
+
+        target = random.choice(
+            opponent_hand
+        )
+
+        state[
+            f"{opponent}_blocked_card_uid"
+        ] = target["uid"]
+
+        state[
+            f"{opponent}_blocked_card_turns"
+        ] = 2
+
+        target_card = get_card(
+            target["card_id"]
+        )
+
+        target_name = (
+            target_card["name"]
+            if target_card
+            else target["card_id"]
+        )
+
+        state["log"].append(
+            f"黒蝕により"
+            f"「{target_name}」が次のターン使用不能になった！"
+        )
+
+        return
+
+
+    # 死影
+    if skill_id == "death_shadow":
+
+        apply_damage(
+            state,
+            opponent,
+            3,
+        )
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + "は死影により3ダメージ！"
+        )
+
+        check_defeat(
+            state,
+            opponent,
+        )
+
+        return
+
+            # =====================================================
+    # アポカリプス
+    # =====================================================
+
+    # 終末の鐘
+    if skill_id == "bell_of_end":
+
+        damage = random.randint(
+            1,
+            5,
+        )
+
+        apply_damage(
+            state,
+            opponent,
+            damage,
+        )
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + f"は終末の鐘により"
+            f"{damage}ダメージ！"
+        )
+
+        check_defeat(
+            state,
+            opponent,
+        )
+
+        return
+
+
+    # 世界改変
+    if skill_id == "world_rewrite":
+
+        state["log"].append(
+            "世界改変により神域が塗り替えられた！"
+        )
+
+        activate_apocalypse_guardian(
+            state
+        )
+
+        return
+
+
+    # 黙示録
+    if skill_id == "revelation":
+
+        effect = random.choice(
+            [
+                "self_heal",
+                "enemy_damage",
+                "self_mp",
+                "enemy_mp",
+                "draw",
+            ]
+        )
+
+        if effect == "self_heal":
+
+            recovered = heal(
+                state,
+                side,
+                5,
+            )
+
+            state["log"].append(
+                f"{actor_name}は黙示録により"
+                f"HP{recovered}回復。"
+            )
+
+
+        elif effect == "enemy_damage":
+
+            apply_damage(
+                state,
+                opponent,
+                5,
+            )
+
+            state["log"].append(
+                (
+                    "CPU"
+                    if side == "player"
+                    else "あなた"
+                )
+                + "は黙示録により5ダメージ！"
+            )
+
+            check_defeat(
+                state,
+                opponent,
+            )
+
+
+        elif effect == "self_mp":
+
+            restore_mp(
+                state,
+                side,
+                3,
+            )
+
+            state["log"].append(
+                f"{actor_name}は黙示録により"
+                "MP3回復。"
+            )
+
+
+        elif effect == "enemy_mp":
+
+            mp_key = f"{opponent}_mp"
+
+            before = state[mp_key]
+
+            state[mp_key] = max(
+                0,
+                state[mp_key] - 3,
+            )
+
+            reduced = (
+                before
+                - state[mp_key]
+            )
+
+            state["log"].append(
+                (
+                    "CPU"
+                    if side == "player"
+                    else "あなた"
+                )
+                + f"のMPが黙示録により"
+                f"{reduced}減少した。"
+            )
+
+
+        elif effect == "draw":
+
+            drawn = draw_cards(
+                state,
+                side,
+                2,
+            )
+
+            state["log"].append(
+                f"{actor_name}は黙示録により"
+                f"カードを{drawn}枚引いた。"
+            )
+
+        return
+
+
+def try_activate_guardian_personal_skill(
+    state,
+    side,
+):
+
+    guardian = get_guardian(
+        state.get(
+            f"{side}_guardian"
+        )
+    )
+
+    if not guardian:
+        return False
+
+    skills = guardian.get(
+        "personal_skills",
+        [],
+    )
+
+    if not skills:
+        return False
+
+    rate = guardian.get(
+        "personal_skill_rate",
+        0.25,
+    )
+
+    if random.random() >= rate:
+        return False
+
+    available_skills = (
+        get_available_guardian_personal_skills(
+            state,
+            side,
+            guardian,
+        )
+    )
+
+    if not available_skills:
+        return False
+
+    skill = random.choice(
+        available_skills
+    )
+
+    activate_guardian_personal_skill(
+        state,
+        side,
+        guardian,
+        skill,
+    )
+
+    return True
 # =========================================================
 # 行動終了
 # =========================================================
 
 def finish_action(state, side):
+
+    if state["winner"]:
+        return
+
+    # 守護神 個人スキル判定
+    try_activate_guardian_personal_skill(
+        state,
+        side,
+    )
 
     if state["winner"]:
         return
@@ -2110,6 +3187,10 @@ def run_cpu_turn(
 
     usable = []
 
+    blocked_uid = state.get(
+        "cpu_blocked_card_uid"
+    )
+
 
     for entry in state[
         "cpu_hand"
@@ -2121,14 +3202,21 @@ def run_cpu_turn(
             ]
         )
 
+        if not card:
+            continue
+
+        # 黒蝕で使用不能になっているカードは除外
         if (
-            card
+            blocked_uid
             and
-            card_can_be_used(
-                state,
-                "cpu",
-                card,
-            )
+            entry["uid"] == blocked_uid
+        ):
+            continue
+
+        if card_can_be_used(
+            state,
+            "cpu",
+            card,
         ):
 
             usable.append(
@@ -2233,7 +3321,6 @@ def run_cpu_turn(
             "cpu",
         )
 
-
 # =========================================================
 # ターン制限
 # =========================================================
@@ -2330,6 +3417,14 @@ def public_state(state):
 
     for card in hand:
 
+        # 黒蝕対象カードかどうか
+        card["blocked_by_black_eclipse"] = (
+            card["uid"]
+            == state.get(
+                "player_blocked_card_uid"
+            )
+        )
+
         card["usable"] = (
             state["phase"]
             == "player_turn"
@@ -2339,6 +3434,8 @@ def public_state(state):
                 "player",
                 card,
             )
+            and
+            not card["blocked_by_black_eclipse"]
         )
 
         card["defendable"] = (
@@ -2391,13 +3488,6 @@ def public_state(state):
                 ]
             ),
 
-        "deck_count":
-            len(
-                state[
-                    "deck"
-                ]
-            ),
-
         "phase":
             state["phase"],
 
@@ -2419,6 +3509,11 @@ def public_state(state):
 
         "cpu_guardian":
             cpu_guardian,
+
+        "guardian_skill_event":
+            state.get(
+        "guardian_skill_event"
+        ),
 
         "log":
             state["log"][-12:],

@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedDefense = new Set();
     let requestInProgress = false;
     let autoAdvanceTimer = null;
+    let lastGuardianSkillEventId = null;
+    let guardianSkillTimer = null;
 
     const csrfToken = app.querySelector("[name=csrfmiddlewaretoken]")?.value;
 
@@ -18,13 +20,16 @@ document.addEventListener("DOMContentLoaded", () => {
         cpuHp: document.querySelector("#df-cpu-hp"),
         cpuMp: document.querySelector("#df-cpu-mp"),
         cpuHand: document.querySelector("#df-cpu-hand"),
-        deckCount: document.querySelector("#df-deck-count"),
         turnNumber: document.querySelector("#df-turn-number"),
         playerGuardian: document.querySelector("#df-player-guardian"),
         cpuGuardian: document.querySelector("#df-cpu-guardian"),
         hand: document.querySelector("#df-hand"),
         log: document.querySelector("#df-log"),
         status: document.querySelector("#df-status-message"),
+        guardianSkillEffect: document.querySelector("#df-guardian-skill-effect"),
+guardianSkillSide: document.querySelector("#df-guardian-skill-side"),
+guardianSkillName: document.querySelector("#df-guardian-skill-name"),
+guardianSkillGuardian: document.querySelector("#df-guardian-skill-guardian"),
         useCard: document.querySelector("#df-use-card"),
         pray: document.querySelector("#df-pray"),
         defensePanel: document.querySelector("#df-defense-panel"),
@@ -40,6 +45,33 @@ document.addEventListener("DOMContentLoaded", () => {
         actionCardStats: document.querySelector("#df-action-card-stats"),
         reset: document.querySelector("#df-reset"),
     };
+
+    function setupGuardianToggle(element) {
+    if (!element) return;
+
+    element.addEventListener("click", () => {
+        const details = element.querySelector(
+            ".df-guardian-details"
+        );
+
+        if (!details) return;
+
+        details.hidden = !details.hidden;
+
+        element.classList.toggle(
+            "is-open",
+            !details.hidden
+        );
+    });
+}
+
+setupGuardianToggle(
+    elements.playerGuardian
+);
+
+setupGuardianToggle(
+    elements.cpuGuardian
+);
 
     async function post(url, body = {}) {
         if (requestInProgress) return null;
@@ -77,25 +109,172 @@ document.addEventListener("DOMContentLoaded", () => {
     function setText(element, value) {
         if (element) element.textContent = value ?? "";
     }
+function renderGuardian(element, guardian) {
+    if (!element) return;
 
-    function renderResources() {
-        setText(elements.playerHp, state.player_hp);
-        setText(elements.playerMp, state.player_mp);
-        setText(elements.cpuHp, state.cpu_hp);
-        setText(elements.cpuMp, state.cpu_mp);
-        setText(elements.cpuHand, state.cpu_hand_count);
-        setText(elements.deckCount, state.deck_count);
-        setText(elements.turnNumber, state.turn_number);
+    const title = element.querySelector(".df-guardian-title");
+    const attribute = element.querySelector(".df-guardian-attribute");
+    const details = element.querySelector(".df-guardian-details");
+    const passiveName = element.querySelector(".df-guardian-passive-name");
+    const passiveDescription = element.querySelector(
+        ".df-guardian-passive-description"
+    );
+    const skillList = element.querySelector(
+        ".df-guardian-skill-list"
+    );
 
-        setText(
-            elements.playerGuardian,
-            state.player_guardian?.name || "守護神なし"
-        );
-        setText(
-            elements.cpuGuardian,
-            state.cpu_guardian?.name || "守護神なし"
-        );
+    if (!guardian) {
+        setText(title, "守護神なし");
+        setText(attribute, "-");
+
+        if (details) {
+            details.hidden = true;
+        }
+
+        element.dataset.attribute = "none";
+        return;
     }
+
+    setText(
+        title,
+        guardian.name
+    );
+
+    setText(
+        attribute,
+        guardian.attribute?.toUpperCase() || "NEUTRAL"
+    );
+
+   if (
+    details
+    && !element.classList.contains("is-open")
+) {
+    details.hidden = true;
+}
+
+    setText(
+        passiveName,
+        guardian.passive?.name || "-"
+    );
+
+    setText(
+        passiveDescription,
+        guardian.passive?.description || ""
+    );
+
+    if (skillList) {
+        skillList.replaceChildren();
+
+        (guardian.personal_skills || []).forEach((skill) => {
+            const item = document.createElement("div");
+            item.className = "df-guardian-skill-item";
+
+            const name = document.createElement("strong");
+            name.textContent = skill.name;
+
+            const description = document.createElement("p");
+            description.textContent = skill.description || "";
+
+            item.append(
+                name,
+                description
+            );
+
+            skillList.append(item);
+        });
+    }
+
+    element.dataset.attribute =
+        guardian.attribute || "neutral";
+}
+
+function renderGuardianSkillEffect() {
+    const event = state.guardian_skill_event;
+
+    if (
+        !event
+        || event.id === lastGuardianSkillEventId
+    ) {
+        return;
+    }
+
+    lastGuardianSkillEventId = event.id;
+
+    const effect = elements.guardianSkillEffect;
+
+    if (!effect) return;
+
+    clearTimeout(
+        guardianSkillTimer
+    );
+
+    effect.hidden = false;
+
+    effect.dataset.attribute =
+        event.attribute || "neutral";
+
+    effect.dataset.side =
+        event.side || "player";
+
+        effect.dataset.guardianId =
+    event.guardian_id || "";
+
+    setText(
+        elements.guardianSkillSide,
+        event.side === "player"
+            ? "PLAYER GUARDIAN"
+            : "ENEMY GUARDIAN"
+    );
+
+    setText(
+        elements.guardianSkillName,
+        event.skill_name
+    );
+
+    setText(
+        elements.guardianSkillGuardian,
+        event.guardian_name
+    );
+
+    effect.classList.remove(
+        "is-active"
+    );
+
+    void effect.offsetWidth;
+
+    effect.classList.add(
+        "is-active"
+    );
+
+    guardianSkillTimer = setTimeout(
+        () => {
+            effect.classList.remove(
+                "is-active"
+            );
+
+            effect.hidden = true;
+        },
+        1800
+    );
+}
+    function renderResources() {
+    setText(elements.playerHp, state.player_hp);
+    setText(elements.playerMp, state.player_mp);
+    setText(elements.cpuHp, state.cpu_hp);
+    setText(elements.cpuMp, state.cpu_mp);
+    setText(elements.cpuHand, state.cpu_hand_count);
+    setText(elements.turnNumber, state.turn_number);
+
+    renderGuardian(
+        elements.playerGuardian,
+        state.player_guardian
+    );
+
+    renderGuardian(
+        elements.cpuGuardian,
+        state.cpu_guardian
+    );
+}
 
     function renderHand() {
         if (!elements.hand) return;
@@ -106,6 +285,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "df-card";
+
+            if (card.blocked_by_black_eclipse) {
+    button.classList.add("black-eclipse");
+}
 
             if (selectedCardUid === card.uid) {
                 button.classList.add("selected");
@@ -168,7 +351,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     render();
                 }
             });
+if (card.blocked_by_black_eclipse) {
+    const eclipseLabel =
+        document.createElement("span");
 
+    eclipseLabel.className =
+        "df-black-eclipse-label";
+
+    eclipseLabel.textContent =
+        "黒蝕・使用不能";
+
+    button.append(eclipseLabel);
+}
             elements.hand.appendChild(button);
         });
     }
@@ -311,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function render() {
         renderResources();
+        renderGuardianSkillEffect();
         renderHand();
         renderActionCard();
         renderLog();

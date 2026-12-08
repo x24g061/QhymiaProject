@@ -9,6 +9,7 @@
         display: none !important;
     }
 </style>
+
 <link rel="stylesheet" href="{% static 'css/divine_field.css' %}">
 
 <div
@@ -22,6 +23,10 @@
 >
     {% csrf_token %}
 
+    <!-- ==================================================
+         HEADER
+    ================================================== -->
+
     <header class="df-header">
         <div>
             <p>QHYMIA MINI GAME</p>
@@ -29,139 +34,513 @@
         </div>
 
         <div class="df-header-buttons">
-            <button type="button" id="df-reset">最初から</button>
-            <a href="{% url 'home' %}">ホームへ</a>
+            <button type="button" id="df-reset">
+                最初から
+            </button>
+
+            <a href="{% url 'home' %}">
+                ホームへ
+            </a>
         </div>
     </header>
 
-    <main class="df-game-layout">
-        <section class="df-battlefield" aria-label="戦場">
-            <article class="df-player df-cpu">
-                <div class="df-player-heading">
-                    <div class="df-player-identity">
-                        <span class="df-side-label">ENEMY</span>
-                        <strong>CPU</strong>
-                    </div>
-                    <div id="df-cpu-guardian" class="df-guardian-name">
-                        守護神なし
-                    </div>
+
+    <!-- ==================================================
+         BATTLE SCREEN
+    ================================================== -->
+
+    <main class="df-combat-screen">
+
+        <!-- ==============================================
+             上段
+        =============================================== -->
+
+        <section class="df-combat-top">
+
+            <!-- 選択中カード -->
+            <section class="df-selected-card-panel">
+
+                <div class="df-panel-heading">
+                    <span>SELECTED CARD</span>
+                    <strong>選択中カード</strong>
                 </div>
 
-                <div class="df-resource-row">
-                    <div class="df-resource df-hp">
-                        <span>HP</span>
-                        <strong id="df-cpu-hp">40</strong>
+                <div
+                    id="df-selected-card"
+                    class="df-selected-card"
+                >
+                    <div class="df-selected-card-empty">
+                        手札からカードを選択
                     </div>
-                    <div class="df-resource df-mp">
-                        <span>MP</span>
-                        <strong id="df-cpu-mp">10</strong>
-                    </div>
-                    <div class="df-resource">
-                        <span>手札</span>
-                        <strong id="df-cpu-hand">7</strong>
+
+                    <div
+                        id="df-selected-card-content"
+                        class="df-selected-card-content"
+                        hidden
+                    >
+                        <div
+                            id="df-selected-card-icon"
+                            class="df-selected-card-icon"
+                        ></div>
+
+                        <div class="df-selected-card-info">
+
+                            <strong
+                                id="df-selected-card-name"
+                                class="df-selected-card-name"
+                            ></strong>
+
+                            <p
+                                id="df-selected-card-description"
+                                class="df-selected-card-description"
+                            ></p>
+
+                            <div class="df-selected-card-stats">
+
+                                <span id="df-selected-card-type"></span>
+
+                                <span id="df-selected-card-attribute"></span>
+
+                                <span id="df-selected-card-cost"></span>
+
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </article>
+            </section>
 
-            <section class="df-center" aria-live="polite">
+
+            <!-- 戦闘中央 -->
+            <section
+                class="df-combat-center"
+                aria-live="polite"
+            >
+
                 <div class="df-turn">
                     <span>TURN</span>
                     <strong id="df-turn-number">0</strong>
                 </div>
 
-                <div id="df-status-message" class="df-status-message">
+                <div
+                    id="df-status-message"
+                    class="df-status-message"
+                >
                     戦闘準備中
                 </div>
 
-                <div id="df-action-card" class="df-action-card" hidden>
-                    <span id="df-action-side" class="df-action-side"></span>
-                    <strong id="df-action-card-name"></strong>
-                    <p id="df-action-card-description"></p>
-                    <div id="df-action-card-stats" class="df-action-card-stats"></div>
+
+                <!-- 守護神スキル演出 -->
+
+                <div
+                    id="df-guardian-skill-effect"
+                    class="df-guardian-skill-effect"
+                    hidden
+                >
+                    <span
+                        id="df-guardian-skill-side"
+                        class="df-guardian-skill-side"
+                    ></span>
+
+                    <strong
+                        id="df-guardian-skill-name"
+                        class="df-guardian-skill-name"
+                    ></strong>
+
+                    <p
+                        id="df-guardian-skill-guardian"
+                        class="df-guardian-skill-guardian"
+                    ></p>
                 </div>
 
-                <div id="df-defense-panel" class="df-defense-panel" hidden>
+
+                <!-- 使用カード演出 -->
+
+                <div
+                    id="df-action-card"
+                    class="df-action-card"
+                    hidden
+                >
+                    <span
+                        id="df-action-side"
+                        class="df-action-side"
+                    ></span>
+
+                    <strong
+                        id="df-action-card-name"
+                    ></strong>
+
+                    <p
+                        id="df-action-card-description"
+                    ></p>
+
+                    <div
+                        id="df-action-card-stats"
+                        class="df-action-card-stats"
+                    ></div>
+                </div>
+
+
+                <!-- 防御選択 -->
+
+                <div
+                    id="df-defense-panel"
+                    class="df-defense-panel"
+                    hidden
+                >
                     <div class="df-defense-heading">
                         <span>DEFENSE</span>
-                        <strong>攻撃を受けている</strong>
+                        <strong>
+                            攻撃を受けている
+                        </strong>
                     </div>
+
                     <p>
                         相手の攻撃
-                        <strong id="df-attack-power">0</strong>
+
+                        <strong id="df-attack-power">
+                            0
+                        </strong>
+
                         ダメージ
                     </p>
+
                     <div class="df-defense-actions">
-                        <button type="button" id="df-defend">選択した防御カードを使う</button>
-                        <button type="button" id="df-take-hit">防御せず受ける</button>
+
+                        <button
+                            type="button"
+                            id="df-defend"
+                        >
+                            防御カードを使う
+                        </button>
+
+                        <button
+                            type="button"
+                            id="df-take-hit"
+                        >
+                            防御せず受ける
+                        </button>
+
                     </div>
                 </div>
 
-                <div id="df-result" class="df-result" hidden></div>
 
-                <button type="button" id="df-advance" class="df-advance-button" hidden>
-                    次へ
-                </button>
+                <div
+                    id="df-result"
+                    class="df-result"
+                    hidden
+                ></div>
+
             </section>
 
-            <article class="df-player df-user">
-                <div class="df-player-heading">
-                    <div class="df-player-identity">
-                        <span class="df-side-label">PLAYER</span>
-                        <strong>あなた</strong>
-                    </div>
-                    <div id="df-player-guardian" class="df-guardian-name">
-                        守護神なし
-                    </div>
-                </div>
 
-                <div class="df-resource-row">
-                    <div class="df-resource df-hp">
-                        <span>HP</span>
-                        <strong id="df-player-hp">40</strong>
+            <!-- ==========================================
+                 右側ステータス
+            =========================================== -->
+
+            <section class="df-combat-status">
+
+                <!-- CPU -->
+
+                <article class="df-status-unit df-status-enemy">
+
+                    <div class="df-status-unit-main">
+
+                        <div>
+                            <span class="df-side-label">
+                                ENEMY
+                            </span>
+
+                            <strong>
+                                CPU
+                            </strong>
+                        </div>
+
+                        <div class="df-status-values">
+
+                            <span>
+                                HP
+                                <strong id="df-cpu-hp">
+                                    40
+                                </strong>
+                            </span>
+
+                            <span>
+                                MP
+                                <strong id="df-cpu-mp">
+                                    10
+                                </strong>
+                            </span>
+
+                            <span>
+                                HAND
+                                <strong id="df-cpu-hand">
+                                    7
+                                </strong>
+                            </span>
+
+                        </div>
                     </div>
-                    <div class="df-resource df-mp">
-                        <span>MP</span>
-                        <strong id="df-player-mp">10</strong>
+
+
+                    <!-- CPU守護神 -->
+
+                    <div
+                        id="df-cpu-guardian"
+                        class="df-guardian-panel"
+                    >
+                        <div class="df-guardian-summary">
+
+                            <div>
+                                <span class="df-guardian-label">
+                                    GUARDIAN
+                                </span>
+
+                                <strong class="df-guardian-title">
+                                    守護神なし
+                                </strong>
+                            </div>
+
+                            <span class="df-guardian-attribute">
+                                -
+                            </span>
+
+                        </div>
+
+                        <div
+                            class="df-guardian-details"
+                            hidden
+                        >
+                            <div class="df-guardian-passive">
+
+                                <span>
+                                    PASSIVE
+                                </span>
+
+                                <strong
+                                    class="df-guardian-passive-name"
+                                >
+                                    -
+                                </strong>
+
+                                <p
+                                    class="df-guardian-passive-description"
+                                ></p>
+
+                            </div>
+
+                            <div class="df-guardian-skills">
+
+                                <span>
+                                    PERSONAL SKILLS
+                                </span>
+
+                                <div
+                                    class="df-guardian-skill-list"
+                                ></div>
+
+                            </div>
+                        </div>
                     </div>
-                    <div class="df-resource">
-                        <span>山札</span>
-                        <strong id="df-deck-count">46</strong>
+
+                </article>
+
+
+                <!-- PLAYER -->
+
+                <article class="df-status-unit df-status-player">
+
+                    <div class="df-status-unit-main">
+
+                        <div>
+                            <span class="df-side-label">
+                                PLAYER
+                            </span>
+
+                            <strong>
+                                あなた
+                            </strong>
+                        </div>
+
+                        <div class="df-status-values">
+
+                            <span>
+                                HP
+                                <strong id="df-player-hp">
+                                    40
+                                </strong>
+                            </span>
+
+                            <span>
+                                MP
+                                <strong id="df-player-mp">
+                                    10
+                                </strong>
+                            </span>
+
+                        </div>
                     </div>
-                </div>
-            </article>
+
+
+                    <!-- PLAYER守護神 -->
+
+                    <div
+                        id="df-player-guardian"
+                        class="df-guardian-panel"
+                    >
+                        <div class="df-guardian-summary">
+
+                            <div>
+                                <span class="df-guardian-label">
+                                    GUARDIAN
+                                </span>
+
+                                <strong class="df-guardian-title">
+                                    守護神なし
+                                </strong>
+                            </div>
+
+                            <span class="df-guardian-attribute">
+                                -
+                            </span>
+
+                        </div>
+
+                        <div
+                            class="df-guardian-details"
+                            hidden
+                        >
+                            <div class="df-guardian-passive">
+
+                                <span>
+                                    PASSIVE
+                                </span>
+
+                                <strong
+                                    class="df-guardian-passive-name"
+                                >
+                                    -
+                                </strong>
+
+                                <p
+                                    class="df-guardian-passive-description"
+                                ></p>
+
+                            </div>
+
+                            <div class="df-guardian-skills">
+
+                                <span>
+                                    PERSONAL SKILLS
+                                </span>
+
+                                <div
+                                    class="df-guardian-skill-list"
+                                ></div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </article>
+
+            </section>
+
         </section>
 
-        <aside class="df-side-panel">
-            <section class="df-hand-section">
-                <div class="df-section-heading">
-                    <div>
-                        <span>YOUR HAND</span>
-                        <h2>手札</h2>
-                    </div>
-                    <p>カードを選んで行動</p>
+
+        <!-- ==============================================
+             行動ボタン
+        =============================================== -->
+
+        <section class="df-main-actions">
+
+            <button
+                type="button"
+                id="df-use-card"
+                class="df-main-action-button"
+                disabled
+            >
+                カードを使う
+            </button>
+
+            <button
+                type="button"
+                id="df-pray"
+                class="df-main-action-button df-pray-button"
+                disabled
+            >
+                祈る
+            </button>
+
+            <button
+                type="button"
+                id="df-advance"
+                class="df-main-action-button df-advance-button"
+                hidden
+            >
+                次へ
+            </button>
+
+        </section>
+
+
+        <!-- ==============================================
+             手札
+        =============================================== -->
+
+        <section class="df-hand-dock">
+
+            <div class="df-hand-dock-heading">
+
+                <div>
+                    <span>YOUR HAND</span>
+                    <strong>手札</strong>
                 </div>
 
-                <div id="df-hand" class="df-hand"></div>
+                <p>
+                    カードを選択して行動
+                </p>
 
-                <div class="df-actions">
-                    <button type="button" id="df-use-card" disabled>カードを使う</button>
-                    <button type="button" id="df-pray" disabled>祈る</button>
-                </div>
-            </section>
+            </div>
 
-            <section class="df-log-section">
-                <div class="df-section-heading">
-                    <div>
-                        <span>BATTLE LOG</span>
-                        <h2>戦闘ログ</h2>
-                    </div>
-                </div>
-                <div id="df-log" class="df-log"></div>
-            </section>
-        </aside>
+            <div
+                id="df-hand"
+                class="df-hand"
+            ></div>
+
+        </section>
+
+
+        <!-- ==============================================
+             戦闘ログ
+        =============================================== -->
+
+        <section class="df-battle-log-panel">
+
+            <details>
+
+                <summary>
+                    BATTLE LOG
+                    <span>
+                        戦闘ログを表示
+                    </span>
+                </summary>
+
+                <div
+                    id="df-log"
+                    class="df-log"
+                ></div>
+
+            </details>
+
+        </section>
+
     </main>
 </div>
 
+
 {{ initial_state|json_script:"divine-field-initial-state" }}
+
 <script src="{% static 'js/divine_field.js' %}"></script>
+
 {% endblock %}
