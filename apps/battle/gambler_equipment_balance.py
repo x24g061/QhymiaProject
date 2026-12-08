@@ -1,11 +1,10 @@
 """ギャンブラーD3装備補正の比較検証用。"""
 
-from apps.battle.engine.character_stats import (
-    get_character_base_combat_stat,
-)
 from apps.battle.engine.gambler_balance import (
     GamblerRatios,
     get_gambler_ratios,
+    get_luck_components,
+    blend_gambler_ratios,
 )
 
 
@@ -32,28 +31,6 @@ D3_PROFILES = {
 }
 
 
-def get_luck_components(character):
-    """キャラクター由来と装備由来のLUKを分離する。"""
-
-    character_luck = get_character_base_combat_stat(
-        character,
-        "luck",
-        equipped_items=[],
-    )
-
-    total_luck = get_character_base_combat_stat(
-        character,
-        "luck",
-    )
-
-    equipment_luck = max(
-        0.0,
-        total_luck - character_luck,
-    )
-
-    return character_luck, equipment_luck
-
-
 def calculate_equipment_ratios(
     character_luck,
     equipment_luck,
@@ -66,27 +43,10 @@ def calculate_equipment_ratios(
     if plan == "D2":
         return get_gambler_ratios(total_luck)
 
-    base_ratios = get_gambler_ratios(
-        character_luck
-    )
-
-    equipment_ratios = D3_PROFILES[plan]
-
-    if equipment_luck == 0 or total_luck <= 0:
-        return base_ratios
-
-    return GamblerRatios(
-        *(
-            (
-                character_luck * base_ratio
-                + equipment_luck * equipment_ratio
-            ) / total_luck
-
-            for base_ratio, equipment_ratio in zip(
-                base_ratios,
-                equipment_ratios,
-            )
-        )
+    return blend_gambler_ratios(
+        character_luck,
+        equipment_luck,
+        D3_PROFILES[plan],
     )
 
 

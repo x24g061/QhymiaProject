@@ -43,3 +43,77 @@ def get_gambler_ratios(luck):
     return GamblerRatios(
         *GAMBLER_BALANCE_POINTS[-1][1:]
     )
+
+
+# 正式採用仕様 N2-F
+GAMBLER_EQUIPMENT_RATIOS = GamblerRatios(
+    attack=1.00,
+    initiative=1.25,
+    defense=1.25,
+)
+
+
+def get_luck_components(character):
+    """キャラクター由来と装備由来のLUKを分離する。"""
+    from apps.battle.engine.character_stats import (
+        get_character_base_combat_stat,
+    )
+
+    character_luck = get_character_base_combat_stat(
+        character,
+        "luck",
+        equipped_items=[],
+    )
+
+    total_luck = get_character_base_combat_stat(
+        character,
+        "luck",
+    )
+
+    equipment_luck = max(
+        0.0,
+        total_luck - character_luck,
+    )
+
+    return character_luck, equipment_luck
+
+
+def blend_gambler_ratios(
+    character_luck,
+    equipment_luck,
+    equipment_ratios,
+):
+    """LUK構成比による補正倍率の加重平均。"""
+
+    total_luck = character_luck + equipment_luck
+    base_ratios = get_gambler_ratios(character_luck)
+
+    if equipment_luck == 0 or total_luck <= 0:
+        return base_ratios
+
+    return GamblerRatios(
+        *(
+            (
+                character_luck * base_ratio
+                + equipment_luck * equipment_ratio
+            ) / total_luck
+            for base_ratio, equipment_ratio in zip(
+                base_ratios,
+                equipment_ratios,
+            )
+        )
+    )
+
+
+def get_character_gambler_ratios(character):
+    """戦闘開始時に正式採用仕様N2-Fの補正を取得する。"""
+
+    character_luck, equipment_luck = (
+        get_luck_components(character)
+    )
+
+    return blend_gambler_ratios(
+        character_luck,
+        equipment_luck,
+        GAMBLER_EQUIPMENT_RATIOS,
+    )

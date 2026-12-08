@@ -5,6 +5,7 @@ import os
 import time
 
 from collections import Counter
+from contextlib import nullcontext
 from unittest.mock import patch
 
 from django.db import connection
@@ -180,11 +181,21 @@ class GamblerG1BaseTests(
 
                         summary = Counter()
 
-                        with patch(
-                            "apps.battle.engine.gambler_balance."
-                            "get_gambler_ratios",
-                            return_value=ratios,
-                        ):
+                        production_mode = getattr(
+                            self, "production_mode", False
+                        )
+
+                        ratio_context = (
+                            nullcontext()
+                            if production_mode
+                            else patch(
+                                "apps.battle.engine.gambler_balance."
+                                "get_character_gambler_ratios",
+                                return_value=ratios,
+                            )
+                        )
+
+                        with ratio_context:
 
                             for job_index, (job, opponent) in (
                                 enumerate(characters.items())

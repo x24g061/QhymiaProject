@@ -235,7 +235,7 @@ class GamblerBalanceDynamicTests(
 
                             stack.enter_context(
                                 patch(
-                                    "apps.battle.engine.gambler_balance.get_gambler_ratios",
+                                    "apps.battle.engine.gambler_balance.get_character_gambler_ratios",
                                     return_value=GamblerRatios(
                                         attack,
                                         initiative,

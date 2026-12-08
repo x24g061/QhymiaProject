@@ -6,7 +6,10 @@ from apps.battle.arena_engine import ArenaBattleEngine
 from apps.battle.engine.character_stats import (
     get_character_base_combat_stat,
 )
-from apps.battle.engine.gambler_balance import get_gambler_ratios
+from apps.battle.engine.gambler_balance import (
+    get_gambler_ratios,
+    get_character_gambler_ratios,
+)
 from apps.battle.models import ArenaState, Enemy
 from apps.battle.services import BattleEngine
 from apps.inventory.models import Equipment, OwnedEquipment
@@ -43,10 +46,7 @@ class GamblerD2EngineTests(TestCase):
         )
 
     def expected_ratios(self, character):
-        luck = get_character_base_combat_stat(
-            character, "luck"
-        )
-        return get_gambler_ratios(luck)
+        return get_character_gambler_ratios(character)
 
     def make_battle(self, character=None, is_boss=False):
         return BattleEngine(

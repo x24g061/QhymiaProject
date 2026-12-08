@@ -58,7 +58,7 @@ class GamblerConversionTests(SimpleTestCase):
     def test_conversion_percent(self):
         self.assertEqual(
             GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT,
-            17,
+            0.25,
         )
 
     def test_simulation_conversion_override(self):
@@ -69,7 +69,7 @@ class GamblerConversionTests(SimpleTestCase):
             FakeEquipment(luck=100, strength=1000)
         ]
 
-        self.assertEqual(self.bonus(items), 270)
+        self.assertEqual(self.bonus(items), 102)
 
         for percent in (
             0, 10, 12, 14, 15, 16, 17, 18,
@@ -86,7 +86,7 @@ class GamblerConversionTests(SimpleTestCase):
                         100 + 1000 * percent // 100,
                     )
 
-                self.assertEqual(self.bonus(items), 270)
+                self.assertEqual(self.bonus(items), 102)
 
     def test_basic_conversion(self):
         items = [
@@ -100,14 +100,38 @@ class GamblerConversionTests(SimpleTestCase):
             )
         ]
 
-        self.assertEqual(self.bonus(items), 270)
+        self.assertEqual(self.bonus(items), 102)
 
     def test_fraction_is_truncated(self):
         items = [
             FakeEquipment(luck=10, strength=99)
         ]
 
-        self.assertEqual(self.bonus(items), 26)
+        self.assertEqual(self.bonus(items), 10)
+
+    def test_conversion_boundaries(self):
+        for value, expected in (
+            (0, 0),
+            (399, 0),
+            (400, 1),
+            (799, 1),
+            (800, 2),
+            (1000, 2),
+            (1000000000000000400, 2500000000000001),
+        ):
+            with self.subTest(value=value):
+                result = self.bonus([
+                    FakeEquipment(strength=value)
+                ])
+                self.assertEqual(result, expected)
+                self.assertIsInstance(result, int)
+
+    def test_conversion_aggregates_before_truncation(self):
+        items = [
+            FakeEquipment(strength=199),
+            FakeEquipment(vitality=201),
+        ]
+        self.assertEqual(self.bonus(items), 1)
 
     def test_no_equipment(self):
         self.assertEqual(self.bonus([]), 0)
@@ -118,7 +142,7 @@ class GamblerConversionTests(SimpleTestCase):
             FakeEquipment(luck=20, vitality=3),
         ]
 
-        self.assertEqual(self.bonus(items), 31)
+        self.assertEqual(self.bonus(items), 30)
 
     def test_existing_seven_jobs_unchanged(self):
         items = [
@@ -179,7 +203,7 @@ class GamblerConversionTests(SimpleTestCase):
 
         self.assertAlmostEqual(
             luck,
-            (100 + 100 + 170) * 1.10 * 1.15,
+            (100 + 100 + 2) * 1.10 * 1.15,
         )
 
     def test_hp_mp_unchanged(self):
@@ -246,7 +270,7 @@ class GamblerConversionDatabaseTests(TestCase):
             + sum(
                 owned.get_stat_bonus(stat)
                 for stat in OTHER_STATS
-            ) * 17 // 100
+            ) // 400
         )
 
         self.assertGreater(expected, 0)

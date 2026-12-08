@@ -1,3 +1,4 @@
+from fractions import Fraction
 from math import ceil, fsum
 
 
@@ -70,7 +71,7 @@ def _count_equipped_effect(character, effect_code, equipped_items):
 
 
 # ギャンブラー専用の装備LUK変換
-GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT = 17
+GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT = 0.25
 
 GAMBLER_EQUIPMENT_CONVERSION_STATS = (
     "strength",
@@ -103,7 +104,7 @@ def get_equipment_stat_bonus(
     )
 
     # ギャンブラーのみ、装備由来の他5能力値を
-    # 17%分LUKへ加算する。
+    # 0.25%分LUKへ加算する。
     if (
         getattr(character, "job", None) == "gambler"
         and stat_name == "luck"
@@ -116,8 +117,7 @@ def get_equipment_stat_bonus(
 
         bonus += (
             unused_bonus
-            * GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT
-            // 100
+            * Fraction(str(GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT)) // 100
         )
 
     return bonus

@@ -259,7 +259,7 @@ class GamblerD6DiagnosisTests(
 
                         with patch(
                             "apps.battle.engine.gambler_balance."
-                            "get_gambler_ratios",
+                            "get_character_gambler_ratios",
                             return_value=ratios,
                         ):
 
