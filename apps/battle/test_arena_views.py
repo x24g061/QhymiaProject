@@ -97,10 +97,21 @@ class ArenaScreenTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["arena_state"].floor_id, 10)
+        cards = response.context["arena_cards"]
+
+        # 空席を含め、1〜100階を順番に表示する
         self.assertEqual(
-            [card["floor"] for card in response.context["arena_cards"]],
-            [10]
-        )        
+            [card["floor"] for card in cards],
+            list(range(1, 101)),
+        )
+
+        # 10階が現在階で、実際のマスターが表示される
+        self.assertTrue(cards[9]["is_current"])
+        self.assertEqual(cards[9]["master"], self.defender)
+
+        # マスターのいない階は空席として表示する
+        self.assertIsNone(cards[0]["master"])
+        self.assertContains(response, "フロアマスターはいません")
         self.assertEqual(response.context["arena_master"], self.defender)
         self.assertContains(response, "画面のマスター")
         self.assertContains(response, 'data-current="77"')
@@ -133,40 +144,37 @@ class ArenaScreenTests(TestCase):
 
 
     def test_home_handles_first_and_last_floor(self):
-        """
-        1階・100階でもホームが正常表示され、
-        マスターのいる階層だけがカードに含まれる。
-        """
+        """1階・100階でも全階層を表示し、現在階を識別する。"""
 
         for floor in [1, 100]:
             with self.subTest(floor=floor):
-
                 ArenaState.objects.filter(
                     pk=self.state.pk
                 ).update(
                     floor_id=floor
                 )
 
-                response = self.client.get(
-                    reverse("home")
-                )
+                response = self.client.get(reverse("home"))
 
-                self.assertEqual(
-                    response.status_code,
-                    200
-                )
+                self.assertEqual(response.status_code, 200)
 
                 cards = response.context["arena_cards"]
 
-                # テストデータでは10階だけにマスターがいる
                 self.assertEqual(
                     [card["floor"] for card in cards],
-                    [10]
+                    list(range(1, 101)),
                 )
 
-                self.assertFalse(
-                    cards[0]["is_current"]
-                )
+                current_cards = [
+                    card for card in cards
+                    if card["is_current"]
+                ]
+
+                self.assertEqual(len(current_cards), 1)
+                self.assertEqual(current_cards[0]["floor"], floor)
+
+                # テストデータでは10階にマスターがいる
+                self.assertEqual(cards[9]["master"], self.defender)
 
     def test_missing_state_is_initialized_once(self):
         self.state.delete()

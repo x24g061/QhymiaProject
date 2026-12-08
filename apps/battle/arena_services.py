@@ -37,144 +37,94 @@ def get_arena_state(character):
 
 
 def get_arena_home_context(character, *, max_hp, max_mp):
-    """
-    ホーム画面の闘技場情報。
+    """ホーム画面に1〜100階の闘技場情報を表示する。"""
 
-    ・フロアマスターが存在する階だけ表示
-    ・1階 → 100階の順番
-    ・現在階は強調表示
-    ・挑戦処理用の現在階マスター情報も返す
-    """
-
-    state = get_arena_state(
-        character
-    )
-
-
-    # ========================================
-    # 現在階
-    # ========================================
+    state = get_arena_state(character)
 
     current_floor = (
         ArenaFloor.objects
-        .select_related(
-            "master",
-            "master__arena_state",
-        )
-        .get(
-            pk=state.floor_id
-        )
+        .select_related("master", "master__arena_state")
+        .get(pk=state.floor_id)
     )
-
-
-    # ========================================
-    # マスターがいる階だけ取得
-    # ========================================
 
     occupied_floors = (
         ArenaFloor.objects
-        .filter(
-            master__isnull=False
+        .filter(master__isnull=False)
+        .select_related("master", "master__arena_state")
+        .prefetch_related(
+            Prefetch(
+                "master__owned_equipments",
+                queryset=(
+                    OwnedEquipment.objects
+                    .filter(is_equipped=True)
+                    .exclude(character=character)
+                    .only("character_id", "special_effect")
+                ),
+                to_attr="arena_display_equipment",
+            )
         )
-        .select_related(
-            "master",
-            "master__arena_state",
-        )
-        .prefetch_related(Prefetch(
-            "master__owned_equipments",
-            queryset=OwnedEquipment.objects.filter(is_equipped=True)
-            .exclude(character=character)
-            .only("character_id", "special_effect"),
-            to_attr="arena_display_equipment",
-        ))
-        .order_by(
-            "floor"
-        )
+        .order_by("floor")
     )
 
-
-    # ========================================
-    # ホーム表示用カード
-    # ========================================
+    floors_by_number = {
+        floor.floor: floor for floor in occupied_floors
+    }
 
     cards = []
 
-    for floor in occupied_floors:
+    for floor_number in range(1, 101):
+        floor = floors_by_number.get(floor_number)
+        master = floor.master if floor else None
 
-        master = floor.master
+        card = {
+            "floor": floor_number,
+            "is_current": floor_number == state.floor_id,
+            "master": master,
+        }
 
-        master_state = getattr(
-            master,
-            "arena_state",
-            None,
-        )
+        if master:
+            master_state = getattr(master, "arena_state", None)
 
-
-        if master.pk == character.pk:
-            master_max_hp, master_max_mp = max_hp, max_mp
-        else:
-            master_max_hp = get_character_battle_max_resource(
-                master, "hp", equipped_items=master.arena_display_equipment,
-            )
-            master_max_mp = get_character_battle_max_resource(
-                master, "mp", equipped_items=master.arena_display_equipment,
-            )
-
-        cards.append(
-            {
-                "floor":
-                    floor.floor,
-
-                "is_current":
-                    floor.floor
-                    == state.floor_id,
-
-                "master":
+            if master.pk == character.pk:
+                master_max_hp, master_max_mp = max_hp, max_mp
+            else:
+                master_max_hp = get_character_battle_max_resource(
                     master,
+                    "hp",
+                    equipped_items=master.arena_display_equipment,
+                )
+                master_max_mp = get_character_battle_max_resource(
+                    master,
+                    "mp",
+                    equipped_items=master.arena_display_equipment,
+                )
 
-                "is_self":
-                    master.pk
-                    == character.pk,
-
+            card.update({
+                "is_self": master.pk == character.pk,
                 "hp": (
                     min(master_state.current_hp, master_max_hp)
-                    if master_state
-                    else 0
+                    if master_state else 0
                 ),
-
                 "mp": (
                     min(master_state.current_mp, master_max_mp)
-                    if master_state
-                    else 0
+                    if master_state else 0
                 ),
-
                 "max_hp": master_max_hp,
                 "max_mp": master_max_mp,
+                "attribute": master.get_main_attribute(),
+            })
 
-                "attribute":
-                    master.get_main_attribute(),
-            }
-        )
-
+        cards.append(card)
 
     return {
-        "arena_state":
-            state,
-
-        "arena_cards":
-            cards,
-
+        "arena_state": state,
+        "arena_cards": cards,
         "arena_hp": min(state.current_hp, max_hp),
         "arena_mp": min(state.current_mp, max_mp),
-
-        # 現在階の挑戦処理用
-        "arena_master":
-            current_floor.master,
-
-        "arena_is_master":
-            current_floor.master_id
-            == character.pk,
+        "arena_master": current_floor.master,
+        "arena_is_master": current_floor.master_id == character.pk,
     }
+
 # ========================================================
 # 闘技場・探索共通クールタイム
 # ========================================================

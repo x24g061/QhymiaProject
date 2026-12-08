@@ -1816,7 +1816,7 @@ html[data-game-theme="dark"] .battle-stats .status-line {
     min-width: 300px;
 
     scroll-snap-align:
-        start;
+        center;
 }
 
 /* ========================================
