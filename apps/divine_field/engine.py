@@ -11,11 +11,20 @@ from .guardians import (
 )
 
 
-MAX_HP = 40
+BASE_HP = 40
+MAX_HP = 100
+
 BASE_MP = 10
+MAX_MP = 100
+
 MAX_HAND = 10
 INITIAL_HAND = 7
 MAX_TURNS = 30
+
+CARD_DRAW_POOL = [
+    card["id"]
+    for card in build_deck()
+]
 
 
 ATTRIBUTE_ADVANTAGE = {
@@ -108,9 +117,9 @@ def draw_cards(
     count,
 ):
 
-    hand_key = f"{side}_hand"
-
-    hand = state[hand_key]
+    hand = state[
+        f"{side}_hand"
+    ]
 
     drawn = 0
 
@@ -119,23 +128,8 @@ def draw_cards(
         and len(hand) < MAX_HAND
     ):
 
-        if not state["deck"]:
-
-            if not state["discard"]:
-                break
-
-            state["deck"] = (
-                state["discard"]
-            )
-
-            state["discard"] = []
-
-            random.shuffle(
-                state["deck"]
-            )
-
-        card_id = (
-            state["deck"].pop()
+        card_id = random.choice(
+            CARD_DRAW_POOL
         )
 
         hand.append(
@@ -146,31 +140,22 @@ def draw_cards(
 
     return drawn
 
-
 # =========================================================
 # 新規ゲーム
 # =========================================================
 
 def create_game():
 
-    deck = [
-        card["id"]
-        for card in build_deck()
-    ]
-
-    random.shuffle(deck)
-
     state = {
-        "player_hp": MAX_HP,
+        "player_hp": BASE_HP,
         "player_mp": BASE_MP,
 
-        "cpu_hp": MAX_HP,
+        "cpu_hp": BASE_HP,
         "cpu_mp": BASE_MP,
 
         "player_hand": [],
         "cpu_hand": [],
 
-        "deck": deck,
         "discard": [],
 
         # 最初は守護神なし
@@ -196,6 +181,9 @@ def create_game():
 
         "player_attack_down": 0,
         "cpu_attack_down": 0,
+
+        "guardian_skill_event": None,
+        "guardian_skill_event_id": 0,
 
                 # 守護神 個人スキル用
         "player_next_attack_bonus": 0,
@@ -2406,6 +2394,21 @@ def activate_guardian_personal_skill(
 
     skill_id = skill["id"]
 
+    state["guardian_skill_event_id"] += 1
+
+    state["guardian_skill_event"] = {
+        "id": state["guardian_skill_event_id"],
+        "side": side,
+        "guardian_id": guardian["id"],
+        "guardian_name": guardian["name"],
+        "attribute": guardian.get(
+            "attribute",
+            "neutral",
+        ),
+        "skill_id": skill["id"],
+        "skill_name": skill["name"],
+    }
+
     state["log"].append(
         f"{guardian['name']}の個人スキル"
         f"「{skill['name']}」が発動！"
@@ -3184,6 +3187,10 @@ def run_cpu_turn(
 
     usable = []
 
+    blocked_uid = state.get(
+        "cpu_blocked_card_uid"
+    )
+
 
     for entry in state[
         "cpu_hand"
@@ -3195,14 +3202,21 @@ def run_cpu_turn(
             ]
         )
 
+        if not card:
+            continue
+
+        # 黒蝕で使用不能になっているカードは除外
         if (
-            card
+            blocked_uid
             and
-            card_can_be_used(
-                state,
-                "cpu",
-                card,
-            )
+            entry["uid"] == blocked_uid
+        ):
+            continue
+
+        if card_can_be_used(
+            state,
+            "cpu",
+            card,
         ):
 
             usable.append(
@@ -3307,7 +3321,6 @@ def run_cpu_turn(
             "cpu",
         )
 
-
 # =========================================================
 # ターン制限
 # =========================================================
@@ -3404,6 +3417,14 @@ def public_state(state):
 
     for card in hand:
 
+        # 黒蝕対象カードかどうか
+        card["blocked_by_black_eclipse"] = (
+            card["uid"]
+            == state.get(
+                "player_blocked_card_uid"
+            )
+        )
+
         card["usable"] = (
             state["phase"]
             == "player_turn"
@@ -3413,6 +3434,8 @@ def public_state(state):
                 "player",
                 card,
             )
+            and
+            not card["blocked_by_black_eclipse"]
         )
 
         card["defendable"] = (
@@ -3465,13 +3488,6 @@ def public_state(state):
                 ]
             ),
 
-        "deck_count":
-            len(
-                state[
-                    "deck"
-                ]
-            ),
-
         "phase":
             state["phase"],
 
@@ -3493,6 +3509,11 @@ def public_state(state):
 
         "cpu_guardian":
             cpu_guardian,
+
+        "guardian_skill_event":
+            state.get(
+        "guardian_skill_event"
+        ),
 
         "log":
             state["log"][-12:],

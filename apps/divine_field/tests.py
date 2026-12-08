@@ -7,6 +7,7 @@ from .engine import (
     create_game,
     get_available_guardian_personal_skills,
     get_guardian,
+    run_cpu_turn,
     try_activate_guardian_personal_skill,
 )
 
@@ -634,3 +635,35 @@ class GuardianPersonalSkillTests(TestCase):
         )
 
         self.assertFalse(result)
+
+    def test_cpu_does_not_use_black_eclipse_blocked_card(self):
+        self.state["phase"] = "cpu_turn"
+        self.state["winner"] = None
+
+        self.state["cpu_hand"] = [
+            {
+                "uid": "blocked-card",
+                "card_id": "iron_sword",
+            },
+            {
+                "uid": "normal-card",
+                "card_id": "healing_potion",
+            },
+        ]
+
+        self.state["cpu_blocked_card_uid"] = "blocked-card"
+        self.state["cpu_blocked_card_turns"] = 1
+
+        run_cpu_turn(
+            self.state
+        )
+
+        remaining_uids = {
+            entry["uid"]
+            for entry in self.state["cpu_hand"]
+        }
+
+        self.assertIn(
+            "blocked-card",
+            remaining_uids,
+        )

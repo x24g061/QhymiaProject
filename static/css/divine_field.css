@@ -2081,3 +2081,2005 @@ body:has(.df-battle-page) main {
 .df-battle-page .df-header {
     margin-top: 12px !important;
 }
+
+/* ==================================================
+   GUARDIAN BATTLE PANEL
+================================================== */
+
+.df-guardian-panel {
+    position: relative;
+
+    min-width: 220px;
+
+    padding: 10px 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, .045),
+            rgba(255, 255, 255, .015)
+        );
+
+    border:
+        1px solid
+        rgba(215, 193, 139, .22);
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease;
+}
+
+
+.df-guardian-panel:hover {
+    border-color:
+        rgba(215, 193, 139, .48);
+
+    background:
+        rgba(215, 193, 139, .07);
+
+    transform:
+        translateY(-1px);
+}
+
+
+.df-guardian-summary {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+
+.df-guardian-label {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #647f93;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: .16em;
+}
+
+
+.df-guardian-title {
+    display: block;
+
+    color: #e4d29e;
+
+    font-size: 12px;
+}
+
+
+.df-guardian-attribute {
+    padding: 4px 7px;
+
+    color: #9eb4c5;
+
+    background:
+        rgba(255, 255, 255, .04);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .08);
+
+    border-radius: 999px;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: .1em;
+}
+
+
+.df-guardian-details {
+    margin-top: 10px;
+
+    padding-top: 10px;
+
+    border-top:
+        1px solid
+        rgba(255, 255, 255, .06);
+}
+
+
+.df-guardian-passive > span,
+.df-guardian-skills > span {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #667f92;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: .15em;
+}
+
+
+.df-guardian-passive strong {
+    color: #d9e5ed;
+
+    font-size: 10px;
+}
+
+
+.df-guardian-passive p,
+.df-guardian-skill-item p {
+    margin:
+        3px
+        0
+        0;
+
+    color: #8198aa;
+
+    font-size: 8px;
+
+    line-height: 1.5;
+}
+
+
+.df-guardian-skills {
+    margin-top: 10px;
+}
+
+
+.df-guardian-skill-list {
+    display: grid;
+
+    gap: 5px;
+}
+
+
+.df-guardian-skill-item {
+    padding: 6px 8px;
+
+    background:
+        rgba(255, 255, 255, .025);
+
+    border-radius: 6px;
+}
+
+
+.df-guardian-skill-item strong {
+    color: #b9cad6;
+
+    font-size: 9px;
+}
+
+
+/* ==================================================
+   GUARDIAN ATTRIBUTE COLOR
+================================================== */
+
+.df-guardian-panel[data-attribute="fire"] {
+    border-color:
+        rgba(207, 93, 68, .4);
+}
+
+.df-guardian-panel[data-attribute="water"] {
+    border-color:
+        rgba(71, 132, 190, .4);
+}
+
+.df-guardian-panel[data-attribute="grass"] {
+    border-color:
+        rgba(77, 153, 100, .4);
+}
+
+.df-guardian-panel[data-attribute="rock"] {
+    border-color:
+        rgba(148, 126, 94, .4);
+}
+
+.df-guardian-panel[data-attribute="light"] {
+    border-color:
+        rgba(222, 211, 157, .45);
+}
+
+.df-guardian-panel[data-attribute="dark"] {
+    border-color:
+        rgba(125, 82, 150, .45);
+}
+
+.df-guardian-panel[data-attribute="neutral"] {
+    border-color:
+        rgba(160, 170, 180, .3);
+}
+
+.df-guardian-panel.is-open {
+    background:
+        rgba(215, 193, 139, .06);
+}
+
+.df-guardian-panel.is-open
+.df-guardian-summary::after {
+    content: "CLOSE";
+
+    margin-left: 8px;
+
+    color: #71899a;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: .12em;
+}
+
+.df-guardian-panel:not(.is-open)
+.df-guardian-summary::after {
+    content: "DETAIL";
+
+    margin-left: 8px;
+
+    color: #71899a;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: .12em;
+}
+
+/* ==================================================
+   BLACK ECLIPSE
+================================================== */
+
+.df-card.black-eclipse {
+    position: relative;
+
+    filter:
+        grayscale(.75)
+        brightness(.55);
+
+    border-color:
+        rgba(121, 69, 153, .75);
+
+    box-shadow:
+        inset 0 0 24px
+        rgba(45, 8, 65, .55);
+
+    cursor: not-allowed;
+}
+
+
+.df-card.black-eclipse::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 2;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at 50% 40%,
+            rgba(118, 45, 145, .15),
+            rgba(18, 4, 28, .58)
+        );
+
+    border-radius: inherit;
+
+    animation:
+        df-black-eclipse-pulse
+        1.8s ease-in-out infinite;
+}
+
+
+.df-black-eclipse-label {
+    position: absolute;
+
+    left: 50%;
+    bottom: 8px;
+
+    z-index: 3;
+
+    transform:
+        translateX(-50%);
+
+    width: max-content;
+
+    padding: 4px 7px;
+
+    color: #ead8ff;
+
+    background:
+        rgba(30, 4, 43, .88);
+
+    border:
+        1px solid
+        rgba(156, 83, 191, .55);
+
+    border-radius: 999px;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: .08em;
+
+    pointer-events: none;
+}
+
+
+@keyframes df-black-eclipse-pulse {
+    0%,
+    100% {
+        opacity: .72;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ==================================================
+   GUARDIAN SKILL EFFECT
+================================================== */
+
+.df-guardian-skill-effect {
+    position: relative;
+
+    overflow: hidden;
+
+    margin: 14px 0;
+
+    padding: 16px 18px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, .04),
+            rgba(255, 255, 255, .015)
+        );
+
+    border:
+        1px solid
+        rgba(255, 255, 255, .08);
+
+    border-radius: 12px;
+
+    opacity: 0;
+
+    transform:
+        scale(.94)
+        translateY(6px);
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+
+.df-guardian-skill-effect.is-active {
+    opacity: 1;
+
+    transform:
+        scale(1)
+        translateY(0);
+
+    animation:
+        df-guardian-skill-pop
+        .45s ease;
+}
+
+
+.df-guardian-skill-side {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #7e97aa;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: .18em;
+}
+
+
+.df-guardian-skill-name {
+    display: block;
+
+    color: #f5f7fa;
+
+    font-size: 24px;
+
+    line-height: 1.2;
+
+    text-shadow:
+        0 0 18px
+        rgba(255, 255, 255, .18);
+}
+
+
+.df-guardian-skill-guardian {
+    margin:
+        6px
+        0
+        0;
+
+    color: #aebfcb;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: .05em;
+}
+
+
+/* ==================================================
+   ATTRIBUTE EFFECT
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="fire"] {
+    border-color:
+        rgba(225, 93, 64, .6);
+
+    box-shadow:
+        0 0 30px
+        rgba(180, 55, 30, .2);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(190, 63, 33, .22),
+            rgba(30, 12, 10, .92)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="water"] {
+    border-color:
+        rgba(71, 145, 210, .6);
+
+    box-shadow:
+        0 0 30px
+        rgba(50, 120, 190, .2);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(48, 120, 185, .22),
+            rgba(9, 20, 33, .92)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="grass"] {
+    border-color:
+        rgba(80, 170, 110, .6);
+
+    box-shadow:
+        0 0 30px
+        rgba(55, 145, 85, .2);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(65, 145, 88, .22),
+            rgba(9, 25, 16, .92)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="rock"] {
+    border-color:
+        rgba(160, 132, 92, .65);
+
+    box-shadow:
+        0 0 30px
+        rgba(130, 100, 70, .18);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(130, 100, 70, .22),
+            rgba(25, 20, 15, .92)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="light"] {
+    border-color:
+        rgba(235, 220, 160, .75);
+
+    box-shadow:
+        0 0 36px
+        rgba(230, 215, 160, .28);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(240, 225, 170, .24),
+            rgba(30, 29, 22, .92)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="dark"] {
+    border-color:
+        rgba(135, 76, 170, .7);
+
+    box-shadow:
+        0 0 36px
+        rgba(100, 40, 145, .28);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(105, 44, 150, .25),
+            rgba(16, 8, 23, .95)
+        );
+}
+
+
+.df-guardian-skill-effect[data-attribute="neutral"] {
+    border-color:
+        rgba(155, 165, 178, .5);
+
+    box-shadow:
+        0 0 32px
+        rgba(130, 140, 155, .18);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(125, 135, 150, .18),
+            rgba(18, 20, 24, .94)
+        );
+}
+
+
+/* ==================================================
+   PLAYER / ENEMY
+================================================== */
+
+.df-guardian-skill-effect[data-side="player"]
+.df-guardian-skill-side {
+    color: #8fc5ea;
+}
+
+
+.df-guardian-skill-effect[data-side="cpu"]
+.df-guardian-skill-side {
+    color: #e29696;
+}
+
+
+/* ==================================================
+   ANIMATION
+================================================== */
+
+@keyframes df-guardian-skill-pop {
+    0% {
+        opacity: 0;
+
+        transform:
+            scale(.82)
+            translateY(10px);
+    }
+
+    55% {
+        opacity: 1;
+
+        transform:
+            scale(1.04)
+            translateY(0);
+    }
+
+    100% {
+        transform:
+            scale(1)
+            translateY(0);
+    }
+}
+
+/* ==================================================
+   GUARDIAN INDIVIDUAL EFFECTS
+================================================== */
+
+.df-guardian-skill-effect::before,
+.df-guardian-skill-effect::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    border-radius: inherit;
+}
+
+
+/* ==================================================
+   FIRE - イグニス
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="fire"].is-active {
+    animation:
+        df-guardian-skill-pop .45s ease,
+        df-fire-shake .18s ease 2;
+}
+
+.df-guardian-skill-effect[data-attribute="fire"]::before {
+    background:
+        radial-gradient(
+            circle at 30% 100%,
+            rgba(255, 110, 35, .32),
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 70% 100%,
+            rgba(255, 65, 25, .24),
+            transparent 40%
+        );
+
+    animation:
+        df-fire-flicker
+        .35s ease-in-out infinite alternate;
+}
+
+@keyframes df-fire-flicker {
+    0% {
+        opacity: .45;
+
+        transform:
+            translateY(4px)
+            scaleY(.95);
+    }
+
+    100% {
+        opacity: 1;
+
+        transform:
+            translateY(-3px)
+            scaleY(1.08);
+    }
+}
+
+@keyframes df-fire-shake {
+    0%,
+    100% {
+        transform:
+            translateX(0);
+    }
+
+    25% {
+        transform:
+            translateX(-2px);
+    }
+
+    75% {
+        transform:
+            translateX(2px);
+    }
+}
+
+
+/* ==================================================
+   WATER - ネレイス
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="water"]::before {
+    inset: 50% auto auto 50%;
+
+    width: 40px;
+    height: 40px;
+
+    border:
+        1px solid
+        rgba(125, 195, 255, .55);
+
+    border-radius: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    animation:
+        df-water-ripple
+        1.2s ease-out infinite;
+}
+
+.df-guardian-skill-effect[data-attribute="water"]::after {
+    inset: 50% auto auto 50%;
+
+    width: 40px;
+    height: 40px;
+
+    border:
+        1px solid
+        rgba(125, 195, 255, .35);
+
+    border-radius: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    animation:
+        df-water-ripple
+        1.2s ease-out .4s infinite;
+}
+
+@keyframes df-water-ripple {
+    0% {
+        width: 20px;
+        height: 20px;
+        opacity: .9;
+    }
+
+    100% {
+        width: 260px;
+        height: 120px;
+        opacity: 0;
+    }
+}
+
+
+/* ==================================================
+   GRASS - ユグドラ
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="grass"]::before {
+    background:
+        radial-gradient(
+            circle at 20% 30%,
+            rgba(105, 220, 125, .24) 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 70% 60%,
+            rgba(105, 220, 125, .22) 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 45% 75%,
+            rgba(105, 220, 125, .18) 0 2px,
+            transparent 3px
+        );
+
+    animation:
+        df-grass-float
+        1.6s ease-in-out infinite;
+}
+
+@keyframes df-grass-float {
+    0% {
+        transform:
+            translateY(8px);
+        opacity: .45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        transform:
+            translateY(-10px);
+        opacity: .3;
+    }
+}
+
+
+/* ==================================================
+   ROCK - ガルド
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="rock"].is-active {
+    animation:
+        df-guardian-skill-pop .45s ease,
+        df-rock-impact .32s ease;
+}
+
+.df-guardian-skill-effect[data-attribute="rock"]::before {
+    background:
+        linear-gradient(
+            115deg,
+            transparent 45%,
+            rgba(210, 185, 135, .16) 47%,
+            transparent 49%
+        ),
+        linear-gradient(
+            65deg,
+            transparent 52%,
+            rgba(210, 185, 135, .12) 54%,
+            transparent 56%
+        );
+}
+
+@keyframes df-rock-impact {
+    0% {
+        transform:
+            scale(.88)
+            translateY(-4px);
+    }
+
+    45% {
+        transform:
+            scale(1.04)
+            translateY(2px);
+    }
+
+    100% {
+        transform:
+            scale(1);
+    }
+}
+
+
+/* ==================================================
+   LIGHT - セレスティア
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="light"]::before {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255, 250, 205, .45),
+            transparent 55%
+        );
+
+    animation:
+        df-light-pulse
+        .85s ease-in-out infinite alternate;
+}
+
+.df-guardian-skill-effect[data-attribute="light"]::after {
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 245, 190, .18),
+            transparent
+        );
+
+    transform:
+        translateX(-100%);
+
+    animation:
+        df-light-sweep
+        1.3s ease-in-out infinite;
+}
+
+@keyframes df-light-pulse {
+    from {
+        opacity: .35;
+    }
+
+    to {
+        opacity: .9;
+    }
+}
+
+@keyframes df-light-sweep {
+    0% {
+        transform:
+            translateX(-100%);
+    }
+
+    100% {
+        transform:
+            translateX(100%);
+    }
+}
+
+
+/* ==================================================
+   DARK - ノクス
+================================================== */
+
+.df-guardian-skill-effect[data-attribute="dark"].is-active {
+    animation:
+        df-guardian-skill-pop .45s ease,
+        df-dark-glitch .16s steps(2) 5;
+}
+
+.df-guardian-skill-effect[data-attribute="dark"]::before {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(140, 70, 180, .08) 0,
+            rgba(140, 70, 180, .08) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+
+    mix-blend-mode: screen;
+
+    animation:
+        df-dark-noise
+        .12s steps(2) infinite;
+}
+
+@keyframes df-dark-noise {
+    0% {
+        transform:
+            translate(0, 0);
+        opacity: .35;
+    }
+
+    25% {
+        transform:
+            translate(2px, -1px);
+        opacity: .7;
+    }
+
+    50% {
+        transform:
+            translate(-2px, 1px);
+        opacity: .45;
+    }
+
+    75% {
+        transform:
+            translate(1px, 2px);
+        opacity: .8;
+    }
+
+    100% {
+        transform:
+            translate(0, 0);
+        opacity: .4;
+    }
+}
+
+@keyframes df-dark-glitch {
+    0%,
+    100% {
+        transform:
+            translateX(0);
+    }
+
+    33% {
+        transform:
+            translateX(-3px);
+    }
+
+    66% {
+        transform:
+            translateX(3px);
+    }
+}
+
+
+/* ==================================================
+   APOCALYPSE
+================================================== */
+
+.df-guardian-skill-effect[data-guardian-id="apocalypse"].is-active {
+    animation:
+        df-apocalypse-enter
+        .8s cubic-bezier(.2, .9, .2, 1),
+        df-apocalypse-shake
+        .12s linear 6;
+}
+
+.df-guardian-skill-effect[data-guardian-id="apocalypse"]::before {
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 8px,
+            rgba(255, 255, 255, .04) 8px 9px
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0 5px,
+            rgba(255, 255, 255, .035) 5px 6px
+        );
+
+    animation:
+        df-apocalypse-distort
+        .18s steps(2) infinite;
+}
+
+.df-guardian-skill-effect[data-guardian-id="apocalypse"]::after {
+    box-shadow:
+        inset 0 0 45px
+        rgba(255, 255, 255, .12);
+
+    animation:
+        df-apocalypse-flash
+        .5s ease-in-out infinite alternate;
+}
+
+@keyframes df-apocalypse-enter {
+    0% {
+        opacity: 0;
+
+        transform:
+            scale(.65)
+            rotate(-1deg);
+    }
+
+    45% {
+        opacity: 1;
+
+        transform:
+            scale(1.08)
+            rotate(.5deg);
+    }
+
+    100% {
+        transform:
+            scale(1)
+            rotate(0);
+    }
+}
+
+@keyframes df-apocalypse-shake {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    25% {
+        translate: -3px 1px;
+    }
+
+    50% {
+        translate: 2px -2px;
+    }
+
+    75% {
+        translate: 3px 2px;
+    }
+}
+
+@keyframes df-apocalypse-distort {
+    0% {
+        transform:
+            translate(0, 0)
+            skewX(0);
+    }
+
+    50% {
+        transform:
+            translate(-2px, 1px)
+            skewX(1deg);
+    }
+
+    100% {
+        transform:
+            translate(2px, -1px)
+            skewX(-1deg);
+    }
+}
+
+@keyframes df-apocalypse-flash {
+    from {
+        opacity: .3;
+    }
+
+    to {
+        opacity: .85;
+    }
+}
+
+/* ==================================================
+   DIVINE FIELD - NEW BATTLE LAYOUT
+================================================== */
+
+.df-battle-page {
+    width: min(1440px, calc(100% - 24px));
+    margin: 8px auto 24px !important;
+
+    color: #e4eee8;
+}
+
+.df-battle-page *,
+.df-battle-page *::before,
+.df-battle-page *::after {
+    box-sizing: border-box;
+}
+
+.df-battle-page [hidden] {
+    display: none !important;
+}
+
+
+/* ==================================================
+   HEADER
+================================================== */
+
+.df-battle-page .df-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin: 0 0 10px !important;
+    padding: 10px 16px;
+
+    background: #14282c;
+    border: 1px solid #405b59;
+    border-radius: 6px;
+}
+
+.df-battle-page .df-header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.df-battle-page .df-header p {
+    font-size: 8px;
+}
+
+.df-battle-page .df-header-buttons button,
+.df-battle-page .df-header-buttons a {
+    padding: 7px 12px;
+
+    background: #263c40;
+    border: 1px solid #4d6566;
+    border-radius: 5px;
+
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   COMBAT SCREEN
+================================================== */
+
+.df-combat-screen {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 520px;
+
+    padding: 14px;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 20%,
+            rgba(91, 148, 128, .18),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 80% 70%,
+            rgba(64, 119, 125, .15),
+            transparent 60%
+        ),
+        linear-gradient(
+            145deg,
+            #203c3e,
+            #111f26
+        );
+
+    border: 1px solid #4a6561;
+    border-radius: 8px;
+
+    box-shadow:
+        0 12px 32px
+        rgba(0, 0, 0, .25);
+}
+
+
+/* ==================================================
+   THREE COLUMN BATTLE AREA
+================================================== */
+
+.df-combat-top {
+    display: grid;
+
+    grid-template-columns:
+        minmax(190px, 1fr)
+        minmax(220px, 1.1fr)
+        minmax(280px, 1.1fr);
+
+    gap: 14px;
+
+    min-height: 300px;
+
+    align-items: start;
+}
+
+.df-combat-top > * {
+    min-width: 0;
+}
+
+
+/* ==================================================
+   SELECTED CARD
+================================================== */
+
+.df-selected-card-panel {
+    padding: 12px;
+
+    background: rgba(15, 31, 34, .45);
+    border: 1px solid #536c61;
+    border-radius: 6px;
+}
+
+.df-panel-heading {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+    margin-bottom: 10px;
+}
+
+.df-panel-heading span {
+    color: #91aaa1;
+
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+.df-panel-heading strong {
+    color: #e7eee4;
+    font-size: 15px;
+}
+
+.df-selected-card {
+    min-height: 120px;
+
+    padding: 12px;
+
+    background: #2b4140;
+    border: 1px solid #788c75;
+    border-radius: 5px;
+}
+
+.df-selected-card-empty {
+    padding: 25px 0;
+
+    color: #a1b6ae;
+
+    text-align: center;
+    font-size: 12px;
+}
+
+.df-selected-card-content {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+}
+
+.df-selected-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 64px;
+
+    width: 64px;
+    height: 64px;
+
+    background: #1b302f;
+    border: 1px solid #62796e;
+    border-radius: 4px;
+
+    font-size: 30px;
+}
+
+.df-selected-card-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.df-selected-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.df-selected-card-name {
+    display: block;
+
+    color: #f2e6bd;
+    font-size: 17px;
+}
+
+.df-selected-card-description {
+    margin: 8px 0;
+
+    color: #d1dfd7;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.df-selected-card-stats {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 5px;
+}
+
+.df-selected-card-stats span {
+    padding: 4px 7px;
+
+    color: #d9e6db;
+    background: #40574e;
+
+    border-radius: 3px;
+
+    font-size: 11px;
+}
+
+
+/* ==================================================
+   CENTER BATTLE AREA
+================================================== */
+
+.df-combat-center {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    min-height: 280px;
+    padding: 12px;
+
+    text-align: center;
+}
+
+.df-combat-center .df-turn {
+    padding: 5px 18px;
+
+    color: #c8c6a4;
+
+    background: rgba(15, 30, 31, .6);
+    border: 1px solid #65756a;
+    border-radius: 4px;
+}
+
+.df-combat-center .df-turn strong {
+    color: #f0d89b;
+}
+
+.df-combat-center .df-status-message {
+    color: #edf4ec;
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.df-combat-center .df-action-card,
+.df-combat-center .df-defense-panel,
+.df-combat-center .df-guardian-skill-effect {
+    width: 100%;
+    max-width: 100%;
+}
+
+.df-combat-center .df-action-card {
+    padding: 14px;
+    border-radius: 6px;
+}
+
+.df-combat-center .df-defense-panel {
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.df-combat-center .df-guardian-skill-effect {
+    margin: 0;
+}
+
+
+/* ==================================================
+   RIGHT SIDE STATUS
+================================================== */
+
+.df-combat-status {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.df-status-unit {
+    min-width: 0;
+
+    padding: 12px;
+
+    background: rgba(17, 34, 39, .85);
+
+    border: 1px solid #526b68;
+    border-radius: 6px;
+}
+
+.df-status-enemy {
+    border-left: 4px solid #b67b78;
+}
+
+.df-status-player {
+    border-left: 4px solid #82bca5;
+}
+
+.df-status-unit-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.df-status-unit-main > div:first-child > strong {
+    color: #f0f5ef;
+    font-size: 17px;
+}
+
+.df-status-enemy .df-side-label {
+    color: #dba39e;
+}
+
+.df-status-player .df-side-label {
+    color: #9acdb6;
+}
+
+.df-status-values {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.df-status-values > span {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 5px 8px;
+
+    color: #a7bcb8;
+    background: rgba(255, 255, 255, .05);
+
+    border-radius: 4px;
+
+    font-size: 10px;
+}
+
+.df-status-values strong {
+    color: #ffffff;
+    font-size: 17px;
+}
+
+#df-player-hp,
+#df-cpu-hp {
+    color: #ffaaaa;
+}
+
+#df-player-mp,
+#df-cpu-mp {
+    color: #9ad5ff;
+}
+
+
+/* ==================================================
+   GUARDIAN PANEL
+================================================== */
+
+.df-combat-status .df-guardian-panel {
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px;
+
+    background: rgba(255, 255, 255, .035);
+
+    border-radius: 5px;
+}
+
+.df-combat-status .df-guardian-title {
+    font-size: 14px;
+}
+
+.df-combat-status .df-guardian-label {
+    font-size: 9px;
+}
+
+.df-combat-status .df-guardian-attribute {
+    font-size: 10px;
+}
+
+.df-combat-status .df-guardian-passive strong,
+.df-combat-status .df-guardian-skill-item strong {
+    font-size: 12px;
+}
+
+.df-combat-status .df-guardian-passive p,
+.df-combat-status .df-guardian-skill-item p {
+    color: #aabfba;
+    font-size: 11px;
+}
+
+
+/* ==================================================
+   MAIN ACTION BUTTONS
+================================================== */
+
+.df-main-actions {
+    display: flex;
+
+    gap: 10px;
+    padding: 0;
+}
+
+.df-main-action-button {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    color: #f0f7f1;
+
+    background: #426e60;
+
+    border: 1px solid #82a894;
+    border-radius: 5px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        background .15s,
+        border-color .15s;
+}
+
+.df-main-action-button:hover:not(:disabled) {
+    background: #548574;
+    border-color: #a6c7b5;
+}
+
+.df-main-action-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.df-pray-button {
+    background: #384c53;
+    border-color: #667e86;
+}
+
+.df-pray-button:hover:not(:disabled) {
+    background: #49636c;
+}
+
+.df-main-actions .df-advance-button {
+    min-width: 0;
+
+    background: #79683f;
+    border-color: #b9a36a;
+
+    box-shadow: none;
+}
+
+
+/* ==================================================
+   HAND DOCK
+================================================== */
+
+.df-hand-dock {
+    min-width: 0;
+
+    padding: 12px 0 0;
+
+    border-top: 1px solid #69817a;
+}
+
+.df-hand-dock-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.df-hand-dock-heading span {
+    display: block;
+
+    color: #92aaa3;
+
+    font-size: 8px;
+    letter-spacing: .15em;
+}
+
+.df-hand-dock-heading strong {
+    color: #e6efe6;
+    font-size: 16px;
+}
+
+.df-hand-dock-heading p {
+    margin: 0;
+
+    color: #a0b7af;
+    font-size: 11px;
+}
+
+
+/* 手札は横一列に固定 */
+
+.df-battle-page .df-hand-dock .df-hand {
+    display: flex;
+    flex-wrap: nowrap;
+
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px 3px 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scroll-snap-type: x proximity;
+
+    scrollbar-width: thin;
+    scrollbar-color: #80998b #172c2e;
+}
+
+
+/* ==================================================
+   COMPACT HAND CARDS
+================================================== */
+
+.df-battle-page .df-hand-dock .df-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    flex: 0 0 clamp(112px, 10vw, 145px);
+
+    min-width: 0;
+    min-height: 138px;
+
+    padding: 9px;
+
+    color: #e6eee5;
+
+    background:
+        linear-gradient(
+            160deg,
+            #344b47,
+            #223534
+        );
+
+    border: 1px solid #758b7b;
+    border-radius: 5px;
+
+    box-shadow:
+        0 4px 10px
+        rgba(0, 0, 0, .18);
+
+    scroll-snap-align: start;
+}
+
+.df-battle-page .df-hand-dock .df-card-rarity {
+    margin-bottom: 5px;
+
+    color: #c9b783;
+    font-size: 9px;
+}
+
+.df-battle-page .df-hand-dock .df-card strong {
+    min-height: 0;
+
+    color: #f4ecd6;
+
+    font-size: 13px;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.df-battle-page .df-hand-dock .df-card-stats {
+    gap: 4px;
+    margin: 7px 0;
+}
+
+.df-battle-page .df-hand-dock .df-card-stats span {
+    padding: 3px 5px;
+
+    color: #e0e9df;
+    background: rgba(255, 255, 255, .08);
+
+    border-radius: 3px;
+
+    font-size: 10px;
+}
+
+.df-battle-page .df-hand-dock .df-card p {
+    color: #b9ccc2;
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* カード選択時 */
+
+.df-battle-page .df-hand-dock .df-card:hover:not(.disabled) {
+    transform: translateY(-3px);
+
+    border-color: #d6d9a6;
+}
+
+.df-battle-page .df-hand-dock .df-card.selected,
+.df-battle-page .df-hand-dock .df-card.selected-defense {
+    transform: translateY(-5px);
+
+    background:
+        linear-gradient(
+            160deg,
+            #4c6451,
+            #304638
+        );
+
+    border-color: #f0d69a;
+
+    box-shadow:
+        0 0 0 2px
+        rgba(240, 214, 154, .3);
+}
+
+.df-battle-page .df-hand-dock .df-card.disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+
+/* 黒蝕対象カードの装飾を維持 */
+
+.df-battle-page .df-hand-dock .df-card.black-eclipse {
+    border-color: #9255b1;
+
+    background: #241a30;
+
+    filter:
+        grayscale(.5)
+        brightness(.7);
+
+    cursor: not-allowed;
+}
+
+.df-battle-page .df-hand-dock .df-black-eclipse-label {
+    font-size: 10px;
+}
+
+
+/* ==================================================
+   BATTLE LOG
+================================================== */
+
+.df-battle-log-panel {
+    padding: 8px 12px;
+
+    background: rgba(12, 26, 29, .6);
+
+    border: 1px solid #425b57;
+    border-radius: 5px;
+}
+
+.df-battle-log-panel summary {
+    color: #a8c0b5;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.df-battle-log-panel summary span {
+    margin-left: 10px;
+
+    color: #c9d9cf;
+    font-weight: 400;
+}
+
+.df-battle-log-panel .df-log {
+    max-height: 160px;
+    margin-top: 10px;
+}
+
+
+/* ==================================================
+   TABLET
+================================================== */
+
+@media (max-width: 1000px) {
+
+    .df-combat-top {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+    }
+
+    .df-combat-status {
+        grid-column: 1 / -1;
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .df-combat-center {
+        min-height: 220px;
+    }
+
+    .df-combat-top {
+        min-height: 0;
+    }
+}
+
+
+/* ==================================================
+   MOBILE
+================================================== */
+
+@media (max-width: 600px) {
+
+    .df-battle-page {
+        width: calc(100% - 12px);
+    }
+
+    .df-battle-page .df-header {
+        padding: 8px;
+        gap: 6px;
+    }
+
+    .df-battle-page .df-header h1 {
+        font-size: 18px;
+    }
+
+    .df-battle-page .df-header p {
+        display: none;
+    }
+
+    .df-battle-page .df-header-buttons {
+        gap: 4px;
+    }
+
+    .df-battle-page .df-header-buttons button,
+    .df-battle-page .df-header-buttons a {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .df-combat-screen {
+        min-height: 0;
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .df-combat-top {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        gap: 8px;
+    }
+
+    .df-combat-status {
+        grid-column: auto;
+        grid-row: 1;
+
+        gap: 6px;
+    }
+
+    .df-status-unit {
+        padding: 8px;
+    }
+
+    .df-status-values {
+        gap: 4px;
+    }
+
+    .df-status-values > span {
+        padding: 4px 5px;
+        font-size: 9px;
+    }
+
+    .df-status-values strong {
+        font-size: 14px;
+    }
+
+    .df-combat-status .df-guardian-title {
+        font-size: 11px;
+    }
+
+    .df-combat-status .df-guardian-summary {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .df-selected-card-panel {
+        padding: 8px;
+    }
+
+    .df-selected-card {
+        min-height: 80px;
+    }
+
+    .df-combat-center {
+        min-height: 110px;
+        padding: 8px;
+    }
+
+    .df-main-actions {
+        gap: 6px;
+    }
+
+    .df-main-action-button {
+        min-height: 44px;
+        padding: 8px;
+
+        font-size: 13px;
+    }
+
+    .df-battle-page .df-hand-dock .df-card {
+        flex-basis: 110px;
+
+        min-height: 130px;
+        padding: 8px;
+    }
+
+    .df-hand-dock-heading p {
+        font-size: 9px;
+    }
+}
+
+
+/* 動きを抑える設定への対応 */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .df-battle-page .df-card,
+    .df-battle-page .df-guardian-skill-effect,
+    .df-battle-page .df-guardian-skill-effect::before,
+    .df-battle-page .df-guardian-skill-effect::after,
+    .df-battle-page .df-card.black-eclipse::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
