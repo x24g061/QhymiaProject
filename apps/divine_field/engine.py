@@ -587,27 +587,6 @@ def begin_turn(
             + f"は再生でHP{recovered}回復。"
         )
 
-        blocked_turns_key = (
-        f"{side}_blocked_card_turns"
-    )
-
-    if state[
-        blocked_turns_key
-    ] > 0:
-
-        state[
-            blocked_turns_key
-        ] -= 1
-
-        if (
-            state[
-                blocked_turns_key
-            ] == 0
-        ):
-
-            state[
-                f"{side}_blocked_card_uid"
-            ] = None
 
         
 
@@ -890,14 +869,6 @@ def card_can_be_used(
 
         return False
 
-    blocked_uid = state.get(
-        f"{side}_blocked_card_uid"
-    )
-
-    if blocked_uid:
-        return True
-
-
     mp_cost = card.get(
         "mp_cost",
         0,
@@ -912,7 +883,6 @@ def card_can_be_used(
 
         return False
 
-
     # 回帰の時計はv2
     if (
         card.get("effect")
@@ -920,7 +890,6 @@ def card_can_be_used(
     ):
 
         return False
-
 
     return True
 
@@ -941,7 +910,6 @@ def play_card(
         else "cpu_turn"
     )
 
-
     if (
         state["phase"]
         != expected_phase
@@ -956,17 +924,22 @@ def play_card(
         uid,
     )
 
-
     if not entry:
         return False
 
-        blocked_uid = state.get(
+
+    # ------------------------------
+    # 黒蝕：使用不能カード判定
+    # ------------------------------
+
+    blocked_uid = state.get(
         f"{side}_blocked_card_uid"
     )
 
     if (
         blocked_uid
-        and entry["uid"] == blocked_uid
+        and
+        entry["uid"] == blocked_uid
     ):
 
         state["log"].append(
@@ -979,7 +952,6 @@ def play_card(
     card = get_card(
         entry["card_id"]
     )
-
 
     if not card:
         return False
@@ -2851,7 +2823,7 @@ def activate_guardian_personal_skill(
 
         state[
             f"{opponent}_blocked_card_turns"
-        ] = 1
+        ] = 2
 
         target_card = get_card(
             target["card_id"]
