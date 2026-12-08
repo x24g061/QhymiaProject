@@ -12,13 +12,6 @@ from apps.battle.engine import character_stats
 
 CONVERSION_RATES = (0, 10, 20, 30, 40, 50)
 
-OTHER_STATS = (
-    "strength",
-    "intelligence",
-    "dexterity",
-    "agility",
-    "vitality",
-)
 
 
 class GamblerJ2SimulationTests(
@@ -31,10 +24,6 @@ class GamblerJ2SimulationTests(
         suffix = "_smoke" if smoke else ""
 
         self.hp_percent = 200
-
-        original_bonus = (
-            character_stats.get_equipment_stat_bonus
-        )
 
         profiles = [
             p for p in g1.EQUIPMENT_PROFILES
@@ -61,49 +50,6 @@ class GamblerJ2SimulationTests(
 
             for percent in CONVERSION_RATES:
 
-                def converted_bonus(
-                    character,
-                    stat_name,
-                    *,
-                    equipped_items=None,
-                ):
-
-                    if (
-                        character.job != "gambler"
-                        or stat_name != "luck"
-                        or percent == 0
-                    ):
-                        return original_bonus(
-                            character,
-                            stat_name,
-                            equipped_items=equipped_items,
-                        )
-
-                    items = list(
-                        character_stats._get_equipped_items(
-                            character
-                        )
-                        if equipped_items is None
-                        else equipped_items
-                    )
-
-                    luck = original_bonus(
-                        character,
-                        "luck",
-                        equipped_items=items,
-                    )
-
-                    unused = sum(
-                        original_bonus(
-                            character,
-                            stat,
-                            equipped_items=items,
-                        )
-                        for stat in OTHER_STATS
-                    )
-
-                    return luck + unused * percent // 100
-
                 print(
                     f"\n===== J2-{percent} =====",
                     flush=True,
@@ -113,8 +59,8 @@ class GamblerJ2SimulationTests(
 
                     with patch.object(
                         character_stats,
-                        "get_equipment_stat_bonus",
-                        converted_bonus,
+                        "GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT",
+                        percent,
                     ), patch.object(
                         g1,
                         "DIAGNOSIS_PLANS",
