@@ -62,7 +62,7 @@
 
 
                 <div class="arena-card-body">
-
+                {% if card.master %}
 
                     <!-- ========================================
                          キャラクター画像
@@ -176,7 +176,10 @@
 
                     </p>
 
-
+                {% else %}
+                    <p class="arena-card-name">空席</p>
+                    <p class="arena-card-vitals">フロアマスターはいません</p>
+                {% endif %}
                 </div>
 
             </div>
@@ -361,6 +364,31 @@ document.addEventListener(
             updateButtons
         );
 
+
+        // 最初に現在階を中央へ表示
+        const currentCard = slider.querySelector(
+            ".arena-card-current"
+        );
+
+        if (currentCard) {
+            const slot = currentCard.closest(".arena-card-slot");
+
+            if (slot) {
+                // 初回はアニメーションせずに移動する
+                const previousBehavior = slider.style.scrollBehavior;
+                const previousSnap = slider.style.scrollSnapType;
+
+                slider.style.scrollBehavior = "auto";
+                slider.style.scrollSnapType = "none";
+
+                slider.scrollLeft =
+                    slot.offsetLeft - slider.offsetLeft
+                    - (slider.clientWidth - slot.offsetWidth) / 2;
+
+                slider.style.scrollBehavior = previousBehavior;
+                slider.style.scrollSnapType = previousSnap;
+            }
+        }
 
         updateButtons();
 
