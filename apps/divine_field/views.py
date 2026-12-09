@@ -148,16 +148,33 @@ def use_card(request):
             "カードが選択されていません。"
         )
 
+    target_id = data.get(
+        "target_id",
+        "cpu",
+    )
+
+    if not isinstance(
+        target_id,
+        str,
+    ):
+        return error_response(
+            "攻撃対象の指定が正しくありません。"
+        )
+
     if not play_card(
         state,
         "player",
         card_uid,
+        target_id=target_id,
     ):
         return error_response(
             "そのカードは使用できません。"
         )
 
-    return success_response(request, state)
+    return success_response(
+        request,
+        state,
+    )
 
 
 # =========================================================

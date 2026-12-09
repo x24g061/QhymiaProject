@@ -4083,3 +4083,438 @@ body:has(.df-battle-page) main {
         transition: none !important;
     }
 }
+
+/* =========================================================
+   DIVINE FIELD
+   SELECTED CARD ACTION
+========================================================= */
+
+.df-battle-page .df-selected-card {
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.df-battle-page .df-selected-card.is-usable {
+    cursor: pointer;
+    border-color: rgba(216, 188, 103, 0.9);
+    box-shadow:
+        0 0 0 1px rgba(216, 188, 103, 0.2),
+        0 0 18px rgba(216, 188, 103, 0.12);
+}
+
+.df-battle-page .df-selected-card.is-usable:hover {
+    transform: translateY(-2px);
+    border-color: #f0d58b;
+    box-shadow:
+        0 0 0 1px rgba(240, 213, 139, 0.3),
+        0 0 24px rgba(216, 188, 103, 0.2);
+}
+
+.df-battle-page .df-selected-card.is-usable:active {
+    transform: translateY(0);
+}
+
+.df-battle-page .df-selected-card[aria-disabled="true"] {
+    cursor: default;
+}
+
+.df-battle-page .df-defense-guide {
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: rgba(220, 230, 225, 0.72);
+}
+
+.df-battle-page
+.df-selected-card.is-usable
+.df-selected-card-empty {
+    color: #ead79d;
+}
+
+.df-battle-page
+.df-selected-card.is-usable
+.df-selected-card-empty::after {
+    content: "クリックで確定";
+    display: block;
+    margin-top: 8px;
+
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+
+    color: rgba(
+        240,
+        213,
+        139,
+        0.72
+    );
+}
+
+/* =========================================================
+   SELECTED DEFENSE CARDS
+========================================================= */
+
+.df-battle-page .df-selected-defense-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 8px;
+}
+
+.df-battle-page .df-selected-defense-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 12px;
+
+    border: 1px solid rgba(120, 170, 190, 0.35);
+    border-radius: 5px;
+
+    background:
+        rgba(30, 55, 65, 0.72);
+}
+
+.df-battle-page .df-selected-defense-item strong {
+    font-size: 0.9rem;
+    color: #e5eeee;
+}
+
+.df-battle-page .df-selected-defense-item span {
+    flex-shrink: 0;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    color: #9ed3e4;
+}
+
+
+/* 合計防御 */
+
+.df-battle-page .df-selected-defense-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    margin-top: 12px;
+    padding: 12px 14px;
+
+    border-top:
+        1px solid rgba(220, 200, 130, 0.4);
+
+    background:
+        rgba(16, 32, 36, 0.72);
+}
+
+.df-battle-page .df-selected-defense-total span {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+
+    color: rgba(220, 230, 225, 0.7);
+}
+
+.df-battle-page .df-selected-defense-total strong {
+    font-size: 1.8rem;
+    line-height: 1;
+
+    color: #f1d485;
+}
+
+/* =========================================================
+   SELECTED ATTACK CARDS
+========================================================= */
+
+.df-battle-page .df-selected-attack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 8px;
+}
+
+.df-battle-page .df-selected-attack-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 12px;
+
+    border: 1px solid rgba(190, 110, 90, 0.4);
+    border-radius: 5px;
+
+    background:
+        rgba(65, 30, 28, 0.72);
+}
+
+.df-battle-page .df-selected-attack-item strong {
+    font-size: 0.9rem;
+    color: #eeeeea;
+}
+
+.df-battle-page .df-selected-attack-item span {
+    flex-shrink: 0;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    color: #e9a18d;
+}
+
+
+/* 合計攻撃 */
+
+.df-battle-page .df-selected-attack-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    margin-top: 12px;
+    padding: 12px 14px;
+
+    border-top:
+        1px solid rgba(220, 180, 120, 0.45);
+
+    background:
+        rgba(45, 24, 22, 0.75);
+}
+
+.df-battle-page .df-selected-attack-total span {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+
+    color: rgba(230, 220, 210, 0.72);
+}
+
+.df-battle-page .df-selected-attack-total strong {
+    font-size: 1.8rem;
+    line-height: 1;
+
+    color: #eda88e;
+}
+
+/* =========================================================
+   TARGET SELECTOR
+========================================================= */
+
+.df-battle-page .df-target-selector {
+    width: 100%;
+    padding: 12px;
+
+    border:
+        1px solid rgba(
+            205,
+            182,
+            105,
+            0.35
+        );
+
+    border-radius: 6px;
+
+    background:
+        rgba(
+            13,
+            28,
+            30,
+            0.88
+        );
+}
+
+
+/* 見出し */
+
+.df-battle-page .df-target-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 10px;
+}
+
+
+.df-battle-page .df-target-heading > span {
+    font-size: 0.72rem;
+
+    letter-spacing: 0.14em;
+
+    color:
+        rgba(
+            220,
+            200,
+            125,
+            0.75
+        );
+}
+
+
+.df-battle-page .df-target-heading strong {
+    font-size: 0.8rem;
+
+    font-weight: 500;
+
+    color:
+        rgba(
+            225,
+            235,
+            230,
+            0.8
+        );
+}
+
+
+.df-battle-page #df-current-target-name {
+    font-weight: 700;
+
+    color: #e8cc78;
+}
+
+
+/* 敵一覧 */
+
+.df-battle-page .df-target-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+/* 敵 */
+
+.df-battle-page .df-target-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    padding: 10px 12px;
+
+    border:
+        1px solid
+        rgba(
+            130,
+            155,
+            150,
+            0.28
+        );
+
+    border-radius: 5px;
+
+    background:
+        rgba(
+            24,
+            43,
+            44,
+            0.82
+        );
+
+    color: #dce8e3;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+.df-battle-page .df-target-item:hover:not(:disabled) {
+    border-color:
+        rgba(
+            220,
+            195,
+            110,
+            0.65
+        );
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* 選択中 */
+
+.df-battle-page .df-target-item.is-selected {
+    border-color:
+        rgba(
+            235,
+            205,
+            105,
+            0.95
+        );
+
+    background:
+        rgba(
+            78,
+            65,
+            27,
+            0.66
+        );
+
+    box-shadow:
+        0 0 0 1px
+        rgba(
+            235,
+            205,
+            105,
+            0.16
+        ),
+        0 0 14px
+        rgba(
+            220,
+            185,
+            80,
+            0.12
+        );
+}
+
+
+.df-battle-page .df-target-item.is-selected::before {
+    content: "▶";
+
+    margin-right: 8px;
+
+    color: #e8cb72;
+}
+
+
+/* ステータス */
+
+.df-battle-page .df-target-stats {
+    display: flex;
+    gap: 10px;
+
+    font-size: 0.78rem;
+
+    color:
+        rgba(
+            215,
+            225,
+            220,
+            0.72
+        );
+}
+
+
+/* 撃破 */
+
+.df-battle-page .df-target-item.is-defeated {
+    opacity: 0.4;
+
+    cursor: default;
+}
