@@ -65,48 +65,92 @@
                     <strong>選択中カード</strong>
                 </div>
 
-                <div
-                    id="df-selected-card"
-                    class="df-selected-card"
-                >
-                    <div class="df-selected-card-empty">
-                        手札からカードを選択
-                    </div>
+               <div
+    id="df-selected-card"
+    class="df-selected-card"
+    role="button"
+    tabindex="0"
+    aria-disabled="true"
+>
+    <div class="df-selected-card-empty">
+        手札からカードを選択
+    </div>
 
-                    <div
-                        id="df-selected-card-content"
-                        class="df-selected-card-content"
-                        hidden
-                    >
-                        <div
-                            id="df-selected-card-icon"
-                            class="df-selected-card-icon"
-                        ></div>
+    <!-- 通常カード表示 -->
+    <div
+        id="df-selected-card-content"
+        class="df-selected-card-content"
+        hidden
+    >
+        <div
+            id="df-selected-card-icon"
+            class="df-selected-card-icon"
+        ></div>
 
-                        <div class="df-selected-card-info">
+        <div class="df-selected-card-info">
 
-                            <strong
-                                id="df-selected-card-name"
-                                class="df-selected-card-name"
-                            ></strong>
+            <strong
+                id="df-selected-card-name"
+                class="df-selected-card-name"
+            ></strong>
 
-                            <p
-                                id="df-selected-card-description"
-                                class="df-selected-card-description"
-                            ></p>
+            <p
+                id="df-selected-card-description"
+                class="df-selected-card-description"
+            ></p>
 
-                            <div class="df-selected-card-stats">
+            <div class="df-selected-card-stats">
 
-                                <span id="df-selected-card-type"></span>
+                <span id="df-selected-card-type"></span>
 
-                                <span id="df-selected-card-attribute"></span>
+                <span id="df-selected-card-attribute"></span>
 
-                                <span id="df-selected-card-cost"></span>
+                <span id="df-selected-card-cost"></span>
 
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 攻撃カード一覧 -->
+<div
+    id="df-selected-attack-list"
+    class="df-selected-attack-list"
+    hidden
+></div>
+
+<!-- 合計攻撃値 -->
+<div
+    id="df-selected-attack-total"
+    class="df-selected-attack-total"
+    hidden
+>
+    <span>合計攻撃</span>
+
+    <strong id="df-selected-attack-value">
+        0
+    </strong>
+</div>
+
+    <!-- 防御カード一覧 -->
+    <div
+        id="df-selected-defense-list"
+        class="df-selected-defense-list"
+        hidden
+    ></div>
+
+    <!-- 合計防御値 -->
+    <div
+        id="df-selected-defense-total"
+        class="df-selected-defense-total"
+        hidden
+    >
+        <span>合計防御</span>
+
+        <strong id="df-selected-defense-value">
+            0
+        </strong>
+    </div>
+</div>
+
             </section>
 
 
@@ -183,45 +227,32 @@
                 <!-- 防御選択 -->
 
                 <div
-                    id="df-defense-panel"
-                    class="df-defense-panel"
-                    hidden
-                >
-                    <div class="df-defense-heading">
-                        <span>DEFENSE</span>
-                        <strong>
-                            攻撃を受けている
-                        </strong>
-                    </div>
+    id="df-defense-panel"
+    class="df-defense-panel"
+    hidden
+>
+    <div class="df-defense-heading">
+        <span>DEFENSE</span>
+        <strong>
+            攻撃を受けている
+        </strong>
+    </div>
 
-                    <p>
-                        相手の攻撃
+    <p>
+        相手の攻撃
 
-                        <strong id="df-attack-power">
-                            0
-                        </strong>
+        <strong id="df-attack-power">
+            0
+        </strong>
 
-                        ダメージ
-                    </p>
+        ダメージ
+    </p>
 
-                    <div class="df-defense-actions">
-
-                        <button
-                            type="button"
-                            id="df-defend"
-                        >
-                            防御カードを使う
-                        </button>
-
-                        <button
-                            type="button"
-                            id="df-take-hit"
-                        >
-                            防御せず受ける
-                        </button>
-
-                    </div>
-                </div>
+    <p class="df-defense-guide">
+        防御カードを選択して左のカード欄をクリック。
+        何も選択しない場合はそのままダメージを受けます。
+    </p>
+</div>
 
 
                 <div
@@ -454,14 +485,6 @@
 
         <section class="df-main-actions">
 
-            <button
-                type="button"
-                id="df-use-card"
-                class="df-main-action-button"
-                disabled
-            >
-                カードを使う
-            </button>
 
             <button
                 type="button"

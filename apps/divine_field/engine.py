@@ -890,6 +890,7 @@ def play_card(
     state,
     side,
     uid,
+    target_id=None,
 ):
 
     expected_phase = (
@@ -1020,10 +1021,11 @@ def play_card(
     ):
 
         create_attack(
-            state,
-            side,
-            card,
-        )
+    state,
+    side,
+    card,
+    target_id=target_id,
+)
 
         return True
     # ------------------------------
@@ -1166,6 +1168,7 @@ def create_attack(
     state,
     side,
     card,
+    target_id=None,
 ):
 
     defender = (
@@ -1174,6 +1177,24 @@ def create_attack(
         else "player"
     )
 
+    # ---------------------------------------------------------
+    # 攻撃対象
+    # ---------------------------------------------------------
+
+    if side == "player":
+
+        # 現時点ではCPUは1体のみ。
+        # 将来 cpu_2, cpu_3 などに拡張する。
+        if target_id is None:
+            target_id = "cpu"
+
+        if target_id != "cpu":
+            return False
+
+    else:
+
+        # CPUの攻撃対象は現在プレイヤー固定
+        target_id = "player"
 
     damage = card.get(
         "attack",
@@ -1295,6 +1316,9 @@ def create_attack(
 
         "defender":
             defender,
+
+        "target_id":
+            target_id,
 
         "damage":
             damage,
@@ -3470,6 +3494,29 @@ def public_state(state):
 
         "cpu_mp":
             state["cpu_mp"],
+
+            "opponents": [
+    {
+        "id": "cpu",
+        "name": "CPU",
+
+        "hp":
+            state["cpu_hp"],
+
+        "mp":
+            state["cpu_mp"],
+
+        "hand_count":
+            len(
+                state[
+                    "cpu_hand"
+                ]
+            ),
+
+        "alive":
+            state["cpu_hp"] > 0,
+    },
+],
 
         "hand":
             hand,

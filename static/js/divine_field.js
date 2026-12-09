@@ -5,8 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!app || !initialElement) return;
 
     let state = JSON.parse(initialElement.textContent);
-    let selectedCardUid = null;
-    let selectedDefense = new Set();
+
+let selectedCardUid = null;
+
+// 将来の「＋ダメージ」カードを複数選択するため
+let selectedAttackModifiers = new Set();
+
+let selectedDefense = new Set();
+let selectedTargetId = null;
     let requestInProgress = false;
     let autoAdvanceTimer = null;
     let lastGuardianSkillEventId = null;
@@ -17,6 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const elements = {
         playerHp: document.querySelector("#df-player-hp"),
         playerMp: document.querySelector("#df-player-mp"),
+        combatStatus:
+    document.querySelector(".df-combat-status"),
         cpuHp: document.querySelector("#df-cpu-hp"),
         cpuMp: document.querySelector("#df-cpu-mp"),
         cpuHand: document.querySelector("#df-cpu-hand"),
@@ -26,16 +34,37 @@ document.addEventListener("DOMContentLoaded", () => {
         hand: document.querySelector("#df-hand"),
         log: document.querySelector("#df-log"),
         status: document.querySelector("#df-status-message"),
+        selectedCard: document.querySelector("#df-selected-card"),
+        selectedCardContent: document.querySelector("#df-selected-card-content"),
+        selectedCardIcon: document.querySelector("#df-selected-card-icon"),
+        selectedCardName: document.querySelector("#df-selected-card-name"),
+        selectedCardDescription: document.querySelector("#df-selected-card-description"),
+        selectedCardType: document.querySelector("#df-selected-card-type"),
+        selectedCardAttribute: document.querySelector("#df-selected-card-attribute"),
+        selectedCardCost: document.querySelector("#df-selected-card-cost"),
         guardianSkillEffect: document.querySelector("#df-guardian-skill-effect"),
-guardianSkillSide: document.querySelector("#df-guardian-skill-side"),
-guardianSkillName: document.querySelector("#df-guardian-skill-name"),
-guardianSkillGuardian: document.querySelector("#df-guardian-skill-guardian"),
-        useCard: document.querySelector("#df-use-card"),
+        guardianSkillSide: document.querySelector("#df-guardian-skill-side"),
+        guardianSkillName: document.querySelector("#df-guardian-skill-name"),
+        guardianSkillGuardian: document.querySelector("#df-guardian-skill-guardian"),
+        selectedDefenseList:
+    document.querySelector("#df-selected-defense-list"),
+selectedAttackList:
+    document.querySelector("#df-selected-attack-list"),
+
+selectedAttackTotal:
+    document.querySelector("#df-selected-attack-total"),
+
+selectedAttackValue:
+    document.querySelector("#df-selected-attack-value"),
+selectedDefenseTotal:
+    document.querySelector("#df-selected-defense-total"),
+
+selectedDefenseValue:
+    document.querySelector("#df-selected-defense-value"),
+
         pray: document.querySelector("#df-pray"),
         defensePanel: document.querySelector("#df-defense-panel"),
         attackPower: document.querySelector("#df-attack-power"),
-        defend: document.querySelector("#df-defend"),
-        takeHit: document.querySelector("#df-take-hit"),
         result: document.querySelector("#df-result"),
         advance: document.querySelector("#df-advance"),
         actionCard: document.querySelector("#df-action-card"),
@@ -45,33 +74,152 @@ guardianSkillGuardian: document.querySelector("#df-guardian-skill-guardian"),
         actionCardStats: document.querySelector("#df-action-card-stats"),
         reset: document.querySelector("#df-reset"),
     };
+// =========================================================
+// ターゲット選択UI作成
+// =========================================================
 
-    function setupGuardianToggle(element) {
-    if (!element) return;
+function setupTargetUi() {
 
-    element.addEventListener("click", () => {
-        const details = element.querySelector(
-            ".df-guardian-details"
+    if (!elements.combatStatus) {
+        return;
+    }
+
+
+    let selector =
+        document.querySelector(
+            "#df-target-selector"
         );
 
-        if (!details) return;
 
-        details.hidden = !details.hidden;
+    /*
+     * HTMLに存在しなければ
+     * JSで自動生成
+     */
+    if (!selector) {
 
-        element.classList.toggle(
-            "is-open",
-            !details.hidden
+        selector =
+            document.createElement("section");
+
+        selector.id =
+            "df-target-selector";
+
+        selector.className =
+            "df-target-selector";
+
+
+        const heading =
+            document.createElement("div");
+
+        heading.className =
+            "df-target-heading";
+
+
+        const label =
+            document.createElement("span");
+
+        label.textContent =
+            "TARGET";
+
+
+        const current =
+            document.createElement("strong");
+
+        current.append(
+            "現在の対象："
         );
-    });
+
+
+        const currentName =
+            document.createElement("span");
+
+        currentName.id =
+            "df-current-target-name";
+
+        currentName.textContent =
+            "-";
+
+
+        current.append(
+            currentName
+        );
+
+
+        heading.append(
+            label,
+            current
+        );
+
+
+        const list =
+            document.createElement("div");
+
+        list.id =
+            "df-target-list";
+
+        list.className =
+            "df-target-list";
+
+
+        selector.append(
+            heading,
+            list
+        );
+
+
+        /*
+         * CPUステータスより上に表示
+         */
+        elements.combatStatus.prepend(
+            selector
+        );
+    }
+
+
+    /*
+     * 作成したDOMをelementsに登録
+     */
+    elements.targetSelector =
+        selector;
+
+    elements.targetList =
+        selector.querySelector(
+            "#df-target-list"
+        );
+
+    elements.currentTargetName =
+        selector.querySelector(
+            "#df-current-target-name"
+        );
 }
 
-setupGuardianToggle(
-    elements.playerGuardian
-);
 
-setupGuardianToggle(
-    elements.cpuGuardian
-);
+setupTargetUi();
+    function setupGuardianToggle(element) {
+        if (!element) return;
+
+        element.addEventListener("click", () => {
+            const details = element.querySelector(
+                ".df-guardian-details"
+            );
+
+            if (!details) return;
+
+            details.hidden = !details.hidden;
+
+            element.classList.toggle(
+                "is-open",
+                !details.hidden
+            );
+        });
+    }
+
+    setupGuardianToggle(
+        elements.playerGuardian
+    );
+
+    setupGuardianToggle(
+        elements.cpuGuardian
+    );
 
     async function post(url, body = {}) {
         if (requestInProgress) return null;
@@ -109,172 +257,411 @@ setupGuardianToggle(
     function setText(element, value) {
         if (element) element.textContent = value ?? "";
     }
-function renderGuardian(element, guardian) {
-    if (!element) return;
+    function ensureTargetSelection() {
+    const opponents =
+        state.opponents || [];
 
-    const title = element.querySelector(".df-guardian-title");
-    const attribute = element.querySelector(".df-guardian-attribute");
-    const details = element.querySelector(".df-guardian-details");
-    const passiveName = element.querySelector(".df-guardian-passive-name");
-    const passiveDescription = element.querySelector(
-        ".df-guardian-passive-description"
-    );
-    const skillList = element.querySelector(
-        ".df-guardian-skill-list"
-    );
+    const aliveOpponents =
+        opponents.filter(
+            (opponent) =>
+                opponent.alive !== false
+        );
 
-    if (!guardian) {
-        setText(title, "守護神なし");
-        setText(attribute, "-");
 
-        if (details) {
-            details.hidden = true;
-        }
-
-        element.dataset.attribute = "none";
+    /*
+     * 敵がいない
+     */
+    if (aliveOpponents.length === 0) {
+        selectedTargetId = null;
         return;
     }
 
-    setText(
-        title,
-        guardian.name
-    );
 
-    setText(
-        attribute,
-        guardian.attribute?.toUpperCase() || "NEUTRAL"
-    );
+    /*
+     * 現在のターゲットがまだ生きているか
+     */
+    const targetExists =
+        aliveOpponents.some(
+            (opponent) =>
+                opponent.id === selectedTargetId
+        );
 
-   if (
-    details
-    && !element.classList.contains("is-open")
-) {
-    details.hidden = true;
-}
 
-    setText(
-        passiveName,
-        guardian.passive?.name || "-"
-    );
-
-    setText(
-        passiveDescription,
-        guardian.passive?.description || ""
-    );
-
-    if (skillList) {
-        skillList.replaceChildren();
-
-        (guardian.personal_skills || []).forEach((skill) => {
-            const item = document.createElement("div");
-            item.className = "df-guardian-skill-item";
-
-            const name = document.createElement("strong");
-            name.textContent = skill.name;
-
-            const description = document.createElement("p");
-            description.textContent = skill.description || "";
-
-            item.append(
-                name,
-                description
-            );
-
-            skillList.append(item);
-        });
+    /*
+     * 初期状態または対象撃破時
+     */
+    if (!targetExists) {
+        selectedTargetId =
+            aliveOpponents[0].id;
     }
-
-    element.dataset.attribute =
-        guardian.attribute || "neutral";
 }
 
-function renderGuardianSkillEffect() {
-    const event = state.guardian_skill_event;
+// =========================================================
+// ターゲット表示
+// =========================================================
+
+function renderTargets() {
 
     if (
-        !event
-        || event.id === lastGuardianSkillEventId
+        !elements.targetSelector ||
+        !elements.targetList
     ) {
         return;
     }
 
-    lastGuardianSkillEventId = event.id;
 
-    const effect = elements.guardianSkillEffect;
+    const opponents =
+        state.opponents || [];
 
-    if (!effect) return;
 
-    clearTimeout(
-        guardianSkillTimer
-    );
+    /*
+     * 一旦中身を消す
+     */
+    elements.targetList.replaceChildren();
 
-    effect.hidden = false;
 
-    effect.dataset.attribute =
-        event.attribute || "neutral";
+    /*
+     * 敵がいない場合
+     */
+    if (
+        opponents.length === 0
+    ) {
 
-    effect.dataset.side =
-        event.side || "player";
+        elements.targetSelector.hidden =
+            true;
 
-        effect.dataset.guardianId =
-    event.guardian_id || "";
+        setText(
+            elements.currentTargetName,
+            "-"
+        );
 
-    setText(
-        elements.guardianSkillSide,
-        event.side === "player"
-            ? "PLAYER GUARDIAN"
-            : "ENEMY GUARDIAN"
-    );
+        return;
+    }
 
-    setText(
-        elements.guardianSkillName,
-        event.skill_name
-    );
 
-    setText(
-        elements.guardianSkillGuardian,
-        event.guardian_name
-    );
+    elements.targetSelector.hidden =
+        false;
 
-    effect.classList.remove(
-        "is-active"
-    );
 
-    void effect.offsetWidth;
+    /*
+     * 選択状態を保証
+     */
+    ensureTargetSelection();
 
-    effect.classList.add(
-        "is-active"
-    );
 
-    guardianSkillTimer = setTimeout(
-        () => {
-            effect.classList.remove(
-                "is-active"
+    opponents.forEach(
+        (opponent) => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.className =
+                "df-target-item";
+
+
+            /*
+             * 倒された敵
+             */
+            if (
+                opponent.alive === false
+            ) {
+
+                button.classList.add(
+                    "is-defeated"
+                );
+
+                button.disabled =
+                    true;
+            }
+
+
+            /*
+             * 現在選択中
+             */
+            if (
+                opponent.id ===
+                selectedTargetId
+            ) {
+
+                button.classList.add(
+                    "is-selected"
+                );
+            }
+
+
+            /*
+             * 名前
+             */
+            const name =
+                document.createElement(
+                    "strong"
+                );
+
+            name.textContent =
+                opponent.name ||
+                "ENEMY";
+
+
+            /*
+             * ステータス
+             */
+            const stats =
+                document.createElement(
+                    "div"
+                );
+
+            stats.className =
+                "df-target-stats";
+
+
+            const hp =
+                document.createElement(
+                    "span"
+                );
+
+            hp.textContent =
+                `HP ${opponent.hp ?? 0}`;
+
+
+            const mp =
+                document.createElement(
+                    "span"
+                );
+
+            mp.textContent =
+                `MP ${opponent.mp ?? 0}`;
+
+
+            stats.append(
+                hp,
+                mp
             );
 
-            effect.hidden = true;
-        },
-        1800
+
+            button.append(
+                name,
+                stats
+            );
+
+
+            /*
+             * 敵選択
+             */
+            button.addEventListener(
+                "click",
+                () => {
+
+                    if (
+                        requestInProgress ||
+                        opponent.alive === false
+                    ) {
+                        return;
+                    }
+
+
+                    selectedTargetId =
+                        opponent.id;
+
+
+                    renderTargets();
+                }
+            );
+
+
+            elements.targetList.appendChild(
+                button
+            );
+        }
+    );
+
+
+    /*
+     * 現在の対象名
+     */
+    const currentTarget =
+        opponents.find(
+            (opponent) =>
+                opponent.id ===
+                selectedTargetId
+        );
+
+
+    setText(
+        elements.currentTargetName,
+        currentTarget?.name || "-"
     );
 }
+    function renderGuardian(element, guardian) {
+        if (!element) return;
+
+        const title = element.querySelector(".df-guardian-title");
+        const attribute = element.querySelector(".df-guardian-attribute");
+        const details = element.querySelector(".df-guardian-details");
+        const passiveName = element.querySelector(".df-guardian-passive-name");
+        const passiveDescription = element.querySelector(
+            ".df-guardian-passive-description"
+        );
+        const skillList = element.querySelector(
+            ".df-guardian-skill-list"
+        );
+
+        if (!guardian) {
+            setText(title, "守護神なし");
+            setText(attribute, "-");
+
+            if (details) {
+                details.hidden = true;
+            }
+
+            element.dataset.attribute = "none";
+            return;
+        }
+
+        setText(
+            title,
+            guardian.name
+        );
+
+        setText(
+            attribute,
+            guardian.attribute?.toUpperCase() || "NEUTRAL"
+        );
+
+        if (
+            details
+            && !element.classList.contains("is-open")
+        ) {
+            details.hidden = true;
+        }
+
+        setText(
+            passiveName,
+            guardian.passive?.name || "-"
+        );
+
+        setText(
+            passiveDescription,
+            guardian.passive?.description || ""
+        );
+
+        if (skillList) {
+            skillList.replaceChildren();
+
+            (guardian.personal_skills || []).forEach((skill) => {
+                const item = document.createElement("div");
+                item.className = "df-guardian-skill-item";
+
+                const name = document.createElement("strong");
+                name.textContent = skill.name;
+
+                const description = document.createElement("p");
+                description.textContent = skill.description || "";
+
+                item.append(
+                    name,
+                    description
+                );
+
+                skillList.append(item);
+            });
+        }
+
+        element.dataset.attribute =
+            guardian.attribute || "neutral";
+    }
+
+    function renderGuardianSkillEffect() {
+        const event = state.guardian_skill_event;
+
+        if (
+            !event
+            || event.id === lastGuardianSkillEventId
+        ) {
+            return;
+        }
+
+        lastGuardianSkillEventId = event.id;
+
+        const effect = elements.guardianSkillEffect;
+
+        if (!effect) return;
+
+        clearTimeout(
+            guardianSkillTimer
+        );
+
+        effect.hidden = false;
+
+        effect.dataset.attribute =
+            event.attribute || "neutral";
+
+        effect.dataset.side =
+            event.side || "player";
+
+        effect.dataset.guardianId =
+            event.guardian_id || "";
+
+        setText(
+            elements.guardianSkillSide,
+            event.side === "player"
+                ? "PLAYER GUARDIAN"
+                : "ENEMY GUARDIAN"
+        );
+
+        setText(
+            elements.guardianSkillName,
+            event.skill_name
+        );
+
+        setText(
+            elements.guardianSkillGuardian,
+            event.guardian_name
+        );
+
+        effect.classList.remove(
+            "is-active"
+        );
+
+        void effect.offsetWidth;
+
+        effect.classList.add(
+            "is-active"
+        );
+
+        guardianSkillTimer = setTimeout(
+            () => {
+                effect.classList.remove(
+                    "is-active"
+                );
+
+                effect.hidden = true;
+            },
+            1800
+        );
+    }
     function renderResources() {
-    setText(elements.playerHp, state.player_hp);
-    setText(elements.playerMp, state.player_mp);
-    setText(elements.cpuHp, state.cpu_hp);
-    setText(elements.cpuMp, state.cpu_mp);
-    setText(elements.cpuHand, state.cpu_hand_count);
-    setText(elements.turnNumber, state.turn_number);
+        setText(elements.playerHp, state.player_hp);
+        setText(elements.playerMp, state.player_mp);
+        setText(elements.cpuHp, state.cpu_hp);
+        setText(elements.cpuMp, state.cpu_mp);
+        setText(elements.cpuHand, state.cpu_hand_count);
+        setText(elements.turnNumber, state.turn_number);
 
-    renderGuardian(
-        elements.playerGuardian,
-        state.player_guardian
-    );
+        renderGuardian(
+            elements.playerGuardian,
+            state.player_guardian
+        );
 
-    renderGuardian(
-        elements.cpuGuardian,
-        state.cpu_guardian
-    );
-}
+        renderGuardian(
+            elements.cpuGuardian,
+            state.cpu_guardian
+        );
+    }
 
     function renderHand() {
         if (!elements.hand) return;
@@ -287,12 +674,15 @@ function renderGuardianSkillEffect() {
             button.className = "df-card";
 
             if (card.blocked_by_black_eclipse) {
-    button.classList.add("black-eclipse");
-}
-
-            if (selectedCardUid === card.uid) {
-                button.classList.add("selected");
+                button.classList.add("black-eclipse");
             }
+
+            if (
+    selectedCardUid === card.uid ||
+    selectedAttackModifiers.has(card.uid)
+) {
+    button.classList.add("selected");
+}
 
             if (selectedDefense.has(card.uid)) {
                 button.classList.add("selected-defense");
@@ -336,11 +726,53 @@ function renderGuardianSkillEffect() {
                 if (requestInProgress) return;
 
                 if (canSelectForTurn) {
-                    selectedCardUid =
-                        selectedCardUid === card.uid ? null : card.uid;
-                    render();
-                    return;
-                }
+
+    /*
+     * 将来追加する
+     * 「＋ダメージカード」判定
+     */
+    const isAttackModifier =
+        card.is_attack_modifier === true ||
+        card.card_type === "attack_modifier" ||
+        Number(card.attack_bonus || 0) > 0;
+
+
+    /*
+     * ＋ダメージカード
+     * 複数選択可能
+     */
+    if (isAttackModifier) {
+
+        if (selectedAttackModifiers.has(card.uid)) {
+            selectedAttackModifiers.delete(card.uid);
+        } else {
+            selectedAttackModifiers.add(card.uid);
+        }
+
+        render();
+        return;
+    }
+
+
+    /*
+     * 通常カード
+     * 今まで通り1枚
+     */
+    if (selectedCardUid === card.uid) {
+
+        selectedCardUid = null;
+
+        // 主攻撃を解除したら補助も解除
+        selectedAttackModifiers.clear();
+
+    } else {
+
+        selectedCardUid = card.uid;
+    }
+
+    render();
+    return;
+}
 
                 if (canSelectForDefense) {
                     if (selectedDefense.has(card.uid)) {
@@ -351,22 +783,470 @@ function renderGuardianSkillEffect() {
                     render();
                 }
             });
-if (card.blocked_by_black_eclipse) {
-    const eclipseLabel =
-        document.createElement("span");
+            if (card.blocked_by_black_eclipse) {
+                const eclipseLabel =
+                    document.createElement("span");
 
-    eclipseLabel.className =
-        "df-black-eclipse-label";
+                eclipseLabel.className =
+                    "df-black-eclipse-label";
 
-    eclipseLabel.textContent =
-        "黒蝕・使用不能";
+                eclipseLabel.textContent =
+                    "黒蝕・使用不能";
 
-    button.append(eclipseLabel);
-}
+                button.append(eclipseLabel);
+            }
             elements.hand.appendChild(button);
         });
     }
 
+    function renderSelectedCard() {
+    if (!elements.selectedCard) return;
+
+    const empty =
+        elements.selectedCard.querySelector(
+            ".df-selected-card-empty"
+        );
+
+    const hand = state.hand || [];
+
+    const isDefensePhase =
+        state.phase === "player_defense";
+
+
+    /*
+     * =====================================================
+     * 防御フェーズ
+     * =====================================================
+     */
+    if (isDefensePhase) {
+
+        const selectedCards =
+            hand.filter(
+                (card) =>
+                    selectedDefense.has(card.uid)
+            );
+
+
+        /*
+         * 通常カード表示は隠す
+         */
+        if (elements.selectedCardContent) {
+            elements.selectedCardContent.hidden = true;
+        }
+
+
+        /*
+         * 防御カード一覧初期化
+         */
+        if (elements.selectedDefenseList) {
+            elements.selectedDefenseList.replaceChildren();
+        }
+
+
+        /*
+         * 防御カード未選択
+         */
+        if (selectedCards.length === 0) {
+
+            if (empty) {
+                empty.hidden = false;
+                empty.textContent =
+                    "防御カードを使わず、そのまま受ける";
+            }
+
+            if (elements.selectedDefenseList) {
+                elements.selectedDefenseList.hidden = true;
+            }
+
+            if (elements.selectedDefenseTotal) {
+                elements.selectedDefenseTotal.hidden = true;
+            }
+
+            if (elements.selectedAttackList) {
+    elements.selectedAttackList.hidden = true;
+    elements.selectedAttackList.replaceChildren();
+}
+
+if (elements.selectedAttackTotal) {
+    elements.selectedAttackTotal.hidden = true;
+}
+
+setText(
+    elements.selectedAttackValue,
+    "0"
+);
+
+            setText(
+                elements.selectedDefenseValue,
+                "0"
+            );
+
+            elements.selectedCard.dataset.attribute =
+                "neutral";
+
+            return;
+        }
+
+
+        /*
+         * 防御カード選択済み
+         */
+
+        if (empty) {
+            empty.hidden = true;
+        }
+
+        if (elements.selectedDefenseList) {
+            elements.selectedDefenseList.hidden = false;
+        }
+
+        let totalDefense = 0;
+
+
+        selectedCards.forEach((card) => {
+
+            totalDefense +=
+                Number(card.defense || 0);
+
+
+            const item =
+                document.createElement("div");
+
+            item.className =
+                "df-selected-defense-item";
+
+
+            const name =
+                document.createElement("strong");
+
+            name.textContent =
+                card.name || "防御カード";
+
+
+            const value =
+                document.createElement("span");
+
+            value.textContent =
+                `防御 ${card.defense || 0}`;
+
+
+            item.append(
+                name,
+                value
+            );
+
+
+            elements.selectedDefenseList?.appendChild(
+                item
+            );
+        });
+
+
+        /*
+         * 合計防御値
+         */
+        if (elements.selectedDefenseTotal) {
+            elements.selectedDefenseTotal.hidden = false;
+        }
+
+        setText(
+            elements.selectedDefenseValue,
+            totalDefense
+        );
+
+
+        elements.selectedCard.dataset.attribute =
+            "defense";
+
+        return;
+    }
+
+
+    /*
+     * =====================================================
+     * 通常フェーズ
+     * =====================================================
+     */
+
+    if (elements.selectedDefenseList) {
+        elements.selectedDefenseList.hidden = true;
+        elements.selectedDefenseList.replaceChildren();
+    }
+
+    if (elements.selectedDefenseTotal) {
+        elements.selectedDefenseTotal.hidden = true;
+    }
+
+/*
+ * 攻撃カード一覧を初期化
+ */
+if (elements.selectedAttackList) {
+    elements.selectedAttackList.replaceChildren();
+}
+
+if (elements.selectedAttackTotal) {
+    elements.selectedAttackTotal.hidden = true;
+}
+
+
+/*
+ * 選択中の主カード
+ */
+const mainCard =
+    hand.find(
+        (item) =>
+            item.uid === selectedCardUid
+    );
+
+
+/*
+ * 選択中の＋ダメージカード
+ */
+const modifierCards =
+    hand.filter(
+        (item) =>
+            selectedAttackModifiers.has(item.uid)
+    );
+
+
+/*
+ * 主カードが攻撃カードなら
+ * 攻撃一覧表示を使う
+ */
+if (
+    mainCard &&
+    Number(mainCard.attack || 0) > 0
+) {
+
+    if (empty) {
+        empty.hidden = true;
+    }
+
+    if (elements.selectedCardContent) {
+        elements.selectedCardContent.hidden = true;
+    }
+
+    if (elements.selectedAttackList) {
+        elements.selectedAttackList.hidden = false;
+    }
+
+
+    const attackCards = [
+        mainCard,
+        ...modifierCards,
+    ];
+
+    let totalAttack = 0;
+
+
+    attackCards.forEach((attackCard) => {
+
+        const attack =
+            Number(attackCard.attack || 0);
+
+        const bonus =
+            Number(attackCard.attack_bonus || 0);
+
+        const value =
+            attack + bonus;
+
+        totalAttack += value;
+
+
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "df-selected-attack-item";
+
+
+        const name =
+            document.createElement("strong");
+
+        name.textContent =
+            attackCard.name || "攻撃カード";
+
+
+        const stat =
+            document.createElement("span");
+
+
+        if (bonus > 0 && attack === 0) {
+
+            stat.textContent =
+                `＋${bonus}`;
+
+        } else {
+
+            stat.textContent =
+                `攻撃 ${value}`;
+        }
+
+
+        item.append(
+            name,
+            stat
+        );
+
+
+        elements.selectedAttackList?.appendChild(
+            item
+        );
+    });
+
+
+    if (elements.selectedAttackTotal) {
+        elements.selectedAttackTotal.hidden = false;
+    }
+
+    setText(
+        elements.selectedAttackValue,
+        totalAttack
+    );
+
+
+    elements.selectedCard.dataset.attribute =
+        mainCard.attribute ||
+        mainCard.element ||
+        "neutral";
+
+    return;
+}
+    const card = mainCard;
+
+
+    /*
+     * カード未選択
+     */
+    if (!card) {
+
+        if (empty) {
+            empty.hidden = false;
+            empty.textContent =
+                "手札からカードを選択";
+        }
+
+        if (elements.selectedCardContent) {
+            elements.selectedCardContent.hidden = true;
+        }
+
+        setText(
+            elements.selectedCardIcon,
+            ""
+        );
+
+        setText(
+            elements.selectedCardName,
+            ""
+        );
+
+        setText(
+            elements.selectedCardDescription,
+            ""
+        );
+
+        setText(
+            elements.selectedCardType,
+            ""
+        );
+
+        setText(
+            elements.selectedCardAttribute,
+            ""
+        );
+
+        setText(
+            elements.selectedCardCost,
+            ""
+        );
+
+        elements.selectedCard.dataset.attribute =
+            "neutral";
+
+        return;
+    }
+
+
+    /*
+     * 通常カード表示
+     */
+
+    if (empty) {
+        empty.hidden = true;
+    }
+
+    if (elements.selectedCardContent) {
+        elements.selectedCardContent.hidden = false;
+    }
+
+
+    let icon = "◆";
+
+    if (card.attack) {
+        icon = "⚔";
+    } else if (card.defense) {
+        icon = "⬢";
+    } else if (
+        card.heal ||
+        card.hp_restore ||
+        card.mp_restore
+    ) {
+        icon = "✦";
+    }
+
+
+    setText(
+        elements.selectedCardIcon,
+        icon
+    );
+
+    setText(
+        elements.selectedCardName,
+        card.name || "カード"
+    );
+
+    setText(
+        elements.selectedCardDescription,
+        card.description || ""
+    );
+
+
+    const type =
+        card.type ||
+        card.card_type ||
+        card.rarity ||
+        "CARD";
+
+    setText(
+        elements.selectedCardType,
+        String(type).toUpperCase()
+    );
+
+
+    const attribute =
+        card.attribute ||
+        card.element ||
+        "";
+
+    setText(
+        elements.selectedCardAttribute,
+        attribute
+            ? String(attribute).toUpperCase()
+            : "NEUTRAL"
+    );
+
+
+    setText(
+        elements.selectedCardCost,
+        card.mp_cost
+            ? `MP ${card.mp_cost}`
+            : "MP 0"
+    );
+
+
+    elements.selectedCard.dataset.attribute =
+        attribute || "neutral";
+}
     function renderActionCard() {
         const action = state.last_action;
 
@@ -421,21 +1301,49 @@ if (card.blocked_by_black_eclipse) {
             player_action: "あなたがカードを使用しました。",
             cpu_defense: "CPUが防御を考えています。",
             cpu_action: "CPUがカードを使用しました。",
-            player_defense: "防御カードを選ぶか、そのまま受けてください。",
+            player_defense:
+    "防御カードを選択し、左のカード欄をクリックしてください。何も選ばずクリックするとそのまま攻撃を受けます。",
             turn_result: "このターンの行動が終わりました。",
             finished: "対戦終了",
         };
 
         setText(elements.status, messages[phase] || "戦闘中");
 
-        elements.useCard.disabled =
-            requestInProgress ||
-            phase !== "player_turn" ||
-            !selectedCardUid;
+        const canUseSelectedCard =
+    !requestInProgress &&
+    (
+        (
+            phase === "player_turn" &&
+            Boolean(selectedCardUid)
+        )
+        ||
+        phase === "player_defense"
+    );
 
-        elements.pray.disabled =
-            requestInProgress ||
-            phase !== "player_turn";
+if (elements.selectedCard) {
+    elements.selectedCard.classList.toggle(
+        "is-usable",
+        canUseSelectedCard
+    );
+
+    elements.selectedCard.setAttribute(
+        "aria-disabled",
+        canUseSelectedCard ? "false" : "true"
+    );
+}
+
+
+const hasUsableAttackCard =
+    (state.hand || []).some(
+        (card) =>
+            Number(card.attack || 0) > 0 &&
+            card.usable
+    );
+
+elements.pray.disabled =
+    requestInProgress ||
+    phase !== "player_turn" ||
+    hasUsableAttackCard;
 
         elements.defensePanel.hidden = phase !== "player_defense";
 
@@ -443,7 +1351,7 @@ if (card.blocked_by_black_eclipse) {
             setText(elements.attackPower, state.pending_attack.damage);
         }
 
-                // プレイヤーの防御判断以外は、少し間を置いて自動進行
+        // プレイヤーの防御判断以外は、少し間を置いて自動進行
         const autoAdvancePhases = [
             "cpu_turn",
             "player_action",
@@ -499,51 +1407,117 @@ if (card.blocked_by_black_eclipse) {
             setText(elements.result, labels[state.winner] || "DRAW / 引き分け");
         }
 
-        elements.defend.disabled = requestInProgress;
-        elements.takeHit.disabled = requestInProgress;
     }
 
     function render() {
-        renderResources();
-        renderGuardianSkillEffect();
-        renderHand();
-        renderActionCard();
-        renderLog();
-        renderPhase();
-    }
+
+    ensureTargetSelection();
+
+    renderResources();
+
+    renderTargets();
+
+    renderGuardianSkillEffect();
+
+    renderHand();
+
+    renderSelectedCard();
+
+    renderActionCard();
+
+    renderLog();
+
+    renderPhase();
+}
 
     async function applyResponse(promise) {
         const data = await promise;
         if (!data) return;
 
         selectedCardUid = null;
-        selectedDefense.clear();
-        state = data.state;
+
+selectedAttackModifiers.clear();
+
+selectedDefense.clear();
+
+state = data.state;
         render();
     }
 
-    elements.useCard.addEventListener("click", () => {
+    function useSelectedCard() {
+    if (requestInProgress) return;
+
+
+    /*
+     * 通常カード使用
+     */
+    if (state.phase === "player_turn") {
+
         if (!selectedCardUid) return;
 
-        applyResponse(post(app.dataset.cardUrl, {
-            card_uid: selectedCardUid,
-        }));
-    });
+        applyResponse(
+            post(
+    app.dataset.cardUrl,
+    {
+        card_uid:
+            selectedCardUid,
+
+        modifier_uids:
+            [...selectedAttackModifiers],
+
+        target_id:
+            selectedTargetId,
+    }
+)
+        );
+
+        return;
+    }
+
+
+    /*
+     * 防御
+     *
+     * selectedDefense が空なら
+     * 「そのまま受ける」になる。
+     */
+    if (state.phase === "player_defense") {
+
+        applyResponse(
+            post(
+                app.dataset.defendUrl,
+                {
+                    card_uids:
+                        [...selectedDefense],
+                }
+            )
+        );
+    }
+}
+
+elements.selectedCard?.addEventListener(
+    "click",
+    useSelectedCard
+);
+
+
+elements.selectedCard?.addEventListener(
+    "keydown",
+    (event) => {
+        if (
+            event.key !== "Enter" &&
+            event.key !== " "
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        useSelectedCard();
+    }
+);
 
     elements.pray.addEventListener("click", () => {
         applyResponse(post(app.dataset.prayUrl));
-    });
-
-    elements.defend.addEventListener("click", () => {
-        applyResponse(post(app.dataset.defendUrl, {
-            card_uids: [...selectedDefense],
-        }));
-    });
-
-    elements.takeHit.addEventListener("click", () => {
-        applyResponse(post(app.dataset.defendUrl, {
-            card_uids: [],
-        }));
     });
 
 
