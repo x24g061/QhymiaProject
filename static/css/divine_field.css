@@ -4518,3 +4518,80 @@ body:has(.df-battle-page) main {
 
     cursor: default;
 }
+
+.df-battle-page .df-status-effects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 8px;
+}
+
+
+.df-battle-page .df-status-effect {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 28px;
+
+    padding: 4px 9px;
+
+    border-radius: 4px;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    letter-spacing: 0.03em;
+}
+
+
+.df-battle-page .df-status-effect.negative {
+    border:
+        1px solid rgba(
+            195,
+            90,
+            105,
+            0.55
+        );
+
+    background:
+        rgba(
+            90,
+            32,
+            42,
+            0.62
+        );
+
+    color:
+        #efb2bb;
+}
+
+
+.df-battle-page .df-status-effect.positive {
+    border:
+        1px solid rgba(
+            95,
+            165,
+            145,
+            0.5
+        );
+
+    background:
+        rgba(
+            31,
+            78,
+            68,
+            0.62
+        );
+
+    color:
+        #afe1d1;
+}
+
+.df-battle-page
+.df-status-values
+.df-status-effects {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 2px;
+}

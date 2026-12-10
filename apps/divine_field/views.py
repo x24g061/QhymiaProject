@@ -270,13 +270,21 @@ def advance_action(request):
             "リクエストが正しくありません。"
         )
 
-    expected_phase = data.get("phase")
-    expected_turn = data.get("turn_number")
+    expected_phase = data.get(
+        "phase"
+    )
+
+    expected_turn = data.get(
+        "turn_number"
+    )
 
     # 古い画面からの進行要求を防止
     if (
-        expected_phase != state["phase"]
-        or expected_turn != state["turn_number"]
+        expected_phase
+        != state["phase"]
+        or
+        expected_turn
+        != state["turn_number"]
     ):
         return error_response(
             "戦闘状態が更新されています。",
@@ -285,8 +293,30 @@ def advance_action(request):
 
     # 戦闘を1段階だけ進める
     if not advance_battle(state):
+
+        print(
+            "[DIVINE FIELD ADVANCE ERROR]",
+            "phase=",
+            state.get("phase"),
+            "turn=",
+            state.get("turn_number"),
+            "next_side=",
+            state.get("next_side"),
+            "winner=",
+            state.get("winner"),
+            "pending_attack=",
+            bool(
+                state.get(
+                    "pending_attack"
+                )
+            ),
+        )
+
         return error_response(
             "現在は戦闘を進行できません。"
         )
 
-    return success_response(request, state)
+    return success_response(
+        request,
+        state,
+    )

@@ -1291,7 +1291,6 @@ def create_attack(
 
 
     # アポカリプスの欠片
-
     if (
         card.get("effect")
         == "apocalypse_damage"
@@ -1306,6 +1305,30 @@ def create_attack(
             ],
             k=1,
         )[0]
+
+            # ------------------------------
+    # 毒霧：受ける攻撃ダメージ+1
+    # ------------------------------
+
+    if (
+        state.get(
+            f"{defender}_poison_turns",
+            0,
+        )
+        > 0
+    ):
+
+        damage += 1
+
+        state["log"].append(
+            (
+                "CPU"
+                if defender == "cpu"
+                else "あなた"
+            )
+            + "は毒霧の影響で"
+            "受ける攻撃ダメージが1増加した。"
+        )
 
 
     state[
@@ -1353,12 +1376,43 @@ def create_attack(
 
 
     if defender == "player":
-
         state["phase"] = "cpu_action"
-
     else:
-
         state["phase"] = "player_action"
+
+
+def defense_card_matches_attack(
+    card,
+    attack_attribute,
+):
+    """
+    属性攻撃に対して使用可能な防御カードか判定する。
+
+    無属性攻撃:
+        すべての防御カードを使用可能
+
+    属性攻撃:
+        同じ属性の防御カードのみ使用可能
+    """
+
+    attack_attribute = (
+        attack_attribute
+        or "neutral"
+    )
+
+    defense_attribute = (
+        card.get("attribute")
+        or "neutral"
+    )
+
+    if attack_attribute == "neutral":
+        return True
+
+    return (
+        defense_attribute
+        == attack_attribute
+    )
+
 
 
 # =========================================================
@@ -1414,17 +1468,18 @@ def cpu_defend(state):
         )
 
         if (
-            card
-            and
-            card["type"]
-            == "defense"
-            and
-            state["cpu_mp"]
-            >= card.get(
-                "mp_cost",
-                0,
-            )
-        ):
+    card
+    and
+    card["type"] == "defense"
+    and
+    defense_card_matches_attack(
+        card,
+        attack["attribute"],
+    )
+    and
+    state["cpu_mp"]
+    >= card.get("mp_cost", 0)
+):
 
             defenses.append(
                 (
@@ -1562,6 +1617,13 @@ def resolve_defense(
             or
             card["type"]
             != "defense"
+        ):
+            continue
+
+
+        if not defense_card_matches_attack(
+            card,
+            attack["attribute"],
         ):
             continue
 
@@ -1733,19 +1795,6 @@ def resolve_defense(
         state[
             f"{defender}_attack_down"
         ] = 2
-
-
-    if (
-        damage > 0
-        and
-        attack_effect
-        == "poison_3"
-    ):
-
-        state[
-            f"{defender}_poison_turns"
-        ] = 3
-
 
     # 聖光の杖
 
@@ -2106,6 +2155,34 @@ def resolve_non_attack_effect(
         if side == "player"
         else "player"
     )
+    opponent = (
+        "cpu"
+        if side == "player"
+        else "player"
+    )
+
+
+    # ------------------------------
+    # 毒霧
+    # ------------------------------
+
+    if effect == "poison_3":
+
+        state[
+            f"{opponent}_poison_turns"
+        ] = 3
+
+        state["log"].append(
+            (
+                "CPU"
+                if side == "player"
+                else "あなた"
+            )
+            + "に毒霧が付与された。"
+            "残り3ターン。"
+        )
+
+        return
 
 
     # セレスティアの羽
@@ -3402,47 +3479,47 @@ def finish_by_turn_limit(
     state["phase"] = "finished"
 
 
-# =========================================================
-# JSON用
-# =========================================================
-
 def public_state(state):
 
     player_guardian = (
         get_guardian(
-            state[
-                "player_guardian"
-            ]
+            state["player_guardian"]
         )
-        if state[
-            "player_guardian"
-        ]
+        if state["player_guardian"]
         else None
     )
-
 
     cpu_guardian = (
         get_guardian(
-            state[
-                "cpu_guardian"
-            ]
+            state["cpu_guardian"]
         )
-        if state[
-            "cpu_guardian"
-        ]
+        if state["cpu_guardian"]
         else None
     )
-
 
     hand = serialize_hand(
         state["player_hand"]
     )
 
+    pending_attack = state.get(
+        "pending_attack"
+    )
+
+    attack_attribute = (
+        pending_attack.get(
+            "attribute",
+            "neutral",
+        )
+        if pending_attack
+        else "neutral"
+    )
+
 
     for card in hand:
 
-        # 黒蝕対象カードかどうか
-        card["blocked_by_black_eclipse"] = (
+        card[
+            "blocked_by_black_eclipse"
+        ] = (
             card["uid"]
             == state.get(
                 "player_blocked_card_uid"
@@ -3459,7 +3536,9 @@ def public_state(state):
                 card,
             )
             and
-            not card["blocked_by_black_eclipse"]
+            not card[
+                "blocked_by_black_eclipse"
+            ]
         )
 
         card["defendable"] = (
@@ -3469,9 +3548,12 @@ def public_state(state):
             card["type"]
             == "defense"
             and
-            state[
-                "player_mp"
-            ]
+            defense_card_matches_attack(
+                card,
+                attack_attribute,
+            )
+            and
+            state["player_mp"]
             >= card.get(
                 "mp_cost",
                 0,
@@ -3481,7 +3563,9 @@ def public_state(state):
 
     return {
         "last_action":
-            state.get("last_action"),
+            state.get(
+                "last_action"
+            ),
 
         "player_hp":
             state["player_hp"],
@@ -3489,34 +3573,132 @@ def public_state(state):
         "player_mp":
             state["player_mp"],
 
+        "player_status_effects": {
+            "poison_turns":
+                state.get(
+                    "player_poison_turns",
+                    0,
+                ),
+
+            "attack_down":
+                state.get(
+                    "player_attack_down",
+                    0,
+                ),
+
+            "regeneration_turns":
+                state.get(
+                    "player_regeneration_turns",
+                    0,
+                ),
+
+            "damage_reduction":
+                state.get(
+                    "player_next_damage_reduction",
+                    0,
+                ),
+
+            "iron_wall":
+                state.get(
+                    "player_iron_wall",
+                    False,
+                ),
+
+            "damage_nullify":
+                state.get(
+                    "player_next_damage_nullify",
+                    False,
+                ),
+
+            "counter_damage":
+                state.get(
+                    "player_counter_damage",
+                    0,
+                ),
+
+            "black_eclipse":
+                state.get(
+                    "player_blocked_card_turns",
+                    0,
+                ),
+        },
+
         "cpu_hp":
             state["cpu_hp"],
 
         "cpu_mp":
             state["cpu_mp"],
 
-            "opponents": [
-    {
-        "id": "cpu",
-        "name": "CPU",
+        "cpu_status_effects": {
+            "poison_turns":
+                state.get(
+                    "cpu_poison_turns",
+                    0,
+                ),
 
-        "hp":
-            state["cpu_hp"],
+            "attack_down":
+                state.get(
+                    "cpu_attack_down",
+                    0,
+                ),
 
-        "mp":
-            state["cpu_mp"],
+            "regeneration_turns":
+                state.get(
+                    "cpu_regeneration_turns",
+                    0,
+                ),
 
-        "hand_count":
-            len(
-                state[
-                    "cpu_hand"
-                ]
-            ),
+            "damage_reduction":
+                state.get(
+                    "cpu_next_damage_reduction",
+                    0,
+                ),
 
-        "alive":
-            state["cpu_hp"] > 0,
-    },
-],
+            "iron_wall":
+                state.get(
+                    "cpu_iron_wall",
+                    False,
+                ),
+
+            "damage_nullify":
+                state.get(
+                    "cpu_next_damage_nullify",
+                    False,
+                ),
+
+            "counter_damage":
+                state.get(
+                    "cpu_counter_damage",
+                    0,
+                ),
+
+            "black_eclipse":
+                state.get(
+                    "cpu_blocked_card_turns",
+                    0,
+                ),
+        },
+
+        "opponents": [
+            {
+                "id": "cpu",
+                "name": "CPU",
+
+                "hp":
+                    state["cpu_hp"],
+
+                "mp":
+                    state["cpu_mp"],
+
+                "hand_count":
+                    len(
+                        state["cpu_hand"]
+                    ),
+
+                "alive":
+                    state["cpu_hp"] > 0,
+            },
+        ],
 
         "hand":
             hand,
@@ -3559,12 +3741,13 @@ def public_state(state):
 
         "guardian_skill_event":
             state.get(
-        "guardian_skill_event"
-        ),
+                "guardian_skill_event"
+            ),
 
         "log":
             state["log"][-12:],
     }
+
 
     # =========================================================
 # 戦闘進行

@@ -73,6 +73,15 @@ selectedDefenseValue:
         actionCardDescription: document.querySelector("#df-action-card-description"),
         actionCardStats: document.querySelector("#df-action-card-stats"),
         reset: document.querySelector("#df-reset"),
+        playerStatusEffects:
+    document.querySelector(
+        "#df-player-status-effects"
+    ),
+
+cpuStatusEffects:
+    document.querySelector(
+        "#df-cpu-status-effects"
+    ),
     };
 // =========================================================
 // ターゲット選択UI作成
@@ -243,15 +252,16 @@ setupTargetUi();
                 return null;
             }
 
-            return data;
+            render();
+
+return data;
         } catch (error) {
             console.error(error);
             alert("通信に失敗しました。ページを再読み込みしてください。");
             return null;
         } finally {
-            requestInProgress = false;
-            render();
-        }
+    requestInProgress = false;
+}
     }
 
     function setText(element, value) {
@@ -275,6 +285,8 @@ setupTargetUi();
         selectedTargetId = null;
         return;
     }
+
+
 
 
     /*
@@ -644,6 +656,108 @@ function renderTargets() {
             1800
         );
     }
+
+    function renderStatusEffects(
+    element,
+    effects
+) {
+    if (!element) return;
+
+    element.replaceChildren();
+
+    const items = [];
+
+
+    if (effects?.poison_turns > 0) {
+        items.push({
+            label:
+                `毒 ${effects.poison_turns}T`,
+            type: "negative",
+        });
+    }
+
+
+    if (effects?.attack_down > 0) {
+        items.push({
+            label:
+                `攻撃低下 -${effects.attack_down}`,
+            type: "negative",
+        });
+    }
+
+
+    if (effects?.black_eclipse > 0) {
+        items.push({
+            label:
+                `黒蝕 ${effects.black_eclipse}T`,
+            type: "negative",
+        });
+    }
+
+
+    if (effects?.regeneration_turns > 0) {
+        items.push({
+            label:
+                `再生 ${effects.regeneration_turns}T`,
+            type: "positive",
+        });
+    }
+
+
+    if (effects?.damage_reduction > 0) {
+        items.push({
+            label:
+                `岩壁 -${effects.damage_reduction}`,
+            type: "positive",
+        });
+    }
+
+
+    if (effects?.iron_wall) {
+        items.push({
+            label: "鉄壁",
+            type: "positive",
+        });
+    }
+
+
+    if (effects?.damage_nullify) {
+        items.push({
+            label: "天護",
+            type: "positive",
+        });
+    }
+
+
+    if (effects?.counter_damage > 0) {
+        items.push({
+            label:
+                `反撃 ${effects.counter_damage}`,
+            type: "positive",
+        });
+    }
+
+
+    items.forEach((effect) => {
+
+        const badge =
+            document.createElement("span");
+
+        badge.className =
+            `df-status-effect ${effect.type}`;
+
+        badge.textContent =
+            effect.label;
+
+        element.appendChild(
+            badge
+        );
+    });
+
+
+    element.hidden =
+        items.length === 0;
+}
     function renderResources() {
         setText(elements.playerHp, state.player_hp);
         setText(elements.playerMp, state.player_mp);
@@ -656,6 +770,16 @@ function renderTargets() {
             elements.playerGuardian,
             state.player_guardian
         );
+
+        renderStatusEffects(
+    elements.playerStatusEffects,
+    state.player_status_effects
+);
+
+renderStatusEffects(
+    elements.cpuStatusEffects,
+    state.cpu_status_effects
+);
 
         renderGuardian(
             elements.cpuGuardian,
