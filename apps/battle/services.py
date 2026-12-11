@@ -49,6 +49,10 @@ from apps.battle.engine.skills.assassin import (
     AssassinSkillsMixin,
 )
 
+from apps.battle.engine.skills.gambler import (
+    GamblerSkillsMixin,
+)
+
 from apps.battle.combatants import (
     PlayerCombatant,
     EnemyCombatant,
@@ -71,6 +75,7 @@ class BattleEngine(
     PriestSkillsMixin,
     WandererSkillsMixin,
     AssassinSkillsMixin,
+    GamblerSkillsMixin,
 ):
 
 
@@ -205,6 +210,22 @@ class BattleEngine(
         # 蜃気楼
         # 複数敵戦闘実装時に利用する
         self.mirage_active = False
+
+        # ギャンブラー用の戦闘状態
+        self.gambler_all_in_used = False
+        self.gambler_all_in_fatal = False
+
+        # 戦闘開始時にN2-F補正倍率を決定する。
+        self.gambler_ratios = None
+
+        if getattr(self.character, "job", None) == "gambler":
+            from apps.battle.engine.gambler_balance import (
+                get_character_gambler_ratios,
+            )
+
+            self.gambler_ratios = (
+                get_character_gambler_ratios(self.character)
+            )
 
 
         # ===== 拳闘士用の戦闘状態 =====

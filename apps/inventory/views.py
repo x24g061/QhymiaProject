@@ -1309,6 +1309,9 @@ def use_item(
 
         "暗殺者の職業変更証":
             "assassin",
+
+        "ギャンブラーの職業変更証":
+            "gambler",
     }
 
 

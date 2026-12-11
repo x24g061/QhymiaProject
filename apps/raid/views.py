@@ -309,7 +309,7 @@ def raid_home(request):
             "rankings": rankings,
             "histories": histories,
             "core_unlocked": core_unlocked,
-            "buffs": get_raid_buff_choices(),
+            "buffs": get_raid_buff_choices(character.job),
             "request_id": str(uuid4()),
             "cooldown_remaining":
                 get_raid_cooldown_remaining(

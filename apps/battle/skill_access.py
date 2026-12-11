@@ -7,8 +7,20 @@ from .models import Skill
 
 
 def available_skills(character):
+    """現在の職業で使用可能なスキルを取得する。"""
+
+    # ギャンブラーは専用スキルのみ使用可能。
+    if character.job == "gambler":
+        return Skill.objects.filter(
+            job="gambler"
+        ).order_by("id")
+
+    # 既存職業は従来の継承仕様を維持する。
+    # ただしギャンブラースキルは使用不可。
     return Skill.objects.filter(
         Q(job=character.job) | Q(permanent_learners=character)
+    ).exclude(
+        job="gambler"
     ).distinct().order_by("id")
 
 
