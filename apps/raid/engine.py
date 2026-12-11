@@ -17,8 +17,11 @@ from apps.battle.timeline import (
     exploration_turn_snapshot,
 )
 
+from apps.battle.engine.gambler_balance import get_luck_components
+from .gambler_balance import attack_bonus
 from .buffs import (
-    validate_raid_buffs,
+    DIVINE_GAMBLE,
+    validate_character_buffs,
     get_raid_buff_effects,
 )
 
@@ -47,6 +50,10 @@ from .balance import (
 )
 
 
+def divine_gamble_roll():
+    return random.random()
+
+
 class RaidBattleEngine(BattleEngine):
 
     MAX_LOOPS = 3000
@@ -60,9 +67,14 @@ class RaidBattleEngine(BattleEngine):
     ):
 
         self.raid_session = session
+        self.shield_penetration = 0
+        self.gambler_attack_bonus = (
+            attack_bonus(*get_luck_components(character))
+            if character.job == "gambler" else 0
+        )
 
-        self.buff_codes = validate_raid_buffs(
-            buff_codes
+        self.buff_codes = validate_character_buffs(
+            character, buff_codes
         )
 
         self.buff_effects = get_raid_buff_effects(
@@ -302,6 +314,52 @@ class RaidBattleEngine(BattleEngine):
     # レイド専用与ダメージ処理
     # ========================================
 
+    def get_gambler_attack_luck(self):
+        ratio = self.get_active_gambler_ratios().attack
+        return super().get_gambler_attack_luck() + self.gambler_attack_bonus / ratio
+
+    def get_skill_mp_cost(self, skill):
+        if skill.code == "all_in" and self.buff_codes == (DIVINE_GAMBLE.code,):
+            return 20
+        return super().get_skill_mp_cost(skill)
+
+    def skill_all_in(self):
+        if self.buff_codes != (DIVINE_GAMBLE.code,):
+            return super().skill_all_in()
+        if getattr(self, "gambler_all_in_used", False):
+            self.logs.append("オールインはこの戦闘で使用済み！")
+            return 0
+
+        self.gambler_all_in_used = True
+        total = 0
+        for draw in range(101):  # 初回1回＋追加抽選最大100回
+            roll = divine_gamble_roll()
+            if roll < 122 / 300:
+                if draw == 0:
+                    self.gambler_all_in_fatal = True
+                    self.resurrection_active = False
+                    self.player_combatant.resurrection_active = False
+                    self.player_hp = 0
+                    self.logs.append("神々への賭博！ 敗北！")
+                else:
+                    self.logs.append("連鎖抽選：敗北！ 連鎖終了！")
+                break
+
+            jackpot = roll >= 253 / 300
+            multiplier = 125 if jackpot else 10
+            label = "JACKPOT" if jackpot else "勝利"
+            self.logs.append(f"神々への賭博！ {label}！ {multiplier}倍攻撃！")
+            self.shield_penetration = 100 if jackpot else 50
+            try:
+                total += self.gambler_damage(multiplier, "オールイン")
+            finally:
+                self.shield_penetration = 0
+            if self.enemy_hp <= 0 or self.player_hp <= 0 or (draw == 0 and not jackpot):
+                break
+        else:
+            self.logs.append("連鎖抽選の上限に到達！")
+        return total
+
     def deal_target_damage(
         self,
         damage,
@@ -329,11 +387,12 @@ class RaidBattleEngine(BattleEngine):
 
             damage = max(
                 1,
-                damage * 30 // 100,
+                damage * (30 + 70 * self.shield_penetration // 100) // 100,
             )
 
             self.logs.append(
-                "理外結界によりダメージが軽減された！"
+                f"理外結界を{self.shield_penetration}%貫通！"
+                if self.shield_penetration else "理外結界によりダメージが軽減された！"
             )
 
         damage = min(

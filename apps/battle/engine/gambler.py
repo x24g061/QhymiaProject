@@ -138,6 +138,9 @@ class GamblerCombatMixin:
             attack_name="通常攻撃",
         )
 
+    def get_gambler_attack_luck(self):
+        return self.get_player_stat("luck")
+
     def gambler_damage(self, multiplier, attack_name):
         """LUK依存のギャンブラー専用攻撃処理。"""
 
@@ -150,7 +153,7 @@ class GamblerCombatMixin:
             )
             return 0
 
-        luck = self.get_player_stat("luck")
+        luck = self.get_gambler_attack_luck()
         if hasattr(self, "get_target_defense_stat"):
             enemy_vit = self.get_target_defense_stat("vitality")
         else:

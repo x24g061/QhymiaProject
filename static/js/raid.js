@@ -38,18 +38,21 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    function usedSlots() {
+        return buffs.reduce((sum, buff) =>
+            sum + (buff.checked ? Number(buff.dataset.slots) : 0), 0);
+    }
+
     function updateState() {
 
-        const count = buffs.filter(
-            buff => buff.checked
-        ).length;
+        const count = usedSlots();
 
         const remaining = remainingCooldown();
 
         counter.textContent = `${count} / 3`;
 
         buffs.forEach(buff => {
-            buff.disabled = !buff.checked && count >= 3;
+            buff.disabled = !buff.checked && count + Number(buff.dataset.slots) > 3;
         });
 
         button.disabled = (
@@ -91,9 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (event) {
 
-        const count = buffs.filter(
-            buff => buff.checked
-        ).length;
+        const count = usedSlots();
 
         if (
             isRaidExpired() ||

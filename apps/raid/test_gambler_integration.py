@@ -73,6 +73,83 @@ class GamblerRaidIntegrationTests(TestCase):
     # オールイン
     # ========================================
 
+    def test_divine_chain_costs_twenty_mp_and_one_action(self):
+        self.character.race = "witch"
+        self.character.save(update_fields=["race"])
+        pve.GamblerPvESimulationTests.set_tactics(
+            self, self.character, [("all_in", 1)],
+        )
+        self.character.refresh_from_db()
+        engine = self.make_engine(("divine_gamble",))
+        engine.player_mp = 20
+        engine.enemy_hp = 2
+        engine.shield_hits = 2
+
+        # 各攻撃を1ダメージに制限し、2撃目で戦闘を終える。
+        def one_hit(multiplier, name):
+            return engine.deal_target_damage(0)
+
+        with patch("apps.raid.engine.divine_gamble_roll", side_effect=[0.99, 0.5]) as roll, patch.object(
+            engine, "gambler_damage", side_effect=one_hit,
+        ) as hits, patch.object(engine, "enemy_turn"):
+            result = engine.run()
+        self.assertEqual([c.args[0] for c in hits.call_args_list], [125, 10])
+        self.assertEqual(roll.call_count, 2)
+        self.assertEqual(result["player_actions"], 1)
+        self.assertEqual(result["player_mp"], 0)
+        self.assertEqual(engine.shield_hits, 0)
+
+    def test_divine_draw_boundaries_and_cap(self):
+        for rolls, multipliers, fatal in (
+            ([0], [], True),
+            ([122 / 300], [10], False),
+            ([253 / 300, 0], [125], False),
+            ([0.99] * 101, [125] * 101, False),
+        ):
+            with self.subTest(draws=len(rolls), first=rolls[0]):
+                engine = self.make_engine(("divine_gamble",))
+                hp = engine.player_hp
+                with patch("apps.raid.engine.divine_gamble_roll", side_effect=rolls), patch.object(
+                    engine, "gambler_damage", return_value=1,
+                ) as hits:
+                    self.assertEqual(engine.skill_all_in(), len(multipliers))
+                    self.assertEqual(engine.skill_all_in(), 0)
+                self.assertEqual([c.args[0] for c in hits.call_args_list], multipliers)
+                self.assertEqual(engine.player_hp, 0 if fatal else hp)
+                self.assertEqual(engine.shield_penetration, 0)
+
+    def test_divine_shield_absorbs_half_its_usual_reduction_on_win(self):
+        damages = []
+        for roll in (122 / 300, 253 / 300):
+            engine = self.make_engine(("divine_gamble",))
+            engine.shield_hits = 2
+            with patch("apps.raid.engine.divine_gamble_roll", side_effect=[roll, 0]), patch.object(
+                engine, "gambler_damage", side_effect=lambda *args: engine.deal_target_damage(1000),
+            ):
+                damages.append(engine.skill_all_in())
+            self.assertEqual(engine.shield_hits, 1)
+        self.assertEqual(damages[0], damages[1] * 65 // 100)
+
+    def test_g1_bonus_changes_only_attack_luck(self):
+        from .gambler_balance import attack_bonus
+        self.assertEqual(attack_bonus(286, 936), 755)
+        engine = self.make_engine()
+        self.assertAlmostEqual(
+            (engine.get_gambler_attack_luck() - engine.get_player_stat("luck"))
+            * engine.get_active_gambler_ratios().attack,
+            engine.gambler_attack_bonus,
+        )
+
+    def test_divine_selection_restrictions(self):
+        from .buffs import RaidBuffError, validate_character_buffs
+
+        for codes in (["divine_gamble"] * 3, ["divine_gamble", "fortune", "godspeed"]):
+            with self.assertRaises(RaidBuffError):
+                validate_character_buffs(self.character, codes)
+        self.character.job = "wizard"
+        with self.assertRaises(RaidBuffError):
+            self.make_engine(("divine_gamble",))
+
     def test_all_in_first_action_fatal(self):
         pve.GamblerPvESimulationTests.set_tactics(
             self,
