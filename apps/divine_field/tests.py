@@ -1,12 +1,24 @@
+import random
 from unittest.mock import patch
 
 from django.test import TestCase
 
 from .engine import (
     activate_guardian_personal_skill,
+    advance_battle,
+    check_defeat,
     create_game,
+    get_attack_target_sides,
     get_available_guardian_personal_skills,
+    get_cpu_sides,
+    card_can_be_used,
+    finish_action,
+    get_card,
+    player_defend,
+    pray,
     get_guardian,
+    get_next_battle_side,
+    play_card,
     run_cpu_turn,
     try_activate_guardian_personal_skill,
 )
@@ -666,4 +678,640 @@ class GuardianPersonalSkillTests(TestCase):
         self.assertIn(
             "blocked-card",
             remaining_uids,
+        )
+
+class MultiNpcBattleTests(TestCase):
+
+    def setUp(self):
+        self.state = create_game(
+            npc_count=3
+        )
+
+    def test_create_three_npcs(self):
+        """NPC3人戦でCPUが3体生成される"""
+
+        self.assertEqual(
+            get_cpu_sides(self.state),
+            [
+                "cpu",
+                "cpu_2",
+                "cpu_3",
+            ],
+        )
+
+        for side in (
+            "cpu",
+            "cpu_2",
+            "cpu_3",
+        ):
+            self.assertIn(
+                f"{side}_hp",
+                self.state,
+            )
+
+            self.assertIn(
+                f"{side}_mp",
+                self.state,
+            )
+
+            self.assertIn(
+                f"{side}_hand",
+                self.state,
+            )
+
+            self.assertGreater(
+                self.state[f"{side}_hp"],
+                0,
+            )
+
+    def test_player_can_target_all_alive_cpus(self):
+        """プレイヤーは生存中の全CPUを攻撃対象にできる"""
+
+        targets = (
+            get_attack_target_sides(
+                self.state,
+                "player",
+            )
+        )
+
+        self.assertEqual(
+            set(targets),
+            {
+                "cpu",
+                "cpu_2",
+                "cpu_3",
+            },
+        )
+
+    def test_cpu_can_target_player_and_other_cpus(self):
+        """CPUはプレイヤーと他CPUを攻撃対象にできる"""
+
+        targets = (
+            get_attack_target_sides(
+                self.state,
+                "cpu_2",
+            )
+        )
+
+        self.assertEqual(
+            set(targets),
+            {
+                "player",
+                "cpu",
+                "cpu_3",
+            },
+        )
+
+        self.assertNotIn(
+            "cpu_2",
+            targets,
+        )
+
+    def test_dead_cpu_is_removed_from_attack_targets(self):
+        """倒されたCPUは攻撃対象から除外される"""
+
+        self.state["cpu_2_hp"] = 0
+
+        player_targets = (
+            get_attack_target_sides(
+                self.state,
+                "player",
+            )
+        )
+
+        cpu_targets = (
+            get_attack_target_sides(
+                self.state,
+                "cpu",
+            )
+        )
+
+        self.assertNotIn(
+            "cpu_2",
+            player_targets,
+        )
+
+        self.assertNotIn(
+            "cpu_2",
+            cpu_targets,
+        )
+
+    def test_dead_cpu_is_skipped_in_turn_order(self):
+        """倒されたCPUは次の行動者にならない"""
+
+        self.state["player_hp"] = 30
+        self.state["cpu_hp"] = 30
+        self.state["cpu_2_hp"] = 0
+        self.state["cpu_3_hp"] = 30
+
+        next_side = (
+            get_next_battle_side(
+                self.state,
+                "cpu",
+            )
+        )
+
+        self.assertEqual(
+            next_side,
+            "cpu_3",
+        )
+
+    def test_player_death_immediately_ends_npc_battle(self):
+        """NPC戦ではプレイヤー死亡時点で敗北"""
+
+        self.state["player_revive"] = False
+        self.state["player_hp"] = 0
+
+        check_defeat(
+            self.state,
+            "player",
+        )
+
+        self.assertEqual(
+            self.state["winner"],
+            "cpu",
+        )
+
+        self.assertEqual(
+            self.state["phase"],
+            "finished",
+        )
+
+    def test_one_cpu_death_does_not_end_battle(self):
+        """CPUが1体倒れただけでは戦闘終了しない"""
+
+        self.state["cpu_revive"] = False
+        self.state["cpu_hp"] = 0
+
+        check_defeat(
+            self.state,
+            "cpu",
+        )
+
+        self.assertIsNone(
+            self.state["winner"]
+        )
+
+        self.assertEqual(
+            self.state["cpu_hp"],
+            0,
+        )
+
+        self.assertGreater(
+            self.state["cpu_2_hp"],
+            0,
+        )
+
+        self.assertGreater(
+            self.state["cpu_3_hp"],
+            0,
+        )
+
+    def test_all_cpu_death_gives_player_victory(self):
+        """全CPU撃破でプレイヤー勝利"""
+
+        for side in (
+            "cpu",
+            "cpu_2",
+        ):
+            self.state[
+                f"{side}_revive"
+            ] = False
+
+            self.state[
+                f"{side}_hp"
+            ] = 0
+
+            check_defeat(
+                self.state,
+                side,
+            )
+
+            self.assertIsNone(
+                self.state["winner"]
+            )
+
+        self.state[
+            "cpu_3_revive"
+        ] = False
+
+        self.state[
+            "cpu_3_hp"
+        ] = 0
+
+        check_defeat(
+            self.state,
+            "cpu_3",
+        )
+
+        self.assertEqual(
+            self.state["winner"],
+            "player",
+        )
+
+        self.assertEqual(
+            self.state["phase"],
+            "finished",
+        )
+
+class MultiNpcBattleSimulationTests(TestCase):
+
+    BATTLE_COUNT = 100
+    MAX_STEPS = 1000
+
+    def play_player_turn(self, state):
+        """
+        テスト用の簡易プレイヤーAI。
+
+        使用可能カードを順番に探し、
+        攻撃カードなら生存CPUを狙う。
+        使用できるカードがなければ祈る。
+        """
+
+        hand = list(
+            state["player_hand"]
+        )
+
+        for entry in hand:
+
+            card = get_card(
+                entry["card_id"]
+            )
+
+            if not card:
+                continue
+
+            if not card_can_be_used(
+                state,
+                "player",
+                card,
+            ):
+                continue
+
+            if card.get("attack"):
+
+                targets = (
+                    get_attack_target_sides(
+                        state,
+                        "player",
+                    )
+                )
+
+                if not targets:
+                    return False
+
+                target_id = random.choice(
+                    targets
+                )
+
+                return play_card(
+                    state,
+                    "player",
+                    entry["uid"],
+                    target_id=target_id,
+                )
+
+            return play_card(
+                state,
+                "player",
+                entry["uid"],
+            )
+
+        result = pray(
+            state,
+            "player",
+        )
+
+        if not result:
+            finish_action(
+                state,
+                "player",
+            )
+            return True
+
+        return result
+
+    def run_one_battle(
+        self,
+        battle_number,
+    ):
+        """
+        NPC3人戦を1試合、
+        勝敗決定まで完全自動進行する。
+        """
+
+        state = create_game(
+            npc_count=3
+        )
+
+        steps = 0
+        cpu_vs_cpu_attacks = 0
+
+        while (
+            not state["winner"]
+            and
+            steps < self.MAX_STEPS
+        ):
+
+            steps += 1
+
+            phase = state["phase"]
+
+            # ---------------------------------
+            # プレイヤーターン
+            # ---------------------------------
+
+            if phase == "player_turn":
+
+                result = (
+                    self.play_player_turn(
+                        state
+                    )
+                )
+
+                self.assertTrue(
+                    result,
+                    (
+                        f"Battle {battle_number}: "
+                        "プレイヤーが行動不能になりました。"
+                        f" phase={state['phase']}"
+                    ),
+                )
+
+                continue
+
+            # ---------------------------------
+            # プレイヤー防御
+            # ---------------------------------
+
+            if phase == "player_defense":
+
+                result = player_defend(
+                    state,
+                    [],
+                )
+
+                self.assertTrue(
+                    result,
+                    (
+                        f"Battle {battle_number}: "
+                        "player_defend() が失敗しました。"
+                    ),
+                )
+
+                continue
+
+            # ---------------------------------
+            # CPU同士の攻撃を記録
+            # ---------------------------------
+
+            if phase == "cpu_action":
+
+                attack = state.get(
+                    "pending_attack"
+                )
+
+                if attack:
+
+                    attacker = attack.get(
+                        "attacker"
+                    )
+
+                    defender = attack.get(
+                        "defender"
+                    )
+
+                    if (
+                        attacker
+                        in get_cpu_sides(state)
+                        and
+                        defender
+                        in get_cpu_sides(state)
+                        and
+                        attacker != defender
+                    ):
+                        cpu_vs_cpu_attacks += 1
+
+            # ---------------------------------
+            # その他の自動フェーズ
+            # ---------------------------------
+
+            advanced = advance_battle(
+                state
+            )
+
+            self.assertTrue(
+                advanced,
+                (
+                    f"Battle {battle_number}: "
+                    "戦闘進行が停止しました。"
+                    f" phase={phase}, "
+                    f"winner={state['winner']}"
+                ),
+            )
+
+        # ---------------------------------
+        # 無限戦闘検出
+        # ---------------------------------
+
+        self.assertLess(
+            steps,
+            self.MAX_STEPS,
+            (
+                f"Battle {battle_number}: "
+                f"{self.MAX_STEPS}ステップ以内に"
+                "戦闘が終了しませんでした。"
+            ),
+        )
+
+        # ---------------------------------
+        # 勝敗確認
+        # ---------------------------------
+
+        self.assertIsNotNone(
+            state["winner"],
+            (
+                f"Battle {battle_number}: "
+                "winnerが決定していません。"
+            ),
+        )
+
+        self.assertIn(
+            state["winner"],
+            (
+                "player",
+                "cpu",
+                "draw",
+            ),
+            (
+                f"Battle {battle_number}: "
+                "不正なwinnerです。"
+                f" winner={state['winner']}"
+            ),
+        )
+
+        # ---------------------------------
+        # HP異常確認
+        # ---------------------------------
+
+        for side in (
+            "player",
+            *get_cpu_sides(state),
+        ):
+
+            hp = state.get(
+                f"{side}_hp"
+            )
+
+            self.assertIsNotNone(
+                hp,
+                (
+                    f"Battle {battle_number}: "
+                    f"{side}_hp が存在しません。"
+                ),
+            )
+
+            self.assertGreaterEqual(
+                hp,
+                0,
+                (
+                    f"Battle {battle_number}: "
+                    f"{side} のHPが負数です。"
+                    f" hp={hp}"
+                ),
+            )
+
+        return {
+            "winner": state["winner"],
+            "steps": steps,
+            "cpu_vs_cpu_attacks":
+                cpu_vs_cpu_attacks,
+        }
+
+    def test_three_npc_battle_100_simulations(
+        self,
+    ):
+        """
+        NPC3人戦を100試合自動実行し、
+        戦闘が正常終了することを確認する。
+        """
+
+        # テスト結果を毎回同じにする
+        random.seed(12345)
+
+        player_wins = 0
+        cpu_wins = 0
+        draws = 0
+
+        cpu_vs_cpu_attacks = 0
+
+        max_steps = 0
+        total_steps = 0
+
+        for battle_number in range(
+            1,
+            self.BATTLE_COUNT + 1,
+        ):
+
+            result = self.run_one_battle(
+                battle_number
+            )
+
+            winner = result[
+                "winner"
+            ]
+
+            if winner == "player":
+                player_wins += 1
+
+            elif winner == "cpu":
+                cpu_wins += 1
+
+            elif winner == "draw":
+                draws += 1
+
+            cpu_vs_cpu_attacks += (
+                result[
+                    "cpu_vs_cpu_attacks"
+                ]
+            )
+
+            steps = result["steps"]
+
+            total_steps += steps
+
+            max_steps = max(
+                max_steps,
+                steps,
+            )
+
+        # ---------------------------------
+        # 全100試合終了確認
+        # ---------------------------------
+
+        total_finished = (
+            player_wins
+            + cpu_wins
+            + draws
+        )
+
+        self.assertEqual(
+            total_finished,
+            self.BATTLE_COUNT,
+        )
+
+        # ---------------------------------
+        # CPU同士が実際に戦ったか
+        # ---------------------------------
+
+        self.assertGreater(
+            cpu_vs_cpu_attacks,
+            0,
+            (
+                "100試合実行しましたが、"
+                "CPU同士の攻撃が"
+                "一度も発生していません。"
+            ),
+        )
+
+        average_steps = (
+            total_steps
+            / self.BATTLE_COUNT
+        )
+
+        print()
+        print(
+            "================================"
+        )
+        print(
+            " 神域戦 NPC3人 自動検証結果"
+        )
+        print(
+            "================================"
+        )
+        print(
+            f"試合数: {self.BATTLE_COUNT}"
+        )
+        print(
+            f"プレイヤー勝利: {player_wins}"
+        )
+        print(
+            f"プレイヤー敗北: {cpu_wins}"
+        )
+        print(
+            f"引き分け: {draws}"
+        )
+        print(
+            "CPU同士の攻撃回数: "
+            f"{cpu_vs_cpu_attacks}"
+        )
+        print(
+            "平均ステップ数: "
+            f"{average_steps:.2f}"
+        )
+        print(
+            f"最大ステップ数: {max_steps}"
+        )
+        print(
+            "================================"
         )

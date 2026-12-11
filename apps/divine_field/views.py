@@ -2,7 +2,10 @@ import json
 
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import (
+    redirect,
+    render,
+)
 from django.views.decorators.http import require_POST
 
 from .cards import CARD_MASTER, build_deck
@@ -83,7 +86,50 @@ def index(request):
         context,
     )
 
+# =========================================================
+# NPC戦開始
+# =========================================================
 
+@require_POST
+@login_required
+def start_npc_battle(request):
+
+    npc_count_raw = request.POST.get(
+        "npc_count",
+        "1",
+    )
+
+    try:
+        npc_count = int(
+            npc_count_raw
+        )
+
+    except (TypeError, ValueError):
+        return error_response(
+            "NPC人数が正しくありません。"
+        )
+
+    if npc_count not in (
+        1,
+        2,
+        3,
+    ):
+        return error_response(
+            "NPC人数は1～3人で選択してください。"
+        )
+
+    state = create_game(
+        npc_count=npc_count,
+    )
+
+    save_game(
+        request,
+        state,
+    )
+
+    return redirect(
+        "divine_field:battle"
+    )
 # =========================================================
 # 戦闘画面
 # =========================================================
@@ -114,9 +160,27 @@ def battle(request):
 @login_required
 def reset_battle(request):
 
-    state = create_game()
+    current_state = get_game(
+        request
+    )
 
-    return success_response(request, state)
+    npc_count = 1
+
+    if current_state:
+
+        npc_count = current_state.get(
+            "npc_count",
+            1,
+        )
+
+    state = create_game(
+        npc_count=npc_count,
+    )
+
+    return success_response(
+        request,
+        state,
+    )
 
 
 # =========================================================

@@ -21,6 +21,15 @@ MAX_HAND = 10
 INITIAL_HAND = 7
 MAX_TURNS = 30
 
+MIN_NPC_COUNT = 1
+MAX_NPC_COUNT = 3
+
+CPU_SIDE_IDS = (
+    "cpu",
+    "cpu_2",
+    "cpu_3",
+)
+
 CARD_DRAW_POOL = [
     card["id"]
     for card in build_deck()
@@ -51,6 +60,187 @@ def _hand_card(card_id):
         "uid": _new_uid(),
         "card_id": card_id,
     }
+
+def normalize_npc_count(value):
+
+    try:
+        value = int(value)
+
+    except (TypeError, ValueError):
+        return MIN_NPC_COUNT
+
+    return max(
+        MIN_NPC_COUNT,
+        min(
+            MAX_NPC_COUNT,
+            value,
+        ),
+    )
+
+
+def get_cpu_sides(state):
+
+    cpu_sides = state.get(
+        "cpu_sides"
+    )
+
+    if not cpu_sides:
+        return ["cpu"]
+
+    return [
+        side
+        for side in cpu_sides
+        if side in CPU_SIDE_IDS
+    ]
+
+
+def get_alive_cpu_sides(state):
+
+    return [
+        side
+        for side in get_cpu_sides(state)
+        if state.get(
+            f"{side}_hp",
+            0,
+        )
+        > 0
+    ]
+
+
+def get_attack_target_sides(
+    state,
+    attacker,
+):
+
+    targets = []
+
+    # CPUはプレイヤーも攻撃対象にできる
+    if (
+        attacker != "player"
+        and state.get(
+            "player_hp",
+            0,
+        ) > 0
+    ):
+
+        targets.append(
+            "player"
+        )
+
+    # 自分以外の生存CPU
+    for cpu_side in get_alive_cpu_sides(
+        state
+    ):
+
+        if cpu_side != attacker:
+            targets.append(
+                cpu_side
+            )
+
+    return targets
+
+    targets = []
+
+    # CPUはプレイヤーも攻撃対象にできる
+    if (
+        attacker != "player"
+        and
+        state.get(
+            "player_hp",
+            0,
+        ) > 0
+    ):
+
+        targets.append(
+            "player"
+        )
+
+    # 自分以外の生存CPU
+    for cpu_side in get_alive_cpu_sides(
+        state
+    ):
+
+        if cpu_side != attacker:
+            targets.append(
+                cpu_side
+            )
+
+    return targets
+
+
+def get_side_name(side):
+
+    names = {
+        "player": "あなた",
+        "cpu": "CPU 1",
+        "cpu_2": "CPU 2",
+        "cpu_3": "CPU 3",
+    }
+
+    return names.get(
+        side,
+        side,
+    )
+
+def get_next_battle_side(
+    state,
+    current_side,
+):
+
+    battle_order = [
+        "player",
+        *get_cpu_sides(state),
+    ]
+
+    if current_side not in battle_order:
+        current_side = "player"
+
+    current_index = (
+        battle_order.index(
+            current_side
+        )
+    )
+
+    for offset in range(
+        1,
+        len(battle_order) + 1,
+    ):
+
+        candidate = battle_order[
+            (
+                current_index
+                + offset
+            )
+            % len(battle_order)
+        ]
+
+        if candidate == "player":
+
+            if state.get(
+                "player_hp",
+                0,
+            ) > 0:
+                return candidate
+
+            continue
+
+        if state.get(
+            f"{candidate}_hp",
+            0,
+        ) > 0:
+            return candidate
+
+    return None
+
+
+def get_turn_limit(state):
+
+    return (
+        MAX_TURNS
+        * len(
+            get_cpu_sides(state)
+        )
+    )
 
 
 def get_guardian(guardian_id):
@@ -144,9 +334,30 @@ def draw_cards(
 # 新規ゲーム
 # =========================================================
 
-def create_game():
+def create_game(
+    npc_count=1,
+):
+
+    npc_count = normalize_npc_count(
+        npc_count
+    )
+
+    cpu_sides = list(
+        CPU_SIDE_IDS[
+            :npc_count
+        ]
+    )
 
     state = {
+        "npc_count":
+            npc_count,
+
+        "cpu_sides":
+            cpu_sides,
+
+        "turn_side":
+            None,
+
         "player_hp": BASE_HP,
         "player_mp": BASE_MP,
 
@@ -223,9 +434,80 @@ def create_game():
 
         "log": [
             "神域戦が開始されました。",
-            "両者とも守護神を持たずに戦闘開始。",
+            (
+                f"CPU {npc_count}体との"
+                "対戦が開始されました。"
+            ),
         ],
     }
+
+        # ------------------------------
+    # 追加CPUの初期状態
+    # ------------------------------
+
+    for cpu_side in cpu_sides[1:]:
+
+        state.update({
+            f"{cpu_side}_hp":
+                BASE_HP,
+
+            f"{cpu_side}_mp":
+                BASE_MP,
+
+            f"{cpu_side}_hand":
+                [],
+
+            f"{cpu_side}_guardian":
+                None,
+
+            f"{cpu_side}_revive":
+                False,
+
+            f"{cpu_side}_first_damage_guard":
+                False,
+
+            f"{cpu_side}_low_hp_guardian_used":
+                False,
+
+            f"{cpu_side}_attack_down":
+                0,
+
+            f"{cpu_side}_next_attack_bonus":
+                0,
+
+            f"{cpu_side}_next_damage_reduction":
+                0,
+
+            f"{cpu_side}_iron_wall":
+                False,
+
+            f"{cpu_side}_next_damage_nullify":
+                False,
+
+            f"{cpu_side}_counter_damage":
+                0,
+
+            f"{cpu_side}_regeneration_turns":
+                0,
+
+            f"{cpu_side}_last_used_card_id":
+                None,
+
+            f"{cpu_side}_last_used_attribute":
+                None,
+
+            f"{cpu_side}_guardian_skill_block_turns":
+                0,
+
+            f"{cpu_side}_blocked_card_uid":
+                None,
+
+            f"{cpu_side}_blocked_card_turns":
+                0,
+
+            f"{cpu_side}_poison_turns":
+                0,
+        })
 
     draw_cards(
         state,
@@ -233,11 +515,13 @@ def create_game():
         INITIAL_HAND,
     )
 
-    draw_cards(
-        state,
-        "cpu",
-        INITIAL_HAND,
-    )
+    for cpu_side in cpu_sides:
+
+        draw_cards(
+            state,
+            cpu_side,
+            INITIAL_HAND,
+        )
 
     # ------------------------------
     # 先攻決定
@@ -514,6 +798,8 @@ def begin_turn(
 
     if state["winner"]:
         return
+
+    state["turn_side"] = side
 
 
     state["turn_number"] += 1
@@ -954,29 +1240,59 @@ def play_card(
 
         return False
 
+    # ------------------------------
+    # 攻撃対象検証
+    # ------------------------------
+
+    if card.get("attack"):
+
+        target_sides = (
+            get_attack_target_sides(
+                state,
+                side,
+            )
+        )
+
+        if not target_sides:
+            return False
+
+        if target_id is None:
+
+            if side == "player":
+                target_id = target_sides[0]
+
+            else:
+                target_id = random.choice(
+                    target_sides
+                )
+
+        if target_id not in target_sides:
+            return False
+
+    # ------------------------------
+    # MP消費
+    # ------------------------------
 
     mp_cost = card.get(
         "mp_cost",
         0,
     )
 
-
     state[
         f"{side}_mp"
     ] -= mp_cost
 
-
+    # 使用カードを手札から削除
     remove_hand_card(
         state,
         side,
         uid,
     )
 
-
     actor_name = (
         "あなた"
         if side == "player"
-        else "CPU"
+        else get_side_name(side)
     )
 
     state["log"].append(
@@ -984,8 +1300,11 @@ def play_card(
         f"「{card['name']}」を使用。"
     )
 
-        # 守護神個人スキル用：
+    # ------------------------------
+    # 守護神個人スキル用
     # 最後に使用したカードを記録
+    # ------------------------------
+
     state[
         f"{side}_last_used_card_id"
     ] = card["id"]
@@ -1016,16 +1335,14 @@ def play_card(
     # 攻撃
     # ------------------------------
 
-    if card.get(
-        "attack"
-    ):
+    if card.get("attack"):
 
         create_attack(
-    state,
-    side,
-    card,
-    target_id=target_id,
-)
+            state,
+            side,
+            card,
+            target_id=target_id,
+        )
 
         return True
     # ------------------------------
@@ -1106,7 +1423,10 @@ def play_card(
 
         if consequence == "damage":
             amount = random.randint(1, 5)
-            state[f"{side}_hp"] -= amount
+            state[f"{side}_hp"] = max(
+                0,
+                state[f"{side}_hp"] - amount,
+            )
 
             state["log"].append(
                 f"悪魔期の影響で{actor_name}は"
@@ -1171,30 +1491,30 @@ def create_attack(
     target_id=None,
 ):
 
-    defender = (
-        "cpu"
-        if side == "player"
-        else "player"
+    target_sides = (
+        get_attack_target_sides(
+            state,
+            side,
+        )
     )
 
-    # ---------------------------------------------------------
-    # 攻撃対象
-    # ---------------------------------------------------------
+    if not target_sides:
+        return False
 
-    if side == "player":
+    if target_id is None:
 
-        # 現時点ではCPUは1体のみ。
-        # 将来 cpu_2, cpu_3 などに拡張する。
-        if target_id is None:
-            target_id = "cpu"
+        if side == "player":
+            target_id = target_sides[0]
 
-        if target_id != "cpu":
-            return False
+        else:
+            target_id = random.choice(
+                target_sides
+            )
 
-    else:
+    if target_id not in target_sides:
+        return False
 
-        # CPUの攻撃対象は現在プレイヤー固定
-        target_id = "player"
+    defender = target_id
 
     damage = card.get(
         "attack",
@@ -1321,10 +1641,8 @@ def create_attack(
         damage += 1
 
         state["log"].append(
-            (
-                "CPU"
-                if defender == "cpu"
-                else "あなた"
+                get_side_name(
+                defender
             )
             + "は毒霧の影響で"
             "受ける攻撃ダメージが1増加した。"
@@ -1375,10 +1693,17 @@ def create_attack(
     }
 
 
-    if defender == "player":
-        state["phase"] = "cpu_action"
+    if side == "player":
+
+        state["phase"] = (
+            "player_action"
+        )
+
     else:
-        state["phase"] = "player_action"
+
+        state["phase"] = (
+            "cpu_action"
+        )
 
 
 def defense_card_matches_attack(
@@ -1447,17 +1772,26 @@ def get_defense_value(
 
 def cpu_defend(state):
 
-    attack = (
-        state[
-            "pending_attack"
-        ]
+    attack = state.get(
+        "pending_attack"
     )
 
+    if not attack:
+        return False
+
+    defender = attack.get(
+        "defender"
+    )
+
+    if (
+        defender
+        not in get_cpu_sides(state)
+    ):
+        return False
 
     cpu_hand = state[
-        "cpu_hand"
+        f"{defender}_hand"
     ]
-
 
     defenses = []
 
@@ -1468,18 +1802,24 @@ def cpu_defend(state):
         )
 
         if (
-    card
-    and
-    card["type"] == "defense"
-    and
-    defense_card_matches_attack(
-        card,
-        attack["attribute"],
-    )
-    and
-    state["cpu_mp"]
-    >= card.get("mp_cost", 0)
-):
+            card
+            and
+            card["type"]
+            == "defense"
+            and
+            defense_card_matches_attack(
+                card,
+                attack["attribute"],
+            )
+            and
+            state[
+                f"{defender}_mp"
+            ]
+            >= card.get(
+                "mp_cost",
+                0,
+            )
+        ):
 
             defenses.append(
                 (
@@ -1494,18 +1834,15 @@ def cpu_defend(state):
                 )
             )
 
-
     defenses.sort(
         key=lambda item:
             item[2],
         reverse=True,
     )
 
-
     selected = []
 
     total = 0
-
 
     # 小さい攻撃は盾を温存
     if attack["damage"] >= 4:
@@ -1520,20 +1857,15 @@ def cpu_defend(state):
 
             if (
                 total
-                >= attack[
-                    "damage"
-                ]
+                >= attack["damage"]
             ):
                 break
 
-
-    resolve_defense(
+    return resolve_defense(
         state,
-        "cpu",
+        defender,
         selected,
     )
-
-
 # =========================================================
 # プレイヤー防御
 # =========================================================
@@ -1742,11 +2074,9 @@ def resolve_defense(
         )
 
         state["log"].append(
-            (
-                "あなた"
-                if defender == "player"
-                else "CPU"
-            )
+            get_side_name(
+    defender
+)
             + f"の岩砕反撃！"
             f"{counter_damage}ダメージを返した。"
         )
@@ -1769,12 +2099,10 @@ def resolve_defense(
 
 
     state["log"].append(
-        (
-            "あなた"
-            if defender == "player"
-            else "CPU"
-        )
-        + f"は{damage}ダメージを受けた。"
+        get_side_name(
+    defender
+)
++ f"は{damage}ダメージを受けた。"
     )
 
 
@@ -1994,11 +2322,15 @@ def apply_damage(
             + "は鉄壁でダメージを半減した。"
         )
 
+    # HPは0未満にならない
+    hp_key = f"{side}_hp"
 
-    # この既存処理の前まで
     state[
-        f"{side}_hp"
-    ] -= damage
+        hp_key
+    ] = max(
+        0,
+        state[hp_key] - damage,
+    )
 
 
     check_low_hp_guardian(
@@ -2111,14 +2443,38 @@ def check_defeat(
         return
 
 
-    state["winner"] = (
-        "cpu"
-        if side == "player"
-        else "player"
-    )
+        # プレイヤー敗北
+    if side == "player":
 
+        state["winner"] = "cpu"
+        state["phase"] = "finished"
 
-    state["phase"] = "finished"
+        return
+
+    # CPUが1体倒された
+    if side in get_cpu_sides(state):
+
+        state[
+            f"{side}_hp"
+        ] = 0
+
+        state["log"].append(
+            f"{get_side_name(side)}を倒した！"
+        )
+
+        # まだ生存CPUがいる場合は続行
+        if get_alive_cpu_sides(state):
+            return
+
+        # CPU全員撃破
+        state["winner"] = "player"
+        state["phase"] = "finished"
+
+        state["log"].append(
+            "すべてのCPUを倒した！"
+        )
+
+        return
 
 
 # =========================================================
@@ -3186,7 +3542,10 @@ def try_activate_guardian_personal_skill(
 # 行動終了
 # =========================================================
 
-def finish_action(state, side):
+def finish_action(
+    state,
+    side,
+):
 
     if state["winner"]:
         return
@@ -3200,12 +3559,15 @@ def finish_action(state, side):
     if state["winner"]:
         return
 
-    state["next_side"] = (
-        "cpu"
-        if side == "player"
-        else "player"
+    next_side = get_next_battle_side(
+        state,
+        side,
     )
 
+    if not next_side:
+        return
+
+    state["next_side"] = next_side
     state["phase"] = "turn_result"
 # =========================================================
 # 祈る
@@ -3272,54 +3634,61 @@ def pray(
 # CPU
 # =========================================================
 
-def run_cpu_turn(
-    state
-):
-
+def run_cpu_turn(state):
     if (
-        state["phase"]
-        != "cpu_turn"
-        or
-        state["winner"]
+        state["phase"] != "cpu_turn"
+        or state["winner"]
     ):
-
         return
 
+    side = state.get(
+        "turn_side",
+        "cpu",
+    )
+
+    # CPU以外のsideなら処理しない
+    if side not in get_cpu_sides(state):
+        return
+
+    # 倒されているCPUは行動しない
+    if state.get(
+        f"{side}_hp",
+        0,
+    ) <= 0:
+        finish_action(
+            state,
+            side,
+        )
+        return
 
     usable = []
 
     blocked_uid = state.get(
-        "cpu_blocked_card_uid"
+        f"{side}_blocked_card_uid"
     )
 
-
     for entry in state[
-        "cpu_hand"
+        f"{side}_hand"
     ]:
-
         card = get_card(
-            entry[
-                "card_id"
-            ]
+            entry["card_id"]
         )
 
         if not card:
             continue
 
-        # 黒蝕で使用不能になっているカードは除外
+        # 黒蝕対象カードは使用不能
         if (
             blocked_uid
-            and
-            entry["uid"] == blocked_uid
+            and entry["uid"] == blocked_uid
         ):
             continue
 
         if card_can_be_used(
             state,
-            "cpu",
+            side,
             card,
         ):
-
             usable.append(
                 (
                     entry,
@@ -3327,21 +3696,20 @@ def run_cpu_turn(
                 )
             )
 
-
+    # ------------------------------
     # 回復優先
+    # ------------------------------
 
-    if state["cpu_hp"] <= 18:
-
+    if state[
+        f"{side}_hp"
+    ] <= 18:
         healing = [
             pair
             for pair in usable
-            if pair[1].get(
-                "heal"
-            )
+            if pair[1].get("heal")
         ]
 
         if healing:
-
             entry, card = max(
                 healing,
                 key=lambda pair:
@@ -3353,26 +3721,22 @@ def run_cpu_turn(
 
             play_card(
                 state,
-                "cpu",
+                side,
                 entry["uid"],
             )
-
             return
 
-
+    # ------------------------------
     # 攻撃優先
+    # ------------------------------
 
     attacks = [
         pair
         for pair in usable
-        if pair[1].get(
-            "attack"
-        )
+        if pair[1].get("attack")
     ]
 
-
     if attacks:
-
         entry, card = max(
             attacks,
             key=lambda pair:
@@ -3382,46 +3746,63 @@ def run_cpu_turn(
                 ),
         )
 
-        play_card(
-            state,
-            "cpu",
-            entry["uid"],
-        )
-
-        return
-
-
-    # その他
-
-    if usable:
-
-        entry, card = (
-            random.choice(
-                usable
+        # 自分以外の生存者から攻撃対象を取得
+        target_sides = (
+            get_attack_target_sides(
+                state,
+                side,
             )
         )
 
-        play_card(
-            state,
-            "cpu",
-            entry["uid"],
+        # 攻撃可能な相手がいない
+        if not target_sides:
+            finish_action(
+                state,
+                side,
+            )
+            return
+
+        # CPUは生存している敵からランダム選択
+        target_id = random.choice(
+            target_sides
         )
 
+        play_card(
+            state,
+            side,
+            entry["uid"],
+            target_id=target_id,
+        )
         return
 
+    # ------------------------------
+    # その他のカード
+    # ------------------------------
 
+    if usable:
+        entry, card = random.choice(
+            usable
+        )
+
+        play_card(
+            state,
+            side,
+            entry["uid"],
+        )
+        return
+
+    # ------------------------------
     # 何もできない
+    # ------------------------------
 
     if not pray(
         state,
-        "cpu",
+        side,
     ):
-
         finish_action(
             state,
-            "cpu",
+            side,
         )
-
 # =========================================================
 # ターン制限
 # =========================================================
@@ -3562,6 +3943,10 @@ def public_state(state):
 
 
     return {
+        "npc_count":
+            len(
+                get_cpu_sides(state)
+            ),
         "last_action":
             state.get(
                 "last_action"
@@ -3679,27 +4064,110 @@ def public_state(state):
                 ),
         },
 
-        "opponents": [
+                "opponents": [
             {
-                "id": "cpu",
-                "name": "CPU",
+                "id":
+                    cpu_side,
+
+                "name":
+                    get_side_name(
+                        cpu_side
+                    ),
 
                 "hp":
-                    state["cpu_hp"],
+                    state.get(
+                        f"{cpu_side}_hp",
+                        0,
+                    ),
 
                 "mp":
-                    state["cpu_mp"],
+                    state.get(
+                        f"{cpu_side}_mp",
+                        0,
+                    ),
 
                 "hand_count":
                     len(
-                        state["cpu_hand"]
+                        state.get(
+                            f"{cpu_side}_hand",
+                            [],
+                        )
                     ),
 
-                "alive":
-                    state["cpu_hp"] > 0,
-            },
-        ],
+                    "guardian":
+    (
+        get_guardian(
+            state.get(
+                f"{cpu_side}_guardian"
+            )
+        )
+        if state.get(
+            f"{cpu_side}_guardian"
+        )
+        else None
+    ),
 
+"status_effects": {
+    "poison_turns":
+        state.get(
+            f"{cpu_side}_poison_turns",
+            0,
+        ),
+
+    "attack_down":
+        state.get(
+            f"{cpu_side}_attack_down",
+            0,
+        ),
+
+    "regeneration_turns":
+        state.get(
+            f"{cpu_side}_regeneration_turns",
+            0,
+        ),
+
+    "damage_reduction":
+        state.get(
+            f"{cpu_side}_next_damage_reduction",
+            0,
+        ),
+
+    "iron_wall":
+        state.get(
+            f"{cpu_side}_iron_wall",
+            False,
+        ),
+
+    "damage_nullify":
+        state.get(
+            f"{cpu_side}_next_damage_nullify",
+            False,
+        ),
+
+    "counter_damage":
+        state.get(
+            f"{cpu_side}_counter_damage",
+            0,
+        ),
+
+    "black_eclipse":
+        state.get(
+            f"{cpu_side}_blocked_card_turns",
+            0,
+        ),
+},
+
+                "alive":
+                    state.get(
+                        f"{cpu_side}_hp",
+                        0,
+                    )
+                    > 0,
+            }
+
+            for cpu_side
+            in get_cpu_sides(state)
+        ],
         "hand":
             hand,
 
@@ -3783,18 +4251,41 @@ def advance_battle(state):
 
         return True
 
-    # CPUの攻撃演出終了
+            # CPUの攻撃演出終了
     if phase == "cpu_action":
 
-        attack = state["pending_attack"]
+        attack = state[
+            "pending_attack"
+        ]
 
         if not attack:
             return False
 
-        state["phase"] = "player_defense"
+        defender = attack[
+            "defender"
+        ]
+
+        if defender == "player":
+
+            state["phase"] = (
+                "player_defense"
+            )
+
+        else:
+
+            state["phase"] = (
+                "cpu_defense"
+            )
+
+        attacker_name = (
+            get_side_name(
+                attack["attacker"]
+            )
+        )
 
         state["log"].append(
-            f"CPUから{attack['damage']}の攻撃！"
+            f"{attacker_name}から"
+            f"{attack['damage']}の攻撃！"
         )
 
         return True
@@ -3802,9 +4293,17 @@ def advance_battle(state):
     # 行動結果の表示終了
     if phase == "turn_result":
 
-        side = state.pop("next_side", None)
+        side = state.pop(
+            "next_side",
+            None,
+        )
 
-        if side not in ("player", "cpu"):
+        valid_sides = [
+            "player",
+            *get_cpu_sides(state),
+        ]
+
+        if side not in valid_sides:
             return False
 
         state["last_action"] = None
@@ -3815,7 +4314,10 @@ def advance_battle(state):
             else "cpu_turn"
         )
 
-        begin_turn(state, side)
+        begin_turn(
+            state,
+            side,
+        )
 
         return True
 
