@@ -15,6 +15,12 @@ urlpatterns = [
     ),
 
     path(
+        "npc/start/",
+        views.start_npc_battle,
+        name="start_npc_battle",
+    ),
+
+    path(
         "battle/",
         views.battle,
         name="battle",
