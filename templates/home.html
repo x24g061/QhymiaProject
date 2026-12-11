@@ -156,7 +156,7 @@
     id="sns-open-home"
     class="header-mini-sns-button"
 >
-    ミニSNSを開く
+    ミニSNS
 </button>
 
 {% endblock %}
@@ -171,74 +171,81 @@
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 <link rel="stylesheet" href="{% static 'css/arena.css' %}">
 <link rel="stylesheet" href="{% static 'css/home_raid.css' %}">
+<link rel="stylesheet" href="{% static 'css/home_fantasy_ui.css' %}">
 
-<div class="qh-home">
+<div id="qhymia-home" class="qh-home qh-moonlight">
 
-    <!-- =============================
-                 プレイヤー検索
-            ============================== -->
+    <!-- プレイヤー検索・サーバーインフォ -->
+    <div class="home-service-bar">
+        <div class="home-player-search">
 
-    <div class="home-player-search">
+            <form method="post" action="{% url 'player_search' %}" class="player-search-form">
 
-        <form method="post" action="{% url 'player_search' %}" class="player-search-form">
+                {% csrf_token %}
 
-            {% csrf_token %}
+                <input type="text" name="query" placeholder="プレイヤー検索" autocomplete="off">
 
-            <input type="text" name="query" placeholder="プレイヤー検索" autocomplete="off">
+                <button type="submit">
+                    検索
+                </button>
 
-            <button type="submit">
-                検索
-            </button>
+            </form>
 
-        </form>
+        </div>
+        <!-- サーバー告知バー -->
+        <div
+            id="server-announcement"
+            class="server-announcement"
+            data-url="{% url 'server_announcement_api' %}"
+            hidden
+        >
+            <div class="server-announcement-label">
+                サーバーインフォ
+            </div>
 
+            <div class="server-announcement-marquee">
+                <span id="server-announcement-text"></span>
+            </div>
+        </div>
+
+        <script src="{% static 'js/server-announcement.js' %}" defer></script>
     </div>
 
-    {% if character.level == max_level or character.pending_reincarnation_exp %}
-    <section class="home-reincarnation-exp" aria-labelledby="home-reincarnation-exp-title">
-        <div class="home-reincarnation-exp-content">
-            {% if character.level == max_level %}
-                <h2 id="home-reincarnation-exp-title">Lv.{{ max_level }}に到達しました</h2>
-                <p>回帰できます。持ち越した経験値は回帰後に{{ reincarnation_exp_cost }}Qで受け取れます。</p>
-                <label for="home-overflow-exp">超過経験値 <strong>{{ character.exp|floatformat:"0g" }} / {{ max_overflow_exp|floatformat:"0g" }} EXP</strong></label>
-                <progress id="home-overflow-exp" value="{{ character.exp|stringformat:'d' }}" max="{{ max_overflow_exp|stringformat:'d' }}"></progress>
-            {% else %}
-                <h2 id="home-reincarnation-exp-title">持ち越し経験値 {{ character.pending_reincarnation_exp|floatformat:"0g" }} EXP</h2>
-                <p>Lv.{{ reincarnation_exp_max_level }}まで、{{ reincarnation_exp_cost }}Qで受け取れます。</p>
+    <!-- 既存の通知条件・リンクを保持する -->
+    {% if unclaimed_raid_reward_count or character.level == max_level or character.pending_reincarnation_exp %}
+    <section class="home-notifications" aria-labelledby="home-notifications-title">
+        <h2 id="home-notifications-title">通知</h2>
+        <div class="home-notifications-content">
+            {% if character.level == max_level or character.pending_reincarnation_exp %}
+            <section class="home-reincarnation-exp" aria-labelledby="home-reincarnation-exp-title">
+                {% if character.level == max_level %}
+                <div class="home-notification-message">
+                    <strong id="home-reincarnation-exp-title">Lv.{{ max_level }}に到達しました。</strong>
+                    <span>回帰できます。</span>
+                </div>
+                <span class="home-notification-meta">超過経験値 <strong>{{ character.exp|floatformat:"0g" }} / {{ max_overflow_exp|floatformat:"0g" }} EXP</strong></span>
+                <div class="home-notification-progress" hidden>
+                    <progress id="home-overflow-exp" value="{{ character.exp|stringformat:'d' }}" max="{{ max_overflow_exp|stringformat:'d' }}"></progress>
+                </div>
+                {% else %}
+                <strong id="home-reincarnation-exp-title" class="home-notification-message">持ち越し経験値 {{ character.pending_reincarnation_exp|floatformat:"0g" }} EXP</strong>
+                <span class="home-notification-meta">Lv.{{ reincarnation_exp_max_level }}まで、{{ reincarnation_exp_cost }}Qで受け取れます。</span>
+                {% endif %}
+                <a href="{% url 'again' %}">回帰ページへ</a>
+            </section>
+            {% endif %}
+            {% if unclaimed_raid_reward_count %}
+            <section class="home-raid-reward-notice" aria-label="レイド報酬通知">
+                <strong class="home-notification-message">レイド報酬が届いています！</strong>
+                <span class="home-notification-meta">未受取報酬：{{ unclaimed_raid_reward_count }}件</span>
+                <a href="{% url 'raid:rewards' %}" class="home-raid-button">報酬を確認する <span>→</span></a>
+            </section>
             {% endif %}
         </div>
-        <a href="{% url 'again' %}">回帰ページへ</a>
     </section>
     {% endif %}
 
-
-
-    <!-- =====================================
-         闘技場エリア
-         左：前の階
-         中央：現在いる階
-         右：次の階
-    ====================================== -->
-
-
-    <!-- サーバー告知バー -->
-    <div
-        id="server-announcement"
-        class="server-announcement"
-        data-url="{% url 'server_announcement_api' %}"
-        hidden
-    >
-        <div class="server-announcement-label">
-            SERVER INFO
-        </div>
-
-        <div class="server-announcement-marquee">
-            <span id="server-announcement-text"></span>
-        </div>
-    </div>
-
-    <script src="{% static 'js/server-announcement.js' %}" defer></script>
-
+    <!-- 闘技場ランキング：既存のスライダーを利用する -->
     <section class="arena-panel collapsible-section" data-collapse-id="arena">
 
         <div class="arena-collapse-heading">
@@ -250,7 +257,7 @@
                 </p>
 
                 <h2>
-                    闘技場
+                    闘技場ランキング
                 </h2>
 
             </div>
@@ -275,49 +282,586 @@
 
     </section>
 
+    <!-- PCでは一つの外枠にステータス・行動メニュー・ミニゲームを配置する -->
+    <section class="home-overview collapsible-section" data-collapse-id="player-overview">
+        <div class="card-heading home-overview-heading">
+            <div>
+                <p class="section-label">PLAYER OVERVIEW</p>
+                <h2>ステータス・行動メニュー</h2>
+            </div>
+            <button type="button" class="collapse-toggle" aria-expanded="true">
+                <span class="collapse-toggle-icon">▼</span>
+            </button>
+        </div>
+        <div class="collapsible-content home-overview-content">
+        <section class="home-card status-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <p class="section-label">
+                        CHARACTER STATUS
+                    </p>
+
+                    <h2>
+                        ステータス
+                    </h2>
+
+                </div>
 
 
-    <!-- =====================================
-         メインレイアウト
-    ====================================== -->
+                <div class="card-heading-actions">
+
+                    <span class="level-badge">
+                        Lv.{{ character.level }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="collapsible-content home-status-content">
+
+
+                <!-- キャラクター -->
+
+                <div class="character-header">
+
+                    <div class="character-avatar">
+
+                        {% if character.character_image_path %}
+
+                        <img src="{% static character.character_image_path %}" alt="{{ character.name }}"
+                            class="character-avatar-image">
+
+                        {% else %}
+
+                        {{ character.name|slice:":1" }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div>
+
+                        <h3>
+                            {{ character.name }}
+                        </h3>
+
+                        <p class="home-main-attribute attribute-{{ main_attribute_key }}">
+                            {{ main_attribute_name }} 属性
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EXP -->
+
+                <div class="exp-area">
+
+                    <div class="status-line">
+
+                        <span>
+                            EXP
+                        </span>
+
+                        <strong>
+                            {{ character.exp }} / 100
+                        </strong>
+
+                    </div>
+
+
+                    <div class="progress-bar">
+
+                        <div class="progress-fill exp-fill" style="--exp-width: {{ character.exp }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="status-line status-battle-power">
+                    <span>総合戦闘力</span>
+                    <strong>{{ battle_status.battle_power }}</strong>
+                </div>
+
+                <!-- HP -->
+
+                <div class="resource-area status-normal-hp">
+
+                    <div class="status-line">
+
+                        <span>
+                            通常HP
+                        </span>
+
+                        <strong>
+                            {{ character.current_hp }}
+                            /
+                            {{ character.max_hp }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- MP -->
+
+                <div class="resource-area status-normal-mp">
+
+                    <div class="status-line">
+
+                        <span>
+                            通常MP
+                        </span>
+
+                        <strong>
+                            {{ character.current_mp }}
+                            /
+                            {{ character.max_mp }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                {% include "components/battle_stat_values.html" with battle_status=battle_status character=character grid_class="status-table" card_class="status-box" resource_card_class="status-line" only %}
+
+
+
+                <!-- その他 -->
+
+                <div class="character-meta">
+
+
+                    <div>
+
+                        <span>
+                            所持キュー
+                        </span>
+
+                        <strong>
+                            {{ character.gold }} Q
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            回帰回数
+                        </span>
+
+                        <strong>
+                            {{ character.reincarnation_count }} 回
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            最大到達階数
+                        </span>
+
+                        <strong>
+                            {{ max_unlocked_floor }} 階
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <a href="{% url 'accounts:profile' %}" class="secondary-button">
+                    プロフィールを見る
+                </a>
+
+            </div>
+
+        </section>
+        <section class="home-card action-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <p class="section-label">
+                        ACTION MENU
+                    </p>
+
+                    <h2>
+                        行動メニュー
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="collapsible-content">
+
+                <div class="action-grid">
+
+
+                    <!-- SNS -->
+
+                    <a href="{% url 'sns' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ◇
+                        </span>
+
+
+                        <span class="action-text">
+
+                            <strong>
+                                SNS
+                            </strong>
+
+                            <small>
+                                他の冒険者の投稿を見る
+                            </small>
+
+                        </span>
+
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+
+                    <!-- 倉庫 -->
+
+                    <a href="{% url 'inventory:inventory' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ▣
+                        </span>
+
+
+                        <span class="action-text">
+
+                            <strong>
+                                インベントリ
+                            </strong>
+
+                            <small>
+                                所持品を整理する
+                            </small>
+
+                        </span>
+
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+                    <!-- キャラクター変更 -->
+
+                    <a href="{% url 'accounts:character_image_change' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ♙
+                        </span>
+
+                        <span class="action-text">
+
+                            <strong>
+                                キャラクター<wbr>変更
+                            </strong>
+
+                            <small>
+                                使用するキャラクター画像を変更する
+                            </small>
+
+                        </span>
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+
+                    <!-- 戦術 -->
+
+                    <a href="{% url 'battle:tactics' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ⚔️
+                        </span>
+
+
+                        <span class="action-text">
+
+                            <strong>
+                                戦術
+                            </strong>
+
+                            <small>
+                                スキルを設定する
+                            </small>
+
+                        </span>
+
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+
+                    <!-- 回帰 -->
+
+                    <a href="{% url 'again' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ↻
+                        </span>
+
+
+                        <span class="action-text">
+
+                            <strong>
+                                回帰
+                            </strong>
+
+                            <small>
+                                キャラクターを回帰させる
+                            </small>
+
+                        </span>
+
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+
+                    <!-- ショップ -->
+
+                    <a href="{% url 'shop:shop' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ◈
+                        </span>
+
+
+                        <span class="action-text">
+
+                            <strong>
+                                ショップ
+                            </strong>
+
+                            <small>
+                                装備やアイテムを購入する
+                            </small>
+
+                        </span>
+
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+                    {% if raid_exchange_available %}
+                    <!-- 災厄の交易所 -->
+                    <a href="{% url 'raid:exchange' %}" class="home-action-button">
+                        <span class="action-icon">
+                            ◈
+                        </span>
+                        <span class="action-text">
+                            <strong>災厄の交易所</strong>
+                            <small>レイド素材を交換する</small>
+                        </span>
+                        <span class="action-arrow">→</span>
+                    </a>
+                    {% endif %}
+
+
+                    <!-- 合成 -->
+
+                    <a href="{% url 'inventory:synthesis' %}" class="home-action-button">
+                        <span class="action-icon">
+                            ⚒
+                        </span>
+
+                        <span class="action-text">
+
+                            <strong>
+                                合成
+                            </strong>
+
+                            <small>
+                                装備を合成する
+                            </small>
+
+                        </span>
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                    <!-- 手相 -->
+
+                    <a href="{% url 'accounts:palm' %}" class="home-action-button">
+
+                        <span class="action-icon">
+                            ✋
+                        </span>
+
+                        <span class="action-text">
+
+                            <strong>
+                                手相
+                            </strong>
+
+                            <small>
+                                属性の成長傾向を確認する
+                            </small>
+
+                        </span>
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+        <section class="mini-game-section">
+
+            <div class="mini-game-header">
+                <p class="mini-game-label">MINI GAME</p>
+                <h2>ミニゲーム</h2>
+            </div>
+
+            <p class="mini-game-description">
+                冒険の合間に、ちょっとひと休み。
+            </p>
+
+            <div class="mini-game-list">
+
+                <!-- 釣り -->
+                <a href="{% url 'game:fishing' %}" class="mini-game-item">
+
+                    <span class="mini-game-icon">🎣</span>
+
+                    <span class="mini-game-info">
+                        <strong>釣り</strong>
+                        <small>
+                            魚を引き寄せて釣り上げよう！
+                        </small>
+                    </span>
+
+                    <span class="mini-game-arrow">→</span>
+
+                </a>
+
+                <!-- 神域戦 -->
+                <a href="{% url 'divine_field:index' %}" class="mini-game-item">
+
+                    <span class="mini-game-icon">🃏</span>
+
+                    <span class="mini-game-info">
+                        <strong>神域戦</strong>
+                        <small>
+                            引き・判断・守護神で勝利を掴め！
+                        </small>
+                    </span>
+
+                    <span class="mini-game-arrow">→</span>
+
+                </a>
+
+            </div>
+
+            <p class="mini-game-footer">
+                今後もミニゲームを追加予定！
+            </p>
+
+        </section>
+        </div>
+    </section>
 
     <div class="home-layout">
-
-
-        <!-- =================================
-             左側
-        ================================== -->
-
-        <div class="home-left">
-
-
-
-            <!-- =============================
-                 ステータス
-            ============================== -->
-
-            <section class="home-card status-card collapsible-section" data-collapse-id="status">
+        <!-- 表示だけを切り替え、既存のチャット通信・リンクを保持する -->
+        <section class="home-chat-panel" data-chat-tabs>
+            <div class="home-chat-tabs" role="tablist" aria-label="チャットの種類">
+                <button type="button" id="open-chat-tab" class="home-chat-tab is-active"
+                    role="tab" aria-selected="true" aria-controls="open-chat-panel"
+                    data-chat-tab="open">オープンチャット</button>
+                <button type="button" id="direct-chat-tab" class="home-chat-tab"
+                    role="tab" aria-selected="false" aria-controls="direct-chat-panel"
+                    data-chat-tab="direct" tabindex="-1">個別チャット</button>
+            </div>
+            <div id="open-chat-panel" class="home-chat-tab-panel" role="tabpanel"
+                aria-labelledby="open-chat-tab" data-chat-panel="open" tabindex="0">
+            <section id="open-chat" class="home-card chat-card collapsible-section" data-collapse-id="chat">
 
                 <div class="card-heading">
 
                     <div>
 
                         <p class="section-label">
-                            CHARACTER STATUS
+                            OPEN CHAT
                         </p>
 
                         <h2>
-                            ステータス
+                            オープンチャット
                         </h2>
 
                     </div>
 
 
-                    <div class="card-heading-actions">
+                    <div class="chat-heading-right">
 
-                        <span class="level-badge">
-                            Lv.{{ character.level }}
-                        </span>
+
+                        <p class="chat-terms-notice">
+
+                            <a href="{% url 'chat:terms' %}">
+                                オープンチャット利用規約
+                            </a>
+
+                            を必ず読んでからご利用ください。
+
+                        </p>
 
 
                         <button type="button" class="collapse-toggle" aria-expanded="true">
@@ -328,6 +872,7 @@
 
                         </button>
 
+
                     </div>
 
                 </div>
@@ -336,238 +881,40 @@
                 <div class="collapsible-content">
 
 
-                    <!-- キャラクター -->
+                    <div id="chat-messages" class="chat-messages">
 
-                    <div class="character-header">
-
-                        <div class="character-avatar">
-
-                            {% if character.character_image_path %}
-
-                            <img src="{% static character.character_image_path %}" alt="{{ character.name }}"
-                                class="character-avatar-image">
-
-                            {% else %}
-
-                            {{ character.name|slice:":1" }}
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div>
-
-                            <h3>
-                                {{ character.name }}
-                            </h3>
-
-                            <p class="home-main-attribute attribute-{{ main_attribute_key }}">
-                                {{ main_attribute_name }} 属性
-                            </p>
-
-                        </div>
+                        <p class="chat-loading">
+                            メッセージを読み込み中...
+                        </p>
 
                     </div>
 
 
+                    <div class="chat-form">
 
-                    <!-- EXP -->
-
-                    <div class="exp-area">
-
-                        <div class="status-line">
-
-                            <span>
-                                EXP
-                            </span>
-
-                            <strong>
-                                {{ character.exp }} / 100
-                            </strong>
-
-                        </div>
+                        {% csrf_token %}
 
 
-                        <div class="progress-bar">
+                        <input id="chat-input" type="text" maxlength="200" placeholder="メッセージを入力..." autocomplete="off">
 
-                            <div class="progress-fill exp-fill" style="--exp-width: {{ character.exp }}%;">
-                            </div>
 
-                        </div>
+                        <button id="chat-send-button" type="button">
+                            送信
+                        </button>
 
                     </div>
 
 
-
-                    <div class="status-line">
-                        <span>総合戦闘力</span>
-                        <strong>{{ battle_status.battle_power }}</strong>
-                    </div>
-
-                    <!-- HP -->
-
-                    <div class="resource-area">
-
-                        <div class="status-line">
-
-                            <span>
-                                通常HP
-                            </span>
-
-                            <strong>
-                                {{ character.current_hp }}
-                                /
-                                {{ character.max_hp }}
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- MP -->
-
-                    <div class="resource-area">
-
-                        <div class="status-line">
-
-                            <span>
-                                通常MP
-                            </span>
-
-                            <strong>
-                                {{ character.current_mp }}
-                                /
-                                {{ character.max_mp }}
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    {% include "components/battle_stat_values.html" with battle_status=battle_status character=character grid_class="status-table" card_class="status-box" resource_card_class="status-line" only %}
-
-
-
-                    <!-- その他 -->
-
-                    <div class="character-meta">
-
-
-                        <div>
-
-                            <span>
-                                所持キュー
-                            </span>
-
-                            <strong>
-                                {{ character.gold }} Q
-                            </strong>
-
-                        </div>
-
-
-                        <div>
-
-                            <span>
-                                回帰回数
-                            </span>
-
-                            <strong>
-                                {{ character.reincarnation_count }} 回
-                            </strong>
-
-                        </div>
-
-
-                        <div>
-
-                            <span>
-                                最大到達階数
-                            </span>
-
-                            <strong>
-                                {{ max_unlocked_floor }} 階
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="{% url 'accounts:profile' %}" class="secondary-button">
-                        プロフィールを見る
-                    </a>
+                    <p id="chat-error" class="chat-error">
+                    </p>
 
                 </div>
 
             </section>
-            <!-- ============================
-     ミニゲーム
-============================ -->
-<section class="mini-game-section">
-
-    <div class="mini-game-header">
-        <p class="mini-game-label">MINI GAME</p>
-        <h2>ミニゲーム</h2>
-    </div>
-
-    <p class="mini-game-description">
-        冒険の合間に、ちょっとひと休み。
-    </p>
-
-    <div class="mini-game-list">
-
-        <!-- 釣り -->
-        <a href="{% url 'game:fishing' %}" class="mini-game-item">
-
-            <span class="mini-game-icon">🎣</span>
-
-            <span class="mini-game-info">
-                <strong>釣り</strong>
-                <small>
-                    魚を引き寄せて釣り上げよう！
-                </small>
-            </span>
-
-            <span class="mini-game-arrow">→</span>
-
-        </a>
-
-        <!-- 神域戦 -->
-        <a href="{% url 'divine_field:index' %}" class="mini-game-item">
-
-            <span class="mini-game-icon">🃏</span>
-
-            <span class="mini-game-info">
-                <strong>神域戦</strong>
-                <small>
-                    引き・判断・守護神で勝利を掴め！
-                </small>
-            </span>
-
-            <span class="mini-game-arrow">→</span>
-
-        </a>
-
-    </div>
-
-    <p class="mini-game-footer">
-        今後もミニゲームを追加予定！
-    </p>
-
-</section>
-
-
-            <!-- ============================
-                 個人チャット
-            ============================ -->
-
-            <section class="home-direct-chat-section">
+            </div>
+            <div id="direct-chat-panel" class="home-chat-tab-panel" role="tabpanel"
+                aria-labelledby="direct-chat-tab" data-chat-panel="direct" tabindex="0" hidden>
+            <section id="home-direct-chat" class="home-direct-chat-section">
 
                 <div class="home-direct-chat-header">
 
@@ -578,7 +925,7 @@
                         </p>
 
                         <h2>
-                            チャット
+                            個別チャット
                         </h2>
 
                     </div>
@@ -737,311 +1084,10 @@
                 </div>
 
             </section>
-
-
-        </div>
-
-
-        <!-- =================================
-             右側
-        ================================== -->
-
+            </div>
+        </section>
         <div class="home-right">
-
-
-            <!-- =============================
-                 行動メニュー
-            ============================== -->
-
-            <section class="home-card action-card collapsible-section" data-collapse-id="action">
-
-                <div class="card-heading">
-
-                    <div>
-
-                        <p class="section-label">
-                            ACTION MENU
-                        </p>
-
-                        <h2>
-                            行動メニュー
-                        </h2>
-
-                    </div>
-
-
-                    <button type="button" class="collapse-toggle" aria-expanded="true">
-
-                        <span class="collapse-toggle-icon">
-                            ▼
-                        </span>
-
-                    </button>
-
-                </div>
-
-
-                <div class="collapsible-content">
-
-                    <div class="action-grid">
-
-
-                        <!-- SNS -->
-
-                        <a href="{% url 'sns' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ◇
-                            </span>
-
-
-                            <span class="action-text">
-
-                                <strong>
-                                    SNS
-                                </strong>
-
-                                <small>
-                                    他の冒険者の投稿を見る
-                                </small>
-
-                            </span>
-
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-
-
-                        <!-- 倉庫 -->
-
-                        <a href="{% url 'inventory:inventory' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ▣
-                            </span>
-
-
-                            <span class="action-text">
-
-                                <strong>
-                                    倉庫
-                                </strong>
-
-                                <small>
-                                    所持品を整理する
-                                </small>
-
-                            </span>
-
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-                        <!-- キャラクター変更 -->
-
-                        <a href="{% url 'accounts:character_image_change' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ♙
-                            </span>
-
-                            <span class="action-text">
-
-                                <strong>
-                                    キャラクター変更
-                                </strong>
-
-                                <small>
-                                    使用するキャラクター画像を変更する
-                                </small>
-
-                            </span>
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-
-
-                        <!-- 戦術 -->
-
-                        <a href="{% url 'battle:tactics' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ⚔️
-                            </span>
-
-
-                            <span class="action-text">
-
-                                <strong>
-                                    戦術
-                                </strong>
-
-                                <small>
-                                    スキルを設定する
-                                </small>
-
-                            </span>
-
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-
-
-                        <!-- 回帰 -->
-
-                        <a href="{% url 'again' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ↻
-                            </span>
-
-
-                            <span class="action-text">
-
-                                <strong>
-                                    回帰
-                                </strong>
-
-                                <small>
-                                    キャラクターを回帰させる
-                                </small>
-
-                            </span>
-
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-
-
-                        <!-- ショップ -->
-
-                        <a href="{% url 'shop:shop' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ◈
-                            </span>
-
-
-                            <span class="action-text">
-
-                                <strong>
-                                    ショップ
-                                </strong>
-
-                                <small>
-                                    装備やアイテムを購入する
-                                </small>
-
-                            </span>
-
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-                        {% if raid_exchange_available %}
-                        <!-- 災厄の交易所 -->
-                        <a href="{% url 'raid:exchange' %}" class="home-action-button">
-                            <span class="action-icon">
-                                ◈
-                            </span>
-                            <span class="action-text">
-                                <strong>災厄の交易所</strong>
-                                <small>レイド素材を交換する</small>
-                            </span>
-                            <span class="action-arrow">→</span>
-                        </a>
-                        {% endif %}
-
-
-                        <!-- 合成 -->
-
-                        <a href="{% url 'inventory:synthesis' %}" class="home-action-button">
-                            <span class="action-icon">
-                                ⚒
-                            </span>
-
-                            <span class="action-text">
-
-                                <strong>
-                                    合成
-                                </strong>
-
-                                <small>
-                                    装備を合成する
-                                </small>
-
-                            </span>
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-
-                        <!-- 手相 -->
-
-                        <a href="{% url 'accounts:palm' %}" class="home-action-button">
-
-                            <span class="action-icon">
-                                ✋
-                            </span>
-
-                            <span class="action-text">
-
-                                <strong>
-                                    手相
-                                </strong>
-
-                                <small>
-                                    属性の成長傾向を確認する
-                                </small>
-
-                            </span>
-
-                            <span class="action-arrow">
-                                →
-                            </span>
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-
-
-
-            <!-- =============================
-                 探索
-            ============================== -->
-
-            <section class="home-card exploration-card">
+            <section class="home-card exploration-card exploration-start-card">
 
                 <div class="card-heading">
 
@@ -1197,14 +1243,7 @@
                 </div>
 
             </section>
-
-
-
-            <!-- =============================
-                 闘技場
-            ============================== -->
-
-            <section class="home-card exploration-card">
+            <section class="home-card exploration-card arena-battle-card">
 
                 <div class="card-heading">
 
@@ -1289,135 +1328,21 @@
                 </div>
 
             </section>
-
-
-
-            <!-- =============================
-                 レイドバトル
-            ============================== -->
-
-            {% if unclaimed_raid_reward_count %}
-            <section class="home-raid-reward-notice">
-
-                <div>
-                    <small>RAID REWARD</small>
-
-                    <h3>レイド報酬が届いています！</h3>
-
-                    <p>
-                        未受取報酬：
-                        {{ unclaimed_raid_reward_count }}件
-                    </p>
-                </div>
-
-                <a href="{% url 'raid:rewards' %}"
-                   class="home-raid-button">
-                    報酬を確認する
-                    <span>→</span>
-                </a>
-
-            </section>
-            {% endif %}
-
-            {% if home_raid %}
-                {% include 'components/home_raid.html' %}
-            {% endif %}
-
-
-            <!-- =============================
-                 オープンチャット
-            ============================== -->
-
-            <section id="open-chat" class="home-card chat-card collapsible-section" data-collapse-id="chat">
-
-                <div class="card-heading">
-
-                    <div>
-
-                        <p class="section-label">
-                            OPEN CHAT
-                        </p>
-
-                        <h2>
-                            オープンチャット
-                        </h2>
-
-                    </div>
-
-
-                    <div class="chat-heading-right">
-
-
-                        <p class="chat-terms-notice">
-
-                            <a href="{% url 'chat:terms' %}">
-                                オープンチャット利用規約
-                            </a>
-
-                            を必ず読んでからご利用ください。
-
-                        </p>
-
-
-                        <button type="button" class="collapse-toggle" aria-expanded="true">
-
-                            <span class="collapse-toggle-icon">
-                                ▼
-                            </span>
-
-                        </button>
-
-
-                    </div>
-
-                </div>
-
-
-                <div class="collapsible-content">
-
-
-                    <div id="chat-messages" class="chat-messages">
-
-                        <p class="chat-loading">
-                            メッセージを読み込み中...
-                        </p>
-
-                    </div>
-
-
-                    <div class="chat-form">
-
-                        {% csrf_token %}
-
-
-                        <input id="chat-input" type="text" maxlength="200" placeholder="メッセージを入力..." autocomplete="off">
-
-
-                        <button id="chat-send-button" type="button">
-                            送信
-                        </button>
-
-                    </div>
-
-
-                    <p id="chat-error" class="chat-error">
-                    </p>
-
-                </div>
-
-            </section>
-
-
-
-
-
+    {% if home_raid %}
+        {% include 'components/home_raid.html' %}
+    {% endif %}
         </div>
-
     </div>
-    <!-- =============================
-                 お知らせ
-            ============================== -->
 
+    <section class="home-card home-system-log" aria-labelledby="home-system-log-title">
+        <div class="card-heading">
+            <div>
+                <p class="section-label">SYSTEM LOG</p>
+                <h2 id="home-system-log-title">システムログ <span class="home-coming-soon">追加予定</span></h2>
+            </div>
+        </div>
+        <p class="home-placeholder">今後、プレイヤーの主な行動やゲーム内の出来事を表示予定です。</p>
+    </section>
     <section class="home-card notice-card home-wide-notice collapsible-section" data-collapse-id="notice">
 
         <div class="card-heading">
@@ -1498,10 +1423,25 @@
         </div>
 
     </section>
+    <section class="home-card home-system-stats" aria-labelledby="home-system-stats-title">
+        <div class="card-heading">
+            <div>
+                <p class="section-label">WORLD STATISTICS</p>
+                <h2 id="home-system-stats-title">システム統計 <span class="home-coming-soon">追加予定</span></h2>
+            </div>
+        </div>
+        <p class="home-placeholder">今後、ワールド全体の統計情報を表示予定です。</p>
+    </section>
+    <footer class="home-footer">
+        <nav aria-label="利用に関する情報">
+            <a href="{% url 'accounts:terms' %}">利用規約</a>
+            <a href="{% url 'accounts:privacy' %}">プライバシーポリシー</a>
+            <a href="{% url 'accounts:tokushoho' %}">特定商取引法</a>
+        </nav>
+        <small>Qhymia</small>
+    </footer>
 
 </div>
-
-
 
 <!-- =====================================
      闘技場HP / MPゲージ
@@ -1561,6 +1501,7 @@
 <script src="{% static 'js/chat.js' %}"></script>
 
 <script src="{% static 'js/home-collapse.js' %}"></script>
+<script src="{% static 'js/home-chat-tabs.js' %}" defer></script>
 
 
 {% endblock %}

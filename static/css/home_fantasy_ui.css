@@ -1,0 +1,1503 @@
+/* モダン・ムーンライト。既存テーマの強い色指定だけをホーム内で上書きする。 */
+:root {
+    --qhymia-navy: #172541;
+    --qhymia-navy-dark: #101a30;
+    --qhymia-cream: #f7f3e9;
+    --qhymia-cream-alt: #eee8db;
+    --qhymia-text: #263243;
+    --qhymia-muted: #657083;
+    --qhymia-gold: #c1ad83;
+    --qhymia-border: #9aa2af;
+}
+
+/* 背景画像・カスタム背景・昼夜切り替えは既存CSSに任せる。 */
+#qhymia-home {
+    --qh-section-gap: 10px;
+    --qh-column-gap: 10px;
+    --main: var(--qhymia-navy);
+    --main-dark: var(--qhymia-navy);
+    --main-deep: var(--qhymia-navy-dark);
+    --main-soft: var(--qhymia-cream-alt);
+    --main-pale: var(--qhymia-cream);
+    --accent: var(--qhymia-gold);
+    --text: var(--qhymia-text);
+    --muted: var(--qhymia-muted);
+    --panel: var(--qhymia-cream);
+    --panel-light: #fffdf8;
+    --border: var(--qhymia-border);
+    display: grid;
+    gap: var(--qh-section-gap);
+    width: 100%;
+    max-width: 1264px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 10px 18px 18px;
+    color: var(--qhymia-text);
+    color-scheme: light;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#qhymia-home > *,
+#qhymia-home :is(.home-layout, .home-right, .home-chat-panel, .home-overview) > * {
+    min-width: 0;
+}
+
+/* ヘッダーは常に不透明。管理・デバッグ項目が増えた場合も折り返す。 */
+body.home-page .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    min-height: 64px;
+    padding: 10px 24px;
+    background: var(--qhymia-navy) !important;
+    border-bottom: 1px solid #36435b;
+    box-shadow: 0 2px 8px #101a301a;
+    backdrop-filter: none;
+    color: var(--qhymia-cream);
+}
+
+body.home-page .site-header h1 {
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: .03em;
+    color: var(--qhymia-cream);
+}
+
+body.home-page .site-header :is(.header-left, .header-right) {
+    min-width: 0;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+body.home-page .site-header .header-center {
+    display: none;
+}
+
+body.home-page .site-header :is(.home-header-logout, .header-my-menu-button,
+    .header-mini-sns-button, .header-settings-button, .admin-menu-link,
+    .debug-settings-button, .debug-mode-off-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #718098;
+    border-radius: 5px;
+    background: var(--qhymia-navy);
+    color: var(--qhymia-cream);
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+body.home-page .header-my-menu-panel {
+    background: var(--qhymia-navy-dark);
+    border-radius: 3px;
+    backdrop-filter: none;
+}
+
+/* パネル・見出し */
+#qhymia-home :is(.home-card, .arena-panel, .home-overview,
+    .home-chat-panel, .home-notifications) {
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--qhymia-cream) !important;
+    color: var(--qhymia-text) !important;
+    border: 1px solid var(--qhymia-border) !important;
+    border-radius: 2px;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#qhymia-home :is(.card-heading, .arena-collapse-heading, .mini-game-header,
+    .home-direct-chat-header) {
+    gap: 12px;
+    margin: 0 0 10px;
+    padding: 0 0 8px;
+    background: transparent !important;
+    border-bottom: 1px solid var(--qhymia-border);
+}
+
+#qhymia-home :is(.card-heading h2, .arena-collapse-heading h2,
+    .mini-game-header h2, .home-direct-chat-header h2) {
+    margin: 0;
+    color: var(--qhymia-navy) !important;
+    font-size: 18px;
+    line-height: 1.4;
+    letter-spacing: .02em;
+}
+
+#qhymia-home :is(.section-label, .mini-game-label, .home-direct-chat-label) {
+    margin: 0 0 3px;
+    color: var(--qhymia-muted) !important;
+    font-size: 10px;
+    letter-spacing: .12em;
+}
+
+/* 画像と同じ低い藍色の見出し帯。内部の小見出しは白地に細線とする。 */
+#qhymia-home :is(.arena-collapse-heading, .exploration-card > .card-heading,
+    .home-raid-card > .card-heading, .notice-card > .card-heading,
+    .home-system-log > .card-heading, .home-system-stats > .card-heading) {
+    min-height: 34px;
+    margin: -8px -10px 10px;
+    padding: 5px 10px;
+    background: var(--qhymia-navy) !important;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#qhymia-home :is(.arena-collapse-heading, .exploration-card > .card-heading,
+    .home-raid-card > .card-heading, .notice-card > .card-heading,
+    .home-system-log > .card-heading, .home-system-stats > .card-heading) h2 {
+    color: var(--qhymia-cream) !important;
+    font-size: 17px;
+}
+
+#qhymia-home :is(.card-heading, .arena-collapse-heading, .mini-game-header,
+    .home-direct-chat-header) .section-label,
+#qhymia-home :is(.mini-game-label, .home-direct-chat-label) {
+    display: none;
+}
+
+#qhymia-home .home-overview-heading .section-label {
+    display: block;
+    color: #d8deea !important;
+}
+
+#qhymia-home :is(.arena-collapse-heading, .exploration-card > .card-heading,
+    .home-raid-card > .card-heading, .notice-card > .card-heading) .collapse-toggle {
+    height: 30px;
+    background: transparent;
+    color: var(--qhymia-cream);
+    border-color: #718098;
+}
+
+#qhymia-home .home-coming-soon {
+    color: #d8deea;
+}
+
+#qhymia-home :is(.card-description, .chat-terms-notice, .cooldown-status,
+    .mini-game-description, .mini-game-footer, .home-placeholder) {
+    margin: 8px 0 12px;
+    color: var(--qhymia-muted) !important;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#qhymia-home .collapse-toggle {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--qhymia-navy);
+    background: var(--qhymia-cream-alt);
+    border: 1px solid var(--qhymia-border);
+    border-radius: 5px;
+}
+
+/* 既存の折りたたみクラスをレイアウト指定より優先する。 */
+#qhymia-home .is-collapsed > .collapsible-content {
+    display: none;
+}
+
+#qhymia-home :is(a, button, input, select):focus-visible,
+body.home-page .site-header :is(a, button, summary):focus-visible {
+    outline: 3px solid #6885b4;
+    outline-offset: 3px;
+}
+
+/* 検索・サーバーインフォ */
+#qhymia-home .home-service-bar {
+    display: grid;
+    grid-template-columns: minmax(240px, .4fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+}
+
+#qhymia-home .home-player-search {
+    margin: 0;
+}
+
+#qhymia-home .player-search-form {
+    width: 100%;
+    max-width: none;
+    align-items: stretch;
+    gap: 6px;
+}
+
+#qhymia-home :is(input[type="text"], select) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    padding: 9px 12px;
+    background: #fffdf8 !important;
+    color: var(--qhymia-text) !important;
+    border: 1px solid var(--qhymia-border) !important;
+    border-radius: 5px;
+    font-size: 14px;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#qhymia-home input::placeholder {
+    color: var(--qhymia-muted) !important;
+}
+
+#qhymia-home :is(.home-player-search button, #chat-send-button) {
+    flex: 0 0 auto;
+    min-height: 44px;
+    height: auto;
+    padding: 9px 16px;
+    background: var(--qhymia-navy) !important;
+    border: 1px solid var(--qhymia-navy);
+    border-radius: 5px;
+    color: var(--qhymia-cream) !important;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+#qhymia-home .server-announcement {
+    margin: 0;
+    min-width: 0;
+    padding: 10px 14px;
+    background: var(--qhymia-cream) !important;
+    border: 1px solid var(--qhymia-border);
+    border-radius: 5px;
+    color: var(--qhymia-text);
+}
+
+#qhymia-home .server-announcement-label {
+    color: var(--qhymia-navy);
+    border-right-color: var(--qhymia-border);
+}
+
+#qhymia-home #server-announcement-text {
+    color: var(--qhymia-text);
+    font-size: 13px;
+}
+
+#qhymia-home .server-announcement[hidden] {
+    display: none;
+}
+
+/* 通知内容は既存の条件分岐で表示する。 */
+#qhymia-home .home-notifications {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 12px;
+}
+
+#qhymia-home .home-notifications > h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    color: var(--qhymia-navy);
+    font-size: 16px;
+}
+
+#qhymia-home .home-notifications-content {
+    flex: 1;
+    min-width: 0;
+}
+
+#qhymia-home .home-notification-message {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    min-width: 0;
+    color: var(--qhymia-text);
+    font-size: 13px;
+}
+
+#qhymia-home .home-notification-meta {
+    color: var(--qhymia-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#qhymia-home :is(.home-reincarnation-exp a, .home-raid-reward-notice .home-raid-button) {
+    flex: 0 0 auto;
+    min-height: 36px;
+    margin-left: auto;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+#qhymia-home :is(.home-reincarnation-exp, .home-raid-reward-notice) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--qhymia-text);
+}
+
+#qhymia-home .home-reincarnation-exp + .home-raid-reward-notice {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--qhymia-border);
+}
+
+#qhymia-home :is(.home-reincarnation-exp h2, .home-raid-reward-notice h3) {
+    margin: 0 0 4px;
+    color: var(--qhymia-navy) !important;
+    font-size: 14px;
+}
+
+#qhymia-home .home-raid-reward-notice :is(p, small) {
+    margin: 0;
+    color: var(--qhymia-muted) !important;
+    font-size: 12px;
+}
+
+/* ランキングは3枚を目安にし、全100階の横スクロールを保持する。 */
+#qhymia-home .arena-slider-shell {
+    position: relative;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 12px;
+    max-width: 100%;
+}
+
+#qhymia-home .arena-card-list {
+    gap: 14px;
+    min-width: 0;
+    padding: 4px 0 12px;
+    scrollbar-color: var(--qhymia-border) var(--qhymia-cream-alt);
+}
+
+#qhymia-home .arena-card-slot {
+    flex: 0 0 calc((100% - 28px) / 3);
+    min-width: 160px;
+}
+
+#qhymia-home .arena-card {
+    max-width: none;
+    background: #fffdf8 !important;
+    border: 1px solid var(--qhymia-border);
+    border-radius: 2px;
+    box-shadow: none;
+    transform: none;
+}
+
+#qhymia-home .arena-card-current {
+    border: 2px solid var(--qhymia-gold);
+    box-shadow: none;
+}
+
+#qhymia-home .arena-card-header {
+    padding: 8px;
+    background: var(--qhymia-navy);
+    color: var(--qhymia-cream);
+    font-size: 14px;
+}
+
+#qhymia-home .arena-card-current .arena-card-header {
+    background: var(--qhymia-gold);
+    color: var(--qhymia-navy-dark);
+}
+
+#qhymia-home .arena-card-body {
+    min-height: 180px;
+    padding: 8px 14px;
+}
+
+#qhymia-home :is(.arena-card-avatar, .character-avatar) {
+    background: var(--qhymia-cream-alt);
+    color: var(--qhymia-navy);
+    border: 0;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+#qhymia-home .arena-card-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+#qhymia-home .arena-card-name {
+    margin: 0 0 4px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+#qhymia-home .arena-card :is(p, span) {
+    color: var(--qhymia-text) !important;
+    font-size: 12px;
+}
+
+#qhymia-home .arena-card-vitals {
+    margin: 2px 0 4px;
+    line-height: 1.4;
+}
+
+#qhymia-home .arena-card-gauge {
+    height: 5px;
+    margin-bottom: 2px;
+}
+
+#qhymia-home .arena-card-streak {
+    margin: 5px 0 0;
+}
+
+#qhymia-home .arena-card-profile-link {
+    margin-bottom: 5px;
+}
+
+#qhymia-home .arena-card-avatar {
+    margin-bottom: 0;
+}
+
+#qhymia-home .arena-panel.is-collapsed {
+    padding-bottom: 4px;
+}
+
+#qhymia-home .arena-panel.is-collapsed .arena-collapse-heading {
+    margin-bottom: 0;
+}
+
+/* 横幅を保って閉じ、再表示時のscroll-snapによる階層のずれを防ぐ。 */
+#qhymia-home .arena-panel.is-collapsed > .collapsible-content {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+#qhymia-home .arena-slider-button {
+    width: 44px;
+    height: 48px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--qhymia-navy);
+    color: var(--qhymia-cream);
+}
+
+/* ステータスと行動メニューの共通外枠 */
+#qhymia-home .home-overview {
+    padding: 0;
+}
+
+#qhymia-home .home-overview-heading {
+    min-height: 60px;
+    margin: 0;
+    padding: 8px 14px;
+    background: var(--qhymia-navy) !important;
+    border: 0;
+}
+
+#qhymia-home .home-overview-heading h2 {
+    color: var(--qhymia-cream) !important;
+    font-size: 18px;
+}
+
+#qhymia-home .home-overview-heading .collapse-toggle {
+    background: transparent;
+    border-color: #718098;
+    color: var(--qhymia-cream);
+}
+
+#qhymia-home .home-overview-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    padding: 0;
+}
+
+#qhymia-home .home-overview :is(.status-card, .action-card, .mini-game-section) {
+    margin: 0;
+    padding: 12px 14px;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#qhymia-home .home-overview .status-card {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    border-right: 1px solid var(--qhymia-border) !important;
+}
+
+#qhymia-home .action-card {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#qhymia-home .home-overview .mini-game-section {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 0;
+}
+
+#qhymia-home .home-status-content {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-areas:
+        "portrait identity"
+        "portrait exp"
+        "portrait hp"
+        "portrait mp"
+        "stats stats"
+        "power power"
+        "meta meta"
+        "profile profile";
+    gap: 4px 10px;
+}
+
+#qhymia-home .home-status-content > :is(.character-header, .exp-area,
+    .status-battle-power, .battle-stats, .character-meta, .secondary-button) {
+    grid-column: 1 / -1;
+}
+
+#qhymia-home .character-header {
+    display: contents;
+    gap: 14px;
+    margin: 0 0 4px;
+    padding: 0;
+    background: transparent !important;
+    border: 0;
+    border-radius: 0;
+}
+
+#qhymia-home .character-avatar {
+    grid-area: portrait;
+    align-self: center;
+    width: 84px;
+    height: 104px;
+}
+
+#qhymia-home .character-header > div:last-child {
+    grid-area: identity;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#qhymia-home .character-header h3 {
+    margin-bottom: 2px;
+    font-size: 19px;
+}
+
+#qhymia-home .home-status-content > .exp-area { grid-area: exp; }
+#qhymia-home .status-normal-hp { grid-area: hp; }
+#qhymia-home .status-normal-mp { grid-area: mp; }
+#qhymia-home .status-battle-power { grid-area: power; }
+#qhymia-home .home-status-content > .battle-stats { grid-area: stats; }
+#qhymia-home .home-status-content > .character-meta { grid-area: meta; }
+#qhymia-home .home-status-content > .secondary-button { grid-area: profile; }
+
+#qhymia-home :is(.character-avatar-image, .arena-card-avatar-image,
+    .home-direct-chat-avatar img, .chat-message-avatar img) {
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+#qhymia-home .level-badge {
+    padding: 4px 8px;
+    background: var(--qhymia-cream-alt);
+    color: var(--qhymia-navy);
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+#qhymia-home :is(.exp-area, .resource-area, .status-line) {
+    margin: 0;
+}
+
+#qhymia-home :is(.status-line, .status-line > span, .status-line strong,
+    .status-box strong, .character-meta strong) {
+    color: var(--qhymia-text) !important;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+#qhymia-home .status-line {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+#qhymia-home .progress-bar {
+    margin-top: 5px;
+    background: #dcd9e4;
+}
+
+#qhymia-home .exp-fill {
+    max-width: 100%;
+    background: #7b68ad;
+}
+
+#qhymia-home .status-table {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 0;
+}
+
+#qhymia-home .status-box {
+    flex-direction: row;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 32px;
+    padding: 3px 6px;
+    background: #fffdf8 !important;
+    border: 1px solid #cbd0d7 !important;
+    border-radius: 4px;
+}
+
+#qhymia-home .status-box > span {
+    color: var(--qhymia-muted);
+    font-size: 11px;
+}
+
+#qhymia-home .battle-stats,
+#qhymia-home .battle-stats .status-line {
+    --battle-stat-base-color: #145399;
+}
+
+#qhymia-home .battle-stat-value {
+    min-height: 24px;
+}
+
+#qhymia-home .battle-stats > div:first-of-type {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+}
+
+#qhymia-home .battle-stat-guide {
+    margin: 4px 0;
+    font-size: 11px;
+}
+
+#qhymia-home .character-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    border: 0;
+}
+
+#qhymia-home .character-meta > div {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    padding: 4px 0;
+    border-bottom-color: #cbd0d7;
+}
+
+#qhymia-home .character-meta span {
+    color: var(--qhymia-muted);
+    font-size: 11px;
+}
+
+/* 既存の9項目とミニゲーム。文言を切り落とさず、必要に応じて改行する。 */
+#qhymia-home .action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#qhymia-home :is(.home-action-button, .mini-game-item, .explore-button,
+    .secondary-button, .home-raid-button, .home-reincarnation-exp a) {
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 12px;
+    background: var(--qhymia-navy) !important;
+    color: var(--qhymia-cream) !important;
+    border: 1px solid var(--qhymia-navy) !important;
+    border-radius: 5px;
+    box-shadow: none;
+    text-decoration: none !important;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    transition: background-color .15s;
+}
+
+#qhymia-home .home-action-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 8px 6px;
+    text-align: left;
+}
+
+#qhymia-home :is(.home-action-button, .mini-game-item) :is(strong, small) {
+    color: inherit !important;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+#qhymia-home .action-text strong {
+    font-size: 13px;
+    word-break: keep-all;
+}
+
+#qhymia-home .action-text small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden !important;
+    clip-path: inset(50%);
+    white-space: nowrap !important;
+}
+
+#qhymia-home :is(.action-icon, .mini-game-icon) {
+    width: auto;
+    height: auto;
+    background: transparent;
+    box-shadow: none;
+    color: var(--qhymia-cream);
+    font-size: 20px;
+}
+
+#qhymia-home .action-arrow {
+    display: none;
+}
+
+#qhymia-home :is(.home-action-button, .mini-game-item, .explore-button,
+    .secondary-button, .home-raid-button):hover:not(:disabled) {
+    background: #293d60 !important;
+    transform: none;
+    filter: none;
+}
+
+#qhymia-home .explore-button:disabled {
+    background: var(--qhymia-cream-alt) !important;
+    border-color: var(--qhymia-border) !important;
+    color: var(--qhymia-muted) !important;
+    opacity: 1;
+    cursor: default;
+}
+
+#qhymia-home .mini-game-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#qhymia-home .mini-game-header h2 {
+    padding: 0;
+    border: 0;
+}
+
+#qhymia-home .mini-game-item {
+    gap: 8px;
+}
+
+#qhymia-home .mini-game-info {
+    min-width: 0;
+}
+
+#qhymia-home .mini-game-info strong {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+#qhymia-home .mini-game-info small {
+    font-size: 10px;
+    opacity: .8;
+}
+
+#qhymia-home .mini-game-arrow {
+    display: none;
+}
+
+#qhymia-home :is(.mini-game-description, .mini-game-footer, .mini-game-info small) {
+    display: none;
+}
+
+/* メイン2カラム */
+#qhymia-home .home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: var(--qh-column-gap);
+}
+
+#qhymia-home .home-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--qh-section-gap);
+}
+
+#qhymia-home .home-right > .home-card {
+    order: 0;
+}
+
+#qhymia-home .home-chat-panel {
+    padding: 0;
+}
+
+#qhymia-home .home-chat-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 8px 0;
+    border-bottom: 1px solid var(--qhymia-border);
+}
+
+#qhymia-home .home-chat-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px;
+    background: var(--qhymia-cream-alt);
+    color: var(--qhymia-navy);
+    border: 1px solid var(--qhymia-border);
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#qhymia-home .home-chat-tab.is-active {
+    background: var(--qhymia-navy);
+    color: var(--qhymia-cream);
+}
+
+#qhymia-home .home-chat-tab-panel {
+    height: 520px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#qhymia-home .home-chat-tab-panel[hidden] {
+    display: none;
+}
+
+#qhymia-home .chat-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+#qhymia-home .chat-card > .collapsible-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+#qhymia-home .chat-card.is-collapsed > .collapsible-content {
+    display: none;
+}
+
+#qhymia-home .home-chat-tab-panel:has(.chat-card.is-collapsed) {
+    height: auto;
+}
+
+#qhymia-home :is(.chat-card, .home-direct-chat-section) {
+    margin: 0;
+    padding: 12px;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    scroll-margin-top: 100px;
+}
+
+#qhymia-home .chat-card .card-heading {
+    flex-wrap: wrap;
+}
+
+#qhymia-home :is(.chat-card .card-heading, .home-direct-chat-header) > div:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#qhymia-home .home-direct-chat-header {
+    justify-content: flex-end;
+}
+
+#qhymia-home .chat-heading-right {
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 8px;
+}
+
+#qhymia-home .chat-terms-notice {
+    margin: 0;
+    font-size: 11px;
+}
+
+#qhymia-home .chat-terms-notice a {
+    color: var(--qhymia-navy);
+}
+
+#qhymia-home .chat-messages {
+    flex: 1;
+    min-height: 120px;
+    height: auto;
+    max-height: none;
+    margin: 0 0 10px;
+    padding: 8px;
+    background: #fffdf8 !important;
+    border: 1px solid #cbd0d7 !important;
+    border-radius: 5px;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+}
+
+#qhymia-home .chat-message {
+    padding: 10px 4px;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid #d7d9de !important;
+    border-radius: 0;
+}
+
+#qhymia-home .chat-message :is(p, strong) {
+    color: var(--qhymia-text) !important;
+}
+
+#qhymia-home .chat-message-header span,
+#qhymia-home :is(.chat-loading, .chat-empty) {
+    color: var(--qhymia-muted) !important;
+}
+
+#qhymia-home .chat-form {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+}
+
+#qhymia-home .chat-form input {
+    flex: 1;
+}
+
+#qhymia-home .chat-error:empty {
+    display: none;
+}
+
+#qhymia-home .home-direct-chat-section {
+    border-top: 0 !important;
+}
+
+#qhymia-home .home-direct-chat-item {
+    padding: 10px 0;
+    border-bottom-color: #cbd0d7;
+}
+
+#qhymia-home :is(.home-direct-chat-name, .home-direct-chat-empty strong,
+    .home-direct-chat-all) {
+    color: var(--qhymia-navy);
+}
+
+#qhymia-home :is(.home-direct-chat-preview, .home-direct-chat-meta time,
+    .home-direct-chat-empty, .home-direct-chat-own) {
+    color: var(--qhymia-muted);
+    font-size: 12px;
+}
+
+#qhymia-home .home-direct-chat-avatar {
+    background: var(--qhymia-cream-alt);
+    border-color: #cbd0d7;
+    border-radius: 5px;
+}
+
+#qhymia-home .home-direct-chat-footer {
+    padding: 8px 0 0;
+    background: transparent;
+    border-top-color: #cbd0d7;
+}
+
+#qhymia-home .home-direct-chat-all {
+    min-height: 44px;
+    font-size: 13px;
+}
+
+/* 探索・闘技場・レイド。フォーム・ゲージ・カウントダウンは既存のまま。 */
+#qhymia-home .exploration-card::before {
+    content: none;
+}
+
+#qhymia-home .exploration-card .card-heading {
+    flex-wrap: wrap;
+}
+
+#qhymia-home .active-boosts {
+    max-width: 100%;
+}
+
+#qhymia-home .active-boost-item {
+    min-width: 0;
+    background: var(--qhymia-cream-alt);
+    border: 1px solid #cbd0d7;
+    border-radius: 5px;
+}
+
+#qhymia-home .active-boost-name {
+    color: var(--qhymia-navy) !important;
+}
+
+#qhymia-home :is(.active-boost-description, .active-boost-expiry) {
+    color: var(--qhymia-muted);
+}
+
+#qhymia-home .exploration-form {
+    display: block;
+}
+
+#qhymia-home .exploration-form form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+}
+
+#qhymia-home .exploration-start-card .card-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#qhymia-home .exploration-form .select-area {
+    margin: 0;
+}
+
+#qhymia-home .exploration-form .explore-button {
+    width: auto;
+}
+
+#qhymia-home .exploration-form .cooldown-status {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+#qhymia-home .select-area {
+    margin-bottom: 12px;
+}
+
+#qhymia-home .select-area label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+#qhymia-home :is(.explore-button, .secondary-button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+#qhymia-home .arena-choice {
+    display: block;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+#qhymia-home .battle-choice-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 8px;
+}
+
+#qhymia-home .battle-choice-info p {
+    margin: 0;
+    color: var(--qhymia-text);
+    font-size: 13px;
+}
+
+#qhymia-home .arena-player-vitals {
+    margin: 8px 0 12px;
+    color: var(--qhymia-text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#qhymia-home .home-raid-boss {
+    padding: 6px 0 8px;
+    text-align: left;
+}
+
+#qhymia-home :is(.home-raid-epithet, .home-raid-phase) {
+    margin: 0;
+    font-size: 12px;
+}
+
+#qhymia-home .home-raid-content {
+    padding: 0;
+}
+
+#qhymia-home .home-raid-hp-value {
+    margin: 5px 0 8px;
+}
+
+#qhymia-home .home-raid-stats {
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+#qhymia-home .home-raid-boss h3 {
+    margin: 4px 0;
+    color: var(--qhymia-navy) !important;
+    font-size: 24px;
+    letter-spacing: .03em;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+}
+
+#qhymia-home :is(.home-raid-epithet, .home-raid-phase, .home-raid-hp-value,
+    .home-raid-empty p, .home-raid-empty small) {
+    color: var(--qhymia-text) !important;
+}
+
+#qhymia-home :is(.home-raid-hp-heading, .home-raid-stats small) {
+    color: var(--qhymia-muted);
+}
+
+#qhymia-home .home-raid-stats > div {
+    gap: 2px;
+    padding: 6px;
+    background: #fffdf8;
+    border-color: #cbd0d7;
+    border-radius: 5px;
+}
+
+#qhymia-home .home-raid-stats strong {
+    color: var(--qhymia-navy);
+    font-size: 16px;
+}
+
+#qhymia-home .home-raid-active {
+    color: #bae1c7;
+}
+
+#qhymia-home .home-raid-inactive {
+    color: #d8deea;
+}
+
+#qhymia-home .raid-deadline-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 2px 10px;
+    margin: 6px 0;
+    padding: 6px 8px;
+    background: var(--qhymia-cream-alt);
+    border-color: var(--qhymia-border);
+    color: var(--qhymia-text);
+}
+
+#qhymia-home .raid-deadline-panel strong {
+    font-size: 17px;
+    letter-spacing: 0;
+}
+
+#qhymia-home .raid-deadline-panel small {
+    font-size: 11px;
+}
+
+#qhymia-home .home-raid-reward-notice .home-raid-button {
+    width: auto;
+    background: var(--qhymia-gold) !important;
+    color: var(--qhymia-navy-dark) !important;
+    border-color: var(--qhymia-gold) !important;
+}
+
+/* 下部パネル・フッター */
+#qhymia-home .home-wide-notice .notice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#qhymia-home .notice-item {
+    padding: 6px 8px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #cbd0d7;
+    border-radius: 0;
+}
+
+#qhymia-home .notice-item :is(strong, p) {
+    color: var(--qhymia-text);
+}
+
+#qhymia-home .notice-tag {
+    background: var(--qhymia-navy);
+    color: var(--qhymia-cream);
+    border-radius: 3px;
+}
+
+#qhymia-home .home-coming-soon {
+    display: inline-block;
+    margin-left: 6px;
+    color: #d8deea;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+#qhymia-home .home-placeholder {
+    margin-bottom: 0;
+}
+
+#qhymia-home .home-footer {
+    padding: 12px 14px;
+    background: var(--qhymia-navy);
+    border-radius: 2px;
+    color: var(--qhymia-cream);
+    text-align: center;
+}
+
+#qhymia-home .home-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 24px;
+}
+
+#qhymia-home .home-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--qhymia-cream);
+    font-size: 12px;
+    text-underline-offset: 4px;
+}
+
+@media (min-width: 701px) and (max-width: 1000px) {
+    #qhymia-home .action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #qhymia-home .home-action-button {
+        min-height: 46px;
+    }
+
+    #qhymia-home .mini-game-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* 700px以下：共通の箱を解除し、実体を複製せず指定の順番に並べる。 */
+@media (max-width: 700px) {
+    #qhymia-home {
+        gap: var(--qh-section-gap);
+        padding: 10px 8px 16px;
+    }
+
+    body.home-page .site-header {
+        gap: 6px;
+        padding: 8px 10px;
+    }
+
+    body.home-page .site-header .header-left {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    body.home-page .site-header .header-right {
+        justify-content: flex-start;
+        width: 100%;
+        margin: 0;
+        gap: 6px;
+    }
+
+    body.home-page .site-header h1 {
+        font-size: 24px;
+    }
+
+    body.home-page .site-header :is(.header-my-menu-button,
+        .header-mini-sns-button, .header-settings-button) {
+        min-height: 44px;
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    body.home-page .header-my-menu-panel {
+        left: 0;
+        right: auto;
+        width: min(290px, calc(100vw - 24px));
+        max-height: 65vh;
+        overflow-y: auto;
+    }
+
+    #qhymia-home :is(.home-layout, .home-right) {
+        display: contents;
+    }
+
+    #qhymia-home .home-overview-content {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+    }
+
+    #qhymia-home .home-service-bar {
+        order: -2;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    #qhymia-home .home-notifications {
+        order: -1;
+        gap: 8px;
+    }
+
+    #qhymia-home .home-overview { order: 1; }
+    #qhymia-home .arena-panel { order: 2; }
+    #qhymia-home .home-right > .arena-battle-card { order: 3; }
+    #qhymia-home .home-right > .exploration-start-card { order: 4; }
+    #qhymia-home .home-chat-panel { order: 5; }
+    #qhymia-home .home-right > .home-raid-card { order: 6; }
+    #qhymia-home .home-wide-notice { order: 8; }
+    #qhymia-home .home-system-log { order: 9; }
+    #qhymia-home .home-system-stats { order: 10; }
+    #qhymia-home .home-footer { order: 11; }
+
+    #qhymia-home .home-overview :is(.status-card, .action-card, .mini-game-section),
+    #qhymia-home :is(.chat-card, .home-direct-chat-section) {
+        grid-column: auto;
+        grid-row: auto;
+        padding: 14px;
+        background: var(--qhymia-cream) !important;
+        border: 0 !important;
+        border-radius: 0;
+    }
+
+    #qhymia-home :is(.home-card, .arena-panel) {
+        padding: 14px;
+    }
+
+    #qhymia-home .action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #qhymia-home .home-action-button {
+        min-height: 48px;
+    }
+
+    #qhymia-home .arena-slider-shell {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        gap: 4px;
+    }
+
+    #qhymia-home .arena-slider-button {
+        width: 44px;
+        min-height: 44px;
+    }
+
+    #qhymia-home .arena-card-slot {
+        flex: 0 0 100%;
+        min-width: 0;
+    }
+
+    #qhymia-home .arena-card-body {
+        padding: 12px 8px;
+    }
+
+    #qhymia-home .arena-card-header {
+        font-size: 13px;
+    }
+
+    #qhymia-home .home-wide-notice .notice-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #qhymia-home .character-meta {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #qhymia-home .character-meta > div {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #qhymia-home .character-meta strong {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    #qhymia-home .home-status-content {
+        gap: 4px 8px;
+    }
+
+    #qhymia-home .home-overview .status-card {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--qhymia-border) !important;
+    }
+
+    #qhymia-home .home-chat-tab-panel {
+        height: 480px;
+    }
+
+    #qhymia-home .home-notification-meta {
+        align-self: center;
+        font-size: 10px;
+    }
+
+    #qhymia-home .home-notifications {
+        position: relative;
+        padding: 8px 10px;
+    }
+
+    #qhymia-home .home-notifications > h2 {
+        position: absolute;
+        top: 9px;
+        left: 10px;
+        font-size: 12px;
+    }
+
+    #qhymia-home :is(.home-reincarnation-exp, .home-raid-reward-notice) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 8px;
+    }
+
+    #qhymia-home .home-notification-message {
+        grid-column: 1 / -1;
+        padding-left: 34px;
+        font-size: 12px;
+    }
+
+    #qhymia-home :is(.home-reincarnation-exp a, .home-raid-reward-notice .home-raid-button) {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    #qhymia-home .home-overview-heading h2 {
+        font-size: 16px;
+    }
+
+    #qhymia-home .battle-stat-value {
+        min-height: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #qhymia-home .arena-card-list {
+        scroll-behavior: auto;
+    }
+}
