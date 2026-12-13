@@ -19,7 +19,7 @@ MAX_MP = 100
 
 MAX_HAND = 10
 INITIAL_HAND = 7
-MAX_TURNS = 30
+MAX_TURNS = 150
 
 MIN_NPC_COUNT = 1
 MAX_NPC_COUNT = 3
@@ -234,13 +234,7 @@ def get_next_battle_side(
 
 
 def get_turn_limit(state):
-
-    return (
-        MAX_TURNS
-        * len(
-            get_cpu_sides(state)
-        )
-    )
+    return MAX_TURNS
 
 
 def get_guardian(guardian_id):
@@ -3559,6 +3553,10 @@ def finish_action(
     if state["winner"]:
         return
 
+    if state["turn_number"] >= get_turn_limit(state):
+        finish_by_turn_limit(state)
+        return
+
     next_side = get_next_battle_side(
         state,
         side,
@@ -3593,16 +3591,33 @@ def pray(
         return False
 
 
-    if (
-        len(
-            state[
-                f"{side}_hand"
-            ]
-        )
-        >= MAX_HAND
-    ):
+    hand = state[f"{side}_hand"]
 
-        return False
+    if len(hand) >= MAX_HAND:
+        discardable = [
+            entry for entry in hand
+            if entry["card_id"] != "guardian_relic"
+        ]
+
+        if not discardable:
+            state["log"].append(
+                f"{get_side_name(side)}は交換可能なカードがないため"
+                "ターンを終了した。"
+            )
+            finish_action(state, side)
+            return True
+
+        entry = random.choice(discardable)
+        card = get_card(entry["card_id"])
+
+        remove_hand_card(state, side, entry["uid"])
+
+        card_name = card["name"] if card else entry["card_id"]
+
+        state["log"].append(
+            f"{get_side_name(side)}は手札上限のため"
+            f"「{card_name}」を破棄した。"
+        )
 
 
     draw_cards(
@@ -3807,57 +3822,41 @@ def run_cpu_turn(state):
 # ターン制限
 # =========================================================
 
-def finish_by_turn_limit(
-    state
-):
+def finish_by_turn_limit(state):
+    sides = ("player", *get_cpu_sides(state))
 
-    player_hp = (
-        state["player_hp"]
+    alive = [
+        side for side in sides
+        if state.get(f"{side}_hp", 0) > 0
+    ]
+
+    highest_hp = max(
+        (state[f"{side}_hp"] for side in alive),
+        default=0,
     )
 
-    cpu_hp = (
-        state["cpu_hp"]
-    )
+    leaders = [
+        side for side in alive
+        if state[f"{side}_hp"] == highest_hp
+    ]
 
-
-    if player_hp > cpu_hp:
-
-        state["winner"] = (
-            "player"
-        )
-
-    elif cpu_hp > player_hp:
-
-        state["winner"] = (
-            "cpu"
-        )
-
-    elif (
-        state["player_mp"]
-        > state["cpu_mp"]
-    ):
-
-        state["winner"] = (
-            "player"
-        )
-
-    elif (
-        state["cpu_mp"]
-        > state["player_mp"]
-    ):
-
-        state["winner"] = (
-            "cpu"
-        )
-
+    if len(leaders) != 1:
+        state["winner"] = "draw"
+        message = "残存HPが同率のため引き分け。"
     else:
-
+        winner = leaders[0]
         state["winner"] = (
-            "draw"
+            "player" if winner == "player" else "cpu"
         )
-
+        message = f"{get_side_name(winner)}の判定勝利。"
 
     state["phase"] = "finished"
+    state["pending_attack"] = None
+    state.pop("next_side", None)
+
+    state["log"].append(
+        f"{MAX_TURNS}ターン終了。{message}"
+    )
 
 
 def public_state(state):
