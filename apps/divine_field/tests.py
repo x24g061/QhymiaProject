@@ -934,6 +934,9 @@ class MultiNpcBattleSimulationTests(TestCase):
 
         for entry in hand:
 
+            if entry["uid"] == state.get("player_blocked_card_uid"):
+                continue
+
             card = get_card(
                 entry["card_id"]
             )
@@ -1315,3 +1318,125 @@ class MultiNpcBattleSimulationTests(TestCase):
         print(
             "================================"
         )
+
+
+class TurnLimitAndHandExchangeTests(TestCase):
+
+    def test_turn_limit_is_fixed_for_all_npc_counts(self):
+        from .engine import get_turn_limit
+
+        for count in (1, 2, 3):
+            with self.subTest(npc_count=count):
+                state = create_game(npc_count=count)
+                self.assertEqual(get_turn_limit(state), 150)
+
+    def test_battle_continues_at_149_turns(self):
+        from unittest.mock import patch
+
+        state = create_game(npc_count=3)
+        state["turn_number"] = 149
+
+        with patch(
+            "apps.divine_field.engine.try_activate_guardian_personal_skill"
+        ):
+            finish_action(state, "player")
+
+        self.assertIsNone(state["winner"])
+        self.assertEqual(state["phase"], "turn_result")
+
+    def test_highest_hp_wins_at_150_turns(self):
+        from unittest.mock import patch
+
+        for highest, expected in (
+            ("player", "player"),
+            ("cpu", "cpu"),
+            ("cpu_2", "cpu"),
+            ("cpu_3", "cpu"),
+        ):
+            with self.subTest(highest=highest):
+                state = create_game(npc_count=3)
+                state["turn_number"] = 150
+
+                for side in ("player", "cpu", "cpu_2", "cpu_3"):
+                    state[f"{side}_hp"] = 20
+
+                state[f"{highest}_hp"] = 80
+
+                with patch(
+                    "apps.divine_field.engine.try_activate_guardian_personal_skill"
+                ):
+                    finish_action(state, "player")
+
+                self.assertEqual(state["winner"], expected)
+                self.assertEqual(state["phase"], "finished")
+
+    def test_equal_highest_hp_is_draw_regardless_of_mp(self):
+        from .engine import finish_by_turn_limit
+
+        state = create_game(npc_count=3)
+
+        state.update(
+            player_hp=60,
+            cpu_hp=20,
+            cpu_2_hp=60,
+            cpu_3_hp=0,
+            player_mp=100,
+            cpu_2_mp=0,
+        )
+
+        finish_by_turn_limit(state)
+
+        self.assertEqual(state["winner"], "draw")
+
+    def test_full_hand_exchange_preserves_guardian_relic(self):
+        from unittest.mock import patch
+        from .engine import _hand_card
+
+        for side in ("player", "cpu", "cpu_2", "cpu_3"):
+            with self.subTest(side=side):
+                state = create_game(npc_count=3)
+                state["turn_side"] = side
+                state["phase"] = (
+                    "player_turn" if side == "player"
+                    else "cpu_turn"
+                )
+
+                relic = _hand_card("guardian_relic")
+                state[f"{side}_hand"] = [
+                    relic,
+                    *[_hand_card("wood_shield") for _ in range(9)],
+                ]
+
+                state["discard"] = []
+
+                with patch(
+                    "apps.divine_field.engine.try_activate_guardian_personal_skill"
+                ):
+                    self.assertTrue(pray(state, side))
+
+                self.assertEqual(len(state[f"{side}_hand"]), 10)
+                self.assertIn(relic, state[f"{side}_hand"])
+                self.assertEqual(state["discard"], ["wood_shield"])
+
+    def test_all_guardian_relics_are_not_discarded(self):
+        from unittest.mock import patch
+        from .engine import _hand_card
+
+        state = create_game(npc_count=3)
+        state["turn_side"] = "player"
+        state["phase"] = "player_turn"
+        state["player_hand"] = [
+            _hand_card("guardian_relic") for _ in range(10)
+        ]
+
+        before = list(state["player_hand"])
+        discard_before = list(state["discard"])
+
+        with patch(
+            "apps.divine_field.engine.try_activate_guardian_personal_skill"
+        ):
+            self.assertTrue(pray(state, "player"))
+
+        self.assertEqual(state["player_hand"], before)
+        self.assertEqual(state["discard"], discard_before)
+        self.assertEqual(state["phase"], "turn_result")
