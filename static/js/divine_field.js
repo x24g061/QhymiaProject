@@ -270,6 +270,7 @@ return data;
         if (element) element.textContent = value ?? "";
     }
     function ensureTargetSelection() {
+
     const opponents =
         state.opponents || [];
 
@@ -279,20 +280,23 @@ return data;
                 opponent.alive !== false
         );
 
-
     /*
-     * 敵がいない
+     * 初期ターゲットは自分
      */
-    if (aliveOpponents.length === 0) {
-        selectedTargetId = null;
+    if (selectedTargetId === null) {
+        selectedTargetId = "player";
         return;
     }
 
-
-
+    /*
+     * 自分を選択中ならそのまま維持
+     */
+    if (selectedTargetId === "player") {
+        return;
+    }
 
     /*
-     * 現在のターゲットがまだ生きているか
+     * 選択中のCPUがまだ生きているか
      */
     const targetExists =
         aliveOpponents.some(
@@ -300,13 +304,11 @@ return data;
                 opponent.id === selectedTargetId
         );
 
-
     /*
-     * 初期状態または対象撃破時
+     * 選択中のCPUが倒されたら自分へ戻す
      */
     if (!targetExists) {
-        selectedTargetId =
-            aliveOpponents[0].id;
+        selectedTargetId = "player";
     }
 }
 
@@ -323,48 +325,41 @@ function renderTargets() {
         return;
     }
 
-
     const opponents =
         state.opponents || [];
 
+    /*
+     * 自分 + CPUをTARGET候補にする
+     */
+    const targets = [
+        {
+            id: "player",
+            name: "自分",
+            hp: state.player_hp,
+            mp: state.player_mp,
+            alive: state.player_hp > 0,
+        },
+        ...opponents,
+    ];
 
     /*
      * 一旦中身を消す
      */
     elements.targetList.replaceChildren();
 
-
-    /*
-     * 敵がいない場合
-     */
-    if (
-        opponents.length === 0
-    ) {
-
-        elements.targetSelector.hidden =
-            true;
-
-        setText(
-            elements.currentTargetName,
-            "-"
-        );
-
-        return;
-    }
-
-
-    elements.targetSelector.hidden =
-        false;
-
-
     /*
      * 選択状態を保証
      */
     ensureTargetSelection();
 
+    elements.targetSelector.hidden =
+        false;
 
-    opponents.forEach(
-        (opponent) => {
+    /*
+     * TARGET一覧を作成
+     */
+    targets.forEach(
+        (target) => {
 
             const button =
                 document.createElement(
@@ -377,12 +372,22 @@ function renderTargets() {
             button.className =
                 "df-target-item";
 
-
             /*
-             * 倒された敵
+             * 自分自身
              */
             if (
-                opponent.alive === false
+                target.id === "player"
+            ) {
+                button.classList.add(
+                    "is-player"
+                );
+            }
+
+            /*
+             * 倒された対象
+             */
+            if (
+                target.alive === false
             ) {
 
                 button.classList.add(
@@ -393,12 +398,11 @@ function renderTargets() {
                     true;
             }
 
-
             /*
              * 現在選択中
              */
             if (
-                opponent.id ===
+                target.id ===
                 selectedTargetId
             ) {
 
@@ -406,7 +410,6 @@ function renderTargets() {
                     "is-selected"
                 );
             }
-
 
             /*
              * 名前
@@ -417,9 +420,8 @@ function renderTargets() {
                 );
 
             name.textContent =
-                opponent.name ||
-                "ENEMY";
-
+                target.name ||
+                "TARGET";
 
             /*
              * ステータス
@@ -432,15 +434,13 @@ function renderTargets() {
             stats.className =
                 "df-target-stats";
 
-
             const hp =
                 document.createElement(
                     "span"
                 );
 
             hp.textContent =
-                `HP ${opponent.hp ?? 0}`;
-
+                `HP ${target.hp ?? 0}`;
 
             const mp =
                 document.createElement(
@@ -448,23 +448,20 @@ function renderTargets() {
                 );
 
             mp.textContent =
-                `MP ${opponent.mp ?? 0}`;
-
+                `MP ${target.mp ?? 0}`;
 
             stats.append(
                 hp,
                 mp
             );
 
-
             button.append(
                 name,
                 stats
             );
 
-
             /*
-             * 敵選択
+             * TARGET選択
              */
             button.addEventListener(
                 "click",
@@ -472,19 +469,17 @@ function renderTargets() {
 
                     if (
                         requestInProgress ||
-                        opponent.alive === false
+                        target.alive === false
                     ) {
                         return;
                     }
 
-
                     selectedTargetId =
-    opponent.id;
+                        target.id;
 
-render();
+                    render();
                 }
             );
-
 
             elements.targetList.appendChild(
                 button
@@ -492,17 +487,15 @@ render();
         }
     );
 
-
     /*
      * 現在の対象名
      */
     const currentTarget =
-        opponents.find(
-            (opponent) =>
-                opponent.id ===
+        targets.find(
+            (target) =>
+                target.id ===
                 selectedTargetId
         );
-
 
     setText(
         elements.currentTargetName,

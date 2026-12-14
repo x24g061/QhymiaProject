@@ -323,7 +323,7 @@ CARD_MASTER = [
         "attribute": "neutral",
         "rarity": "divine",
         "copies": 2,
-        "description": "使用済みカード1枚を手札へ戻す。",
+        "description": "直前に使用した自分のカード1枚を手札へ戻す。",
         "effect": "recover_discard",
     },
     {
