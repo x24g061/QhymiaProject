@@ -168,6 +168,30 @@ class ArenaBattleEngine:
             defender.pk: ArenaStatus(self.defender_combatant),
         }
 
+    def get_effective_initiative_stat(self, character, combatant):
+        """ギャンブラーのみLUKを行動速度に使用する。"""
+        from apps.battle.engine.gambler import GAMBLER_INITIATIVE_RATIO
+
+        if getattr(character, "job", None) == "gambler":
+            actor = getattr(combatant, "skill_actor", None)
+
+            ratios = getattr(actor, "gambler_ratios", None)
+
+            initiative_ratio = (
+                ratios.initiative
+                if ratios is not None
+                else GAMBLER_INITIATIVE_RATIO
+            )
+
+            return (
+                self.get_combat_stat(character, combatant, "luck")
+                * initiative_ratio
+            )
+
+        return self.get_combat_stat(
+            character, combatant, "agility"
+        )
+
     def get_combat_stat(self, character, combatant, stat_name):
         return BattleEngine.get_player_stat(combatant.skill_actor, stat_name)
 
@@ -306,15 +330,13 @@ class ArenaBattleEngine:
         # 戦闘開始時の最高AGIを固定
         reference_agi = max(
             1.0,
-            self.get_combat_stat(
+            self.get_effective_initiative_stat(
                 self.challenger,
                 self.challenger_combatant,
-                "agility",
             ),
-            self.get_combat_stat(
+            self.get_effective_initiative_stat(
                 self.defender,
                 self.defender_combatant,
-                "agility",
             ),
         )
 
@@ -347,10 +369,9 @@ class ArenaBattleEngine:
             ]
 
             for order, side, character, combatant in participants:
-                effective_agi = self.get_combat_stat(
+                effective_agi = self.get_effective_initiative_stat(
                     character,
                     combatant,
-                    "agility",
                 )
 
                 before = combatant.initiative

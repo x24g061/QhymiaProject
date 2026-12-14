@@ -67,7 +67,22 @@ class BossFinalMigrationTests(TestCase):
         original = import_module(f"apps.battle.migrations.{SKILL_DESCRIPTIONS}").SKILL_DESCRIPTIONS
         descriptions = original | COMPLETE_PLAYER_DESCRIPTIONS | STAGE2_PLAYER_DESCRIPTIONS
         self.assertEqual(len(descriptions), 35)
-        self.assertEqual(dict(Skill.objects.values_list("code", "description")), descriptions)
+
+        gambler_skills = import_module(
+            "apps.battle.migrations.0024_add_gambler_skills"
+        ).SKILLS
+
+        gambler_descriptions = {
+            row[0]: row[5]
+            for row in gambler_skills
+        }
+
+        self.assertEqual(len(gambler_descriptions), 5)
+
+        self.assertEqual(
+            dict(Skill.objects.values_list("code", "description")),
+            descriptions | gambler_descriptions,
+        )
         for floor, values in official.items():
             with self.subTest(floor=floor):
                 actual = Enemy.objects.filter(is_boss=True, floor=floor).values(*values).get()
@@ -81,6 +96,8 @@ class BossFinalMigrationTests(TestCase):
             ("battle", COMPLETE_SKILL_DESCRIPTIONS),
             ("battle", STAGE2_SKILL_DESCRIPTIONS),
             ("battle", MONSTER_BOOK),
+            ("battle", "0023_alter_skill_job"),
+            ("battle", "0024_add_gambler_skills"),
         }
         boss_migration = ("battle", V33)
         self.assertIn(boss_migration, latest)

@@ -242,7 +242,13 @@ class ArenaSkillTests(TestCase):
         self.assertLess(gains[2][0], gains[0][0])  # 歩行者と疲労
 
     def test_all_35_skills_use_shared_dispatch_on_both_sides(self):
-        for skill in Skill.objects.order_by("id"):
+        skills = Skill.objects.exclude(
+            job="gambler"
+        ).order_by("id")
+
+        self.assertEqual(skills.count(), 35)
+
+        for skill in skills:
             with self.subTest(skill=skill.code):
                 for character in (self.a, self.b):
                     character.skill_presets.all().delete()
@@ -255,6 +261,48 @@ class ArenaSkillTests(TestCase):
                         combatant.poison_turns = combatant.sleep_turns = combatant.paralysis_turns = 0
                         expected = "normal" if skill.is_passive else skill.code
                         self.assertEqual(getattr(engine, side+"_turn")(), expected)
+
+    def test_gambler_skills_use_shared_dispatch_on_both_sides(self):
+        skills = Skill.objects.filter(job="gambler")
+
+        self.assertEqual(skills.count(), 5)
+
+        for skill in skills:
+            for side, character in (
+                ("challenger", self.a),
+                ("defender", self.b),
+            ):
+                with self.subTest(skill=skill.code, side=side):
+                    self.a.skill_presets.all().delete()
+                    self.b.skill_presets.all().delete()
+
+                    character.job = "gambler"
+                    character.save(update_fields=["job"])
+
+                    self.slot(character, skill.code)
+
+                    engine = self.engine()
+
+                    with (
+                        seeded_random(20261117),
+                        patch(
+                            "apps.battle.arena_engine.roll_percent",
+                            return_value=True,
+                        ),
+                    ):
+                        result = getattr(engine, side + "_turn")()
+
+                    self.assertEqual(result, skill.code)
+
+    def test_gambler_skills_are_blocked_for_existing_jobs(self):
+        for character in (self.a, self.b):
+            self.slot(character, "all_in", inherit=True)
+
+        engine = self.engine()
+
+        self.assertEqual(engine.challenger_actor.presets, [])
+        self.assertEqual(engine.defender_actor.presets, [])
+
 
     def test_real_service_defense_saves_remaining_mp_and_history(self):
         self.slot(self.b, "flare_blade")

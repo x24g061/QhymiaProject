@@ -19,7 +19,7 @@ from .timeout_services import is_raid_time_expired
 from .engine import RaidBattleEngine
 
 from .buffs import (
-    validate_raid_buffs,
+    validate_character_buffs,
     RaidBuffError,
 )
 
@@ -77,18 +77,6 @@ def challenge_raid_boss(
             )
 
     # ========================================
-    # バフ選択の検証
-    # ========================================
-
-    try:
-        buff_codes = validate_raid_buffs(
-            buff_codes
-        )
-
-    except RaidBuffError as exc:
-        raise RaidError(str(exc)) from exc
-
-    # ========================================
     # キャラクターのロック
     # ========================================
 
@@ -97,6 +85,14 @@ def challenge_raid_boss(
         .select_for_update()
         .get(pk=character.pk)
     )
+
+    try:
+        buff_codes = validate_character_buffs(
+            character, buff_codes
+        )
+
+    except RaidBuffError as exc:
+        raise RaidError(str(exc)) from exc
 
     # ========================================
     # 戦闘リクエストの重複確認

@@ -25,6 +25,8 @@ let selectedTargetId = null;
         playerMp: document.querySelector("#df-player-mp"),
         combatStatus:
     document.querySelector(".df-combat-status"),
+    cpuName:
+    document.querySelector("#df-cpu-name"),
         cpuHp: document.querySelector("#df-cpu-hp"),
         cpuMp: document.querySelector("#df-cpu-mp"),
         cpuHand: document.querySelector("#df-cpu-hand"),
@@ -477,10 +479,9 @@ function renderTargets() {
 
 
                     selectedTargetId =
-                        opponent.id;
+    opponent.id;
 
-
-                    renderTargets();
+render();
                 }
             );
 
@@ -761,9 +762,39 @@ function renderTargets() {
     function renderResources() {
         setText(elements.playerHp, state.player_hp);
         setText(elements.playerMp, state.player_mp);
-        setText(elements.cpuHp, state.cpu_hp);
-        setText(elements.cpuMp, state.cpu_mp);
-        setText(elements.cpuHand, state.cpu_hand_count);
+        const opponents =
+    state.opponents || [];
+
+const selectedOpponent =
+    opponents.find(
+        (opponent) =>
+            opponent.id === selectedTargetId
+    )
+    || opponents.find(
+        (opponent) =>
+            opponent.alive
+    )
+    || opponents[0];
+
+setText(
+    elements.cpuName,
+    selectedOpponent?.name || "CPU"
+);
+
+setText(
+    elements.cpuHp,
+    selectedOpponent?.hp ?? 0
+);
+
+setText(
+    elements.cpuMp,
+    selectedOpponent?.mp ?? 0
+);
+
+setText(
+    elements.cpuHand,
+    selectedOpponent?.hand_count ?? 0
+);
         setText(elements.turnNumber, state.turn_number);
 
         renderGuardian(
@@ -778,13 +809,13 @@ function renderTargets() {
 
 renderStatusEffects(
     elements.cpuStatusEffects,
-    state.cpu_status_effects
+    selectedOpponent?.status_effects || {}
 );
 
         renderGuardian(
-            elements.cpuGuardian,
-            state.cpu_guardian
-        );
+    elements.cpuGuardian,
+    selectedOpponent?.guardian || null
+);
     }
 
     function renderHand() {

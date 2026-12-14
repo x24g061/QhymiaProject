@@ -1,3 +1,4 @@
+from apps.battle.engine.gambler import GamblerCombatMixin
 from apps.battle.combatants import EQUIPMENT_DEX_DEBUFF_RATE
 from apps.battle.engine.calculations import UNATTRIBUTED, get_attribute_matchup
 from apps.inventory.services import (
@@ -8,13 +9,28 @@ from apps.inventory.services import (
 # BattleEngine 攻撃処理
 # ============================================================
 
-class BattleAttacksMixin:
+class BattleAttacksMixin(GamblerCombatMixin):
 
     def get_attack_equipment_multiplier(self, effect_code):
         return get_equipment_special_multiplier(self.character, effect_code)
 
     def get_target_skill_actor(self):
         return getattr(self.enemy_combatant, "skill_actor", None)
+
+    def target_is_gambler(self):
+        target = self.get_target_skill_actor()
+        return (
+            target is not None
+            and target.is_gambler()
+        )
+
+    def get_target_defense_stat(self, stat_name):
+        target = self.get_target_skill_actor()
+
+        if target is not None and target.is_gambler():
+            return target.get_effective_defense_stat(stat_name)
+
+        return self.get_enemy_stat(stat_name)
 
     def adjust_target_hit_rate(self, hit_rate):
         target = self.get_target_skill_actor()
@@ -51,6 +67,12 @@ class BattleAttacksMixin:
                     damage *= 0.80
             damage = target.apply_player_received_damage_race_bonus(damage)
             damage *= target.get_attack_equipment_multiplier("damage_reduction")
+        if target is not None and target.is_gambler():
+            damage = target.apply_gambler_received_damage(damage)
+
+            if damage == 0:
+                return 0
+
         damage = max(1, int(damage))
         self.enemy_combatant.take_damage(damage)
         if target is not None and not getattr(self, "_is_counter_attack", False):
@@ -189,6 +211,10 @@ class BattleAttacksMixin:
             return
 
 
+        if getattr(self.character, "job", None) == "gambler":
+            self.gambler_normal_attack()
+            return
+
         hit_rate = self.calculate_hit_rate(
             attacker_dex=self.get_player_stat(
                 "dexterity"
@@ -197,7 +223,7 @@ class BattleAttacksMixin:
         )
 
         hit_rate = self.adjust_target_hit_rate(hit_rate)
-        if not self.roll_percent(hit_rate):
+        if not self.target_is_gambler() and not self.roll_percent(hit_rate):
 
             self.logs.append(
                 f"{self.character.name}の攻撃！ "
@@ -210,7 +236,7 @@ class BattleAttacksMixin:
             strength=self.get_player_stat(
                 "strength"
             ),
-            defender_vit=self.get_enemy_stat("vitality"),
+            defender_vit=self.get_target_defense_stat("vitality"),
         )
 
         # ===== クリティカル =====
@@ -268,6 +294,8 @@ class BattleAttacksMixin:
         )
 
         damage = self.deal_target_damage(damage)
+        if damage == 0:
+            return
 
         # ===== 装備特殊能力：毒牙・痺れ刃 =====
         self.apply_equipment_status_effects()
@@ -348,7 +376,7 @@ class BattleAttacksMixin:
             )
 
             hit_rate = self.adjust_target_hit_rate(hit_rate)
-            if not self.roll_percent(hit_rate):
+            if not self.target_is_gambler() and not self.roll_percent(hit_rate):
 
                 self.logs.append(
                     f"{attack_name}！ "
@@ -366,7 +394,7 @@ class BattleAttacksMixin:
 
         damage = (
             (base_damage() if callable(base_damage) else base_damage)
-            - self.get_enemy_stat("vitality") * 0.5
+            - self.get_target_defense_stat("vitality") * 0.5
         )
 
         damage = max(
@@ -434,6 +462,8 @@ class BattleAttacksMixin:
         )
 
         damage = self.deal_target_damage(damage)
+        if damage == 0:
+            return False
 
         # ===== 装備特殊能力：毒牙・痺れ刃 =====
         self.apply_equipment_status_effects()
@@ -519,7 +549,7 @@ class BattleAttacksMixin:
         )
 
         hit_rate = self.adjust_target_hit_rate(hit_rate)
-        if not self.roll_percent(hit_rate):
+        if not self.target_is_gambler() and not self.roll_percent(hit_rate):
 
             self.logs.append(
                 f"{attack_name}！ "
@@ -544,7 +574,7 @@ class BattleAttacksMixin:
 
         if not ignore_magic_defense:
             damage -= (
-                self.get_enemy_stat("intelligence")
+                self.get_target_defense_stat("intelligence")
                 * 0.3
             )
 
@@ -593,6 +623,8 @@ class BattleAttacksMixin:
         )
 
         damage = self.deal_target_damage(damage, magic=True, attribute=attribute)
+        if damage == 0:
+            return False
 
         # ===== 装備特殊能力：毒牙・痺れ刃 =====
         self.apply_equipment_status_effects()
@@ -657,7 +689,7 @@ class BattleAttacksMixin:
             )
 
         # ===== 命中判定 =====
-        if not self.roll_percent(hit_rate):
+        if not self.is_gambler() and not self.roll_percent(hit_rate):
 
             self.logs.append(
                 f"{self.enemy.name}の攻撃！ "
@@ -668,9 +700,7 @@ class BattleAttacksMixin:
 
         damage = self.calculate_physical_damage(
             strength=self.enemy.strength,
-            defender_vit=self.get_player_stat(
-                "vitality"
-            ),
+            defender_vit=self.get_effective_defense_stat("vitality"),
         )
 
         critical_rate = (
@@ -736,6 +766,12 @@ class BattleAttacksMixin:
             1,
             int(damage),
         )
+
+        if self.is_gambler():
+            damage = self.apply_gambler_received_damage(damage)
+
+            if damage == 0:
+                return
 
         self.player_combatant.take_damage(damage)
 

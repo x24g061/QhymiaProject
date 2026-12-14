@@ -122,6 +122,17 @@ JOB_GROWTH_WEIGHTS = {
         "luck": 3,
     },
 
+    "gambler": {
+        "hp": 2,
+        "mp": 2,
+        "strength": 1,
+        "intelligence": 1,
+        "dexterity": 1,
+        "agility": 1,
+        "vitality": 1,
+        "luck": 5,
+    },
+
     "assassin": {
         "hp": 1,
         "mp": 2,

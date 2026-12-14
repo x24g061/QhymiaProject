@@ -111,7 +111,21 @@ class RaidExchangeTests(TestCase):
 
         self.assertEqual(
             len(RAID_EXCHANGE_RECIPES),
-            25,
+            26,
+        )
+
+    def test_exchange_gambler_change_item(self):
+
+        self.exchange("job_gambler")
+
+        self.assertEqual(
+            self.quantity(SHARD),
+            70,
+        )
+
+        self.assertEqual(
+            self.quantity("ギャンブラーの職業変更証"),
+            1,
         )
 
     def test_all_recipe_items_exist(self):
@@ -329,7 +343,7 @@ class RaidExchangeTests(TestCase):
 
         self.assertEqual(
             len(response.context["rows"]),
-            25,
+            26,
         )
 
     def test_exchange_post(self):

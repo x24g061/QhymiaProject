@@ -203,7 +203,7 @@
             </div>
 
             <p class="raid-muted">
-                9種類の中から3種類を選択してください。
+                通常バフを3種類選択してください。{% if character.job == "gambler" %}「神々への賭博」は単独で3枠を使用します。{% endif %}
             </p>
 
             <div class="raid-buff-grid">
@@ -214,6 +214,7 @@
 
                     <input type="checkbox"
                            name="buffs"
+                           data-slots="{% if buff.code == 'divine_gamble' %}3{% else %}1{% endif %}"
                            value="{{ buff.code }}">
 
                     <strong>{{ buff.name }}</strong>

@@ -99,6 +99,12 @@ class RaidBattleServiceTests(TestCase):
             )
         )
 
+    def test_divine_gamble_rechecks_stored_job(self):
+        self.character.job = "gambler"
+        with self.assertRaises(RaidError):
+            challenge_raid_boss(self.character, self.raid.pk, ["divine_gamble"])
+        self.assertFalse(RaidParticipant.objects.filter(session=self.raid).exists())
+
     def test_body_damage(self):
 
         result = self.attack(100000)

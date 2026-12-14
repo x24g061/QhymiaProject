@@ -20,6 +20,12 @@ class RaidBuff:
     description: str
 
 
+DIVINE_GAMBLE = RaidBuff(
+    "divine_gamble", "神々への賭博", "ギャンブラー専用",
+    "3枠使用。オールインの勝利で10倍、JACKPOTで125倍攻撃して連鎖抽選。初回敗北で即死。",
+)
+
+
 RAID_BUFFS = {
 
     "war_god": RaidBuff(
@@ -98,6 +104,9 @@ def validate_raid_buffs(buff_codes):
             "バフの指定形式が不正です。"
         )
 
+    if tuple(buff_codes) == (DIVINE_GAMBLE.code,):
+        return tuple(buff_codes)
+
     if len(buff_codes) != REQUIRED_BUFF_COUNT:
         raise RaidBuffError(
             "バフは3種類選択してください。"
@@ -171,9 +180,18 @@ def get_raid_buff_effects(buff_codes):
     }
 
 
-def get_raid_buff_choices():
+def validate_character_buffs(character, buff_codes):
+    selected = validate_raid_buffs(buff_codes)
+    if DIVINE_GAMBLE.code in selected and character.job != "gambler":
+        raise RaidBuffError("神々への賭博はギャンブラー専用です。")
+    return selected
 
-    return list(RAID_BUFFS.values())
+
+def get_raid_buff_choices(job=None):
+    choices = list(RAID_BUFFS.values())
+    if job == "gambler":
+        choices.append(DIVINE_GAMBLE)
+    return choices
 
 
 # ========================================

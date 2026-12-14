@@ -7,6 +7,20 @@ class BattleSkillExecutorMixin:
     def execute_player_skill(self, skill):
         """プレイヤーのスキル効果を実行する。"""
 
+        # ギャンブラー専用スキル
+        gambler_skills = {
+            "dice_roll": self.skill_dice_roll,
+            "coin_toss": self.skill_coin_toss,
+            "russian_roulette": self.skill_russian_roulette,
+            "double_up": self.skill_double_up,
+            "all_in": self.skill_all_in,
+        }
+
+        if skill.code in gambler_skills:
+            gambler_skills[skill.code]()
+            return
+
+
         # ========================================================
         # 蜃気楼
         # ========================================================

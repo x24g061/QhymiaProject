@@ -128,6 +128,7 @@ for code, name in [
     ("priest", "プリースト"),
     ("wanderer", "放浪人"),
     ("assassin", "暗殺者"),
+    ("gambler", "ギャンブラー"),
 ]:
 
     RAID_EXCHANGE_RECIPES.append(

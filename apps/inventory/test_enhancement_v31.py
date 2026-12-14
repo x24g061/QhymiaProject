@@ -49,7 +49,7 @@ class EnhancementV31Tests(TestCase):
 
     def test_real_synthesis_draws_across_plus_twelve_boundary(self):
         cases = (
-            (12, 31, "success", 13, 20050),
+            (12, 70, "success", 13, 20050),
             (11, 98.5, "great_success", 13, 20050),
             (10, 99, "super_success", 13, 20050),
             (10, 29.99, "failure", None, None),
@@ -125,7 +125,7 @@ class EnhancementV31Tests(TestCase):
         bare_power = get_character_battle_status(self.player)["battle_power"]
         materials = self.materials(12)
         self.client.force_login(self.user)
-        with patch("apps.inventory.services.random.uniform", return_value=31):
+        with patch("apps.inventory.services.random.uniform", return_value=70):
             response = self.client.post(reverse("inventory:synthesis"), {
                 "equipment_ids": [item.pk for item in materials],
             })

@@ -1,3 +1,4 @@
+from fractions import Fraction
 from math import ceil, fsum
 
 
@@ -27,6 +28,9 @@ JOB_STAT_MULTIPLIERS = {
         "intelligence": 1.10,
     },
     "wanderer": {
+        "luck": 1.10,
+    },
+    "gambler": {
         "luck": 1.10,
     },
     "assassin": {
@@ -66,6 +70,18 @@ def _count_equipped_effect(character, effect_code, equipped_items):
     ).count()
 
 
+# ギャンブラー専用の装備LUK変換
+GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT = 0.25
+
+GAMBLER_EQUIPMENT_CONVERSION_STATS = (
+    "strength",
+    "intelligence",
+    "dexterity",
+    "agility",
+    "vitality",
+)
+
+
 def get_equipment_stat_bonus(
     character,
     stat_name,
@@ -80,12 +96,31 @@ def get_equipment_stat_bonus(
     if equipped_items is None:
         equipped_items = _get_equipped_items(character)
 
-    return sum(
-        owned.get_stat_bonus(
-            stat_name
-        )
+    equipped_items = list(equipped_items)
+
+    bonus = sum(
+        owned.get_stat_bonus(stat_name)
         for owned in equipped_items
     )
+
+    # ギャンブラーのみ、装備由来の他5能力値を
+    # 0.25%分LUKへ加算する。
+    if (
+        getattr(character, "job", None) == "gambler"
+        and stat_name == "luck"
+    ):
+        unused_bonus = sum(
+            owned.get_stat_bonus(stat)
+            for owned in equipped_items
+            for stat in GAMBLER_EQUIPMENT_CONVERSION_STATS
+        )
+
+        bonus += (
+            unused_bonus
+            * Fraction(str(GAMBLER_EQUIPMENT_LUCK_CONVERSION_PERCENT)) // 100
+        )
+
+    return bonus
 
 
 def get_character_base_combat_stat(

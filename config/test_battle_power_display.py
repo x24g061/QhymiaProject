@@ -24,7 +24,7 @@ class BattlePowerDisplayTests(TestCase):
     }
     # 戦闘力109の80%を各能力に配分し、装備1部位ごとに切り捨てた値。
     gear_bonuses = (26, 17, 13, 8, 13, 8)
-    job_stat = {"grappler": 0, "wizard": 1, "hunter": 2, "assassin": 3, "warrior": 4, "wanderer": 5}
+    job_stat = {"grappler": 0, "wizard": 1, "hunter": 2, "assassin": 3, "warrior": 4, "wanderer": 5, "gambler": 5}
     attribute_fields = ("fire", "water", "grass", "rock", "light", "dark")
 
     @classmethod

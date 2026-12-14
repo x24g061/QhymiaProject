@@ -293,8 +293,16 @@ def get_synthesis_failure_rate(
 ):
     """装備ランクと強化値から失敗率を取得する。"""
 
-    level = max(0, min(enhancement_level, 10))
-    return SYNTHESIS_BASE_FAILURE_RATES.get(rank, 5) + 2.5 * level
+    level = max(0, enhancement_level)
+
+    # +10までは従来仕様を維持し、以降は1ポイントずつ上昇。
+    # 失敗率の上限は90%とする。
+    return min(
+        90.0,
+        SYNTHESIS_BASE_FAILURE_RATES.get(rank, 5)
+        + 2.5 * min(level, 10)
+        + max(0, level - 10),
+    )
 
 
 def get_synthesis_rates(

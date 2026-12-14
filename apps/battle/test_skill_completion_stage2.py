@@ -724,8 +724,16 @@ class SkillCompletionStage2Tests(TestCase):
         return evidence
 
     def test_all_35_skills_in_all_four_routes_with_effects(self):
-        skills = list(Skill.objects.order_by("id"))
+        skills = list(
+            Skill.objects.exclude(job="gambler").order_by("id")
+        )
         self.assertEqual(len(skills), 35)
+
+        self.assertEqual(
+            Skill.objects.filter(job="gambler").count(),
+            5,
+        )
+        self.assertEqual(Skill.objects.count(), 40)
         for skill in skills:
             for route in ROUTES:
                 with self.subTest(skill=skill.code, route=route):

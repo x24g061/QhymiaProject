@@ -42,18 +42,63 @@
 
         <div class="df-top-actions">
 
-            <a
-                href="{% url 'divine_field:battle' %}"
-                class="df-top-start"
-            >
-                <span class="df-top-start-small">
-                    VS CPU
-                </span>
+            <form
+    method="post"
+    action="{% url 'divine_field:start_npc_battle' %}"
+    id="df-npc-start"
+    class="df-npc-start-form"
+>
+    {% csrf_token %}
 
-                <strong>
-                    CPU戦を始める
-                </strong>
-            </a>
+    <fieldset class="df-npc-count-select">
+
+        <legend>
+            対戦するNPC人数
+        </legend>
+
+        <label>
+            <input
+                type="radio"
+                name="npc_count"
+                value="1"
+                checked
+            >
+            <span>1人</span>
+        </label>
+
+        <label>
+            <input
+                type="radio"
+                name="npc_count"
+                value="2"
+            >
+            <span>2人</span>
+        </label>
+
+        <label>
+            <input
+                type="radio"
+                name="npc_count"
+                value="3"
+            >
+            <span>3人</span>
+        </label>
+
+    </fieldset>
+
+    <button
+        type="submit"
+        class="df-top-start"
+    >
+        <span class="df-top-start-small">
+            VS NPC
+        </span>
+
+        <strong>
+            NPC戦を始める
+        </strong>
+    </button>
+</form>
 
 
             <a
@@ -366,11 +411,9 @@
             READY TO ENTER THE DIVINE FIELD?
         </p>
 
-        <a
-            href="{% url 'divine_field:battle' %}"
-        >
-            CPU戦を始める
-        </a>
+        <a href="#df-npc-start">
+    NPC人数を選択する
+</a>
 
     </section>
 

@@ -4595,3 +4595,68 @@ body:has(.df-battle-page) main {
     width: 100%;
     margin-top: 2px;
 }
+
+/* ========================================
+   NPC COUNT SELECT
+======================================== */
+
+.df-npc-start-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.df-npc-count-select {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.df-npc-count-select legend {
+    width: 100%;
+    margin-bottom: 10px;
+    color: #7891a3;
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 0.12em;
+}
+
+.df-npc-count-select label {
+    cursor: pointer;
+}
+
+.df-npc-count-select input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.df-npc-count-select span {
+    display: block;
+    min-width: 72px;
+    padding: 10px 16px;
+    color: #91a8ba;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(145, 168, 186, 0.22);
+    border-radius: 8px;
+    text-align: center;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.df-npc-count-select input:checked + span {
+    color: #f4d58b;
+    background: rgba(207, 166, 83, 0.14);
+    border-color: rgba(207, 166, 83, 0.6);
+}
+
+.df-npc-start-form .df-top-start {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
