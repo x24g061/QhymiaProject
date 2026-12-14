@@ -114,20 +114,40 @@ def get_attack_target_sides(
 
     targets = []
 
-    # CPUはプレイヤーも攻撃対象にできる
-    if (
-        attacker != "player"
-        and state.get(
+    # ------------------------------
+    # プレイヤー
+    # 自分自身も攻撃対象にできる
+    # ------------------------------
+    if attacker == "player":
+
+        if state.get(
             "player_hp",
             0,
-        ) > 0
-    ):
+        ) > 0:
 
-        targets.append(
-            "player"
-        )
+            targets.append(
+                "player"
+            )
 
-    # 自分以外の生存CPU
+    # ------------------------------
+    # CPU
+    # プレイヤーを攻撃対象にできる
+    # ------------------------------
+    else:
+
+        if state.get(
+            "player_hp",
+            0,
+        ) > 0:
+
+            targets.append(
+                "player"
+            )
+
+    # ------------------------------
+    # 生存CPU
+    # CPU自身だけは対象外
+    # ------------------------------
     for cpu_side in get_alive_cpu_sides(
         state
     ):
@@ -138,36 +158,6 @@ def get_attack_target_sides(
             )
 
     return targets
-
-    targets = []
-
-    # CPUはプレイヤーも攻撃対象にできる
-    if (
-        attacker != "player"
-        and
-        state.get(
-            "player_hp",
-            0,
-        ) > 0
-    ):
-
-        targets.append(
-            "player"
-        )
-
-    # 自分以外の生存CPU
-    for cpu_side in get_alive_cpu_sides(
-        state
-    ):
-
-        if cpu_side != attacker:
-            targets.append(
-                cpu_side
-            )
-
-    return targets
-
-
 def get_side_name(side):
 
     names = {
@@ -415,6 +405,11 @@ def create_game(
         "player_last_used_attribute": None,
         "cpu_last_used_attribute": None,
 
+                # 回帰の時計専用
+        # 直前の自分の行動で使用したカード
+        "player_reincarnation_source_card_id": None,
+        "cpu_reincarnation_source_card_id": None,
+
         "player_guardian_skill_block_turns": 0,
         "cpu_guardian_skill_block_turns": 0,
         "player_blocked_card_uid": None,
@@ -488,6 +483,9 @@ def create_game(
                 None,
 
             f"{cpu_side}_last_used_attribute":
+                None,
+
+            f"{cpu_side}_reincarnation_source_card_id":
                 None,
 
             f"{cpu_side}_guardian_skill_block_turns":
@@ -1151,14 +1149,39 @@ def card_can_be_used(
 
         return False
 
-    # 回帰の時計はv2
+    # ------------------------------
+    # 回帰の時計
+    # 直前の自分の行動で使用したカードが
+    # 捨て札にある場合のみ使用可能
+    # ------------------------------
+
     if (
         card.get("effect")
         == "recover_discard"
     ):
 
-        return False
+        source_card_id = state.get(
+            f"{side}_reincarnation_source_card_id"
+        )
 
+        if not source_card_id:
+            return False
+
+        # 回帰の時計自身は回収不可
+        if (
+            source_card_id
+            == "reincarnation_clock"
+        ):
+            return False
+
+                # 対象が捨て札に存在しない場合は使用不可
+        if (
+            source_card_id
+            not in state["discard"]
+        ):
+            return False
+
+    # ここまでの使用条件をすべて満たしていれば使用可能
     return True
 
 
@@ -1263,6 +1286,33 @@ def play_card(
         if target_id not in target_sides:
             return False
 
+        # ------------------------------
+    # 対象指定カード
+    # 回復 / 神託の祭具
+    # ------------------------------
+
+    is_targetable_support = (
+        bool(card.get("heal"))
+        or
+        card.get("effect")
+        == "summon_random_guardian"
+    )
+
+    if is_targetable_support:
+
+        target_sides = [
+            "player",
+            *get_alive_cpu_sides(state),
+        ]
+
+        # 対象未指定時は使用者自身
+        if target_id is None:
+            target_id = side
+
+        # 死亡済み・存在しない対象は使用不可
+        if target_id not in target_sides:
+            return False
+
     # ------------------------------
     # MP消費
     # ------------------------------
@@ -1295,6 +1345,28 @@ def play_card(
     )
 
     # ------------------------------
+    # 回帰の時計
+    # 直前の自分の行動で使ったカードを退避
+    # ------------------------------
+
+    if (
+        card.get("effect")
+        == "recover_discard"
+    ):
+
+        state[
+            f"{side}_reincarnation_recover_card_id"
+        ] = state.get(
+            f"{side}_reincarnation_source_card_id"
+        )
+
+    # 今回使用したカードを
+    # 次回の回帰の時計の対象として記録
+    state[
+        f"{side}_reincarnation_source_card_id"
+    ] = card["id"]
+
+    # ------------------------------
     # 守護神個人スキル用
     # 最後に使用したカードを記録
     # ------------------------------
@@ -1325,6 +1397,7 @@ def play_card(
         ),
     }
 
+
     # ------------------------------
     # 攻撃
     # ------------------------------
@@ -1339,25 +1412,40 @@ def play_card(
         )
 
         return True
-    # ------------------------------
+        # ------------------------------
     # 回復
+    # 選択TARGETを回復
     # ------------------------------
 
     if card.get(
         "heal"
     ):
 
+        heal_target = (
+            target_id
+            if target_id is not None
+            else side
+        )
+
         recovered = heal(
             state,
-            side,
+            heal_target,
             card["heal"],
+        )
+
+        target_name = (
+            "あなた"
+            if heal_target == "player"
+            else get_side_name(
+                heal_target
+            )
         )
 
         state["log"].append(
             f"{actor_name}は"
+            f"{target_name}を"
             f"HP{recovered}回復。"
         )
-
 
     # ------------------------------
     # MP回復
@@ -1404,6 +1492,7 @@ def play_card(
         state,
         side,
         card,
+        target_id=target_id,
     )
 
     # 悪魔期：アイテム使用時にランダムな効果
@@ -2479,14 +2568,97 @@ def resolve_non_attack_effect(
     state,
     side,
     card,
+    target_id=None,
 ):
 
     effect = card.get(
         "effect"
     )
 
+    # ------------------------------
+    # 回帰の時計
+    # 直前の自分のターンに使用したカードを戻す
+    # ------------------------------
+
+    if (
+        effect
+        == "recover_discard"
+    ):
+
+        recover_card_id = state.pop(
+            f"{side}_reincarnation_recover_card_id",
+            None,
+        )
+
+        if not recover_card_id:
+            return
+
+        # 回帰の時計自身は回収不可
+        if (
+            recover_card_id
+            == "reincarnation_clock"
+        ):
+            return
+
+        hand = state[
+            f"{side}_hand"
+        ]
+
+        # 念のため手札上限を確認
+        if len(hand) >= MAX_HAND:
+
+            state["log"].append(
+                "回帰の時計が発動したが、"
+                "手札が上限のためカードを戻せなかった。"
+            )
+
+            return
+
+        # 対象カードが捨て札に存在するか確認
+        if (
+            recover_card_id
+            not in state["discard"]
+        ):
+
+            state["log"].append(
+                "回帰の時計が発動したが、"
+                "戻せるカードが捨て札になかった。"
+            )
+
+            return
+
+        # 捨て札から削除
+        state["discard"].remove(
+            recover_card_id
+        )
+
+        # 手札へ戻す
+        hand.append(
+            _hand_card(
+                recover_card_id
+            )
+        )
+
+        recovered_card = get_card(
+            recover_card_id
+        )
+
+        recovered_name = (
+            recovered_card["name"]
+            if recovered_card
+            else recover_card_id
+        )
+
+        state["log"].append(
+            f"回帰の時計により"
+            f"「{recovered_name}」が手札へ戻った！"
+        )
+
+        return
+
         # ------------------------------
     # 神託の祭具
+    # 選択TARGETに守護神を付与
     # ------------------------------
 
     if (
@@ -2494,11 +2666,18 @@ def resolve_non_attack_effect(
         == "summon_random_guardian"
     ):
 
-        summon_random_guardian(
-            state,
-            side,
+        guardian_target = (
+            target_id
+            if target_id is not None
+            else side
         )
 
+        summon_random_guardian(
+            state,
+            guardian_target,
+        )
+
+        return
 
     opponent = (
         "cpu"
@@ -3637,6 +3816,17 @@ def pray(
     )
 
 
+        # ------------------------------
+    # 回帰の時計
+    # 「祈る」を選んだ場合、
+    # 直前の自分のターンはカード使用ではないため
+    # 回収対象をリセットする
+    # ------------------------------
+
+    state[
+        f"{side}_reincarnation_source_card_id"
+    ] = None
+
     finish_action(
         state,
         side,
@@ -4236,13 +4426,45 @@ def advance_battle(state):
 
         return True
 
-    # プレイヤーの攻撃演出終了
+        # プレイヤーの攻撃演出終了
     if phase == "player_action":
 
+        attack = state.get(
+            "pending_attack"
+        )
+
+        if not attack:
+            return False
+
+        defender = attack.get(
+            "defender"
+        )
+
+        # ------------------------------
+        # 自分自身への攻撃
+        # 防御フェーズを挟まず直接解決
+        # ------------------------------
+        if defender == "player":
+
+            state["log"].append(
+                f"あなたは自分自身に"
+                f"{attack['damage']}の攻撃！"
+            )
+
+            resolve_defense(
+                state,
+                "player",
+                [],
+            )
+
+            return True
+
+        # ------------------------------
+        # CPUへの通常攻撃
+        # ------------------------------
         state["phase"] = "cpu_defense"
 
         return True
-
     # CPUの防御処理
     if phase == "cpu_defense":
 

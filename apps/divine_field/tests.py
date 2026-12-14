@@ -724,8 +724,8 @@ class MultiNpcBattleTests(TestCase):
                 0,
             )
 
-    def test_player_can_target_all_alive_cpus(self):
-        """プレイヤーは生存中の全CPUを攻撃対象にできる"""
+    def test_player_can_target_self_and_all_alive_cpus(self):
+        """プレイヤーは自分自身と生存中の全CPUを攻撃対象にできる"""
 
         targets = (
             get_attack_target_sides(
@@ -737,12 +737,157 @@ class MultiNpcBattleTests(TestCase):
         self.assertEqual(
             set(targets),
             {
+                "player",
                 "cpu",
                 "cpu_2",
                 "cpu_3",
             },
         )
 
+    def test_player_self_attack_skips_defense_phase(self):
+        """自分自身への攻撃は防御フェーズを挟まず解決される"""
+
+        self.state["phase"] = "player_turn"
+        self.state["winner"] = None
+        self.state["player_hp"] = 30
+
+        self.state["player_hand"] = [
+            {
+                "uid": "self-attack-card",
+                "card_id": "iron_sword",
+            },
+        ]
+
+        result = play_card(
+            self.state,
+            "player",
+            "self-attack-card",
+            target_id="player",
+        )
+
+        self.assertTrue(result)
+
+        self.assertEqual(
+            self.state["phase"],
+            "player_action",
+        )
+
+        self.assertEqual(
+            self.state[
+                "pending_attack"
+            ]["defender"],
+            "player",
+        )
+
+        hp_before = self.state["player_hp"]
+
+        advanced = advance_battle(
+            self.state
+        )
+
+        self.assertTrue(advanced)
+
+        self.assertLess(
+            self.state["player_hp"],
+            hp_before,
+        )
+
+        self.assertNotEqual(
+            self.state["phase"],
+            "player_defense",
+        )
+
+
+    def test_healing_card_can_heal_selected_cpu(self):
+        """回復カードは選択したCPUを回復できる"""
+
+        self.state["phase"] = "player_turn"
+        self.state["winner"] = None
+        self.state["cpu_2_hp"] = 10
+
+        self.state["player_hand"] = [
+            {
+                "uid": "target-heal-card",
+                "card_id": "healing_potion",
+            },
+        ]
+
+        player_hp_before = (
+            self.state["player_hp"]
+        )
+
+        result = play_card(
+            self.state,
+            "player",
+            "target-heal-card",
+            target_id="cpu_2",
+        )
+
+        self.assertTrue(result)
+
+        self.assertGreater(
+            self.state["cpu_2_hp"],
+            10,
+        )
+
+        self.assertEqual(
+            self.state["player_hp"],
+            player_hp_before,
+        )
+
+    @patch(
+        "apps.divine_field.engine.random.choice"
+    )
+    def test_guardian_relic_can_target_selected_cpu(
+        self,
+        mock_choice,
+    ):
+        """神託の祭具は選択したCPUへ守護神を付与できる"""
+
+        self.state["phase"] = "player_turn"
+        self.state["winner"] = None
+
+        # cpu_2の守護神をイグニスに固定
+        self.state["cpu_2_guardian"] = "ignis"
+
+        # プレイヤー側は変更されないことも確認
+        player_guardian_before = (
+            self.state["player_guardian"]
+        )
+
+        self.state["player_hand"] = [
+            {
+                "uid": "guardian-relic-card",
+                "card_id": "guardian_relic",
+            },
+        ]
+
+        # random.choice() が返すのは
+        # 守護神IDではなく守護神dict
+        mock_choice.return_value = (
+            get_guardian("nereis")
+        )
+
+        result = play_card(
+            self.state,
+            "player",
+            "guardian-relic-card",
+            target_id="cpu_2",
+        )
+
+        self.assertTrue(result)
+
+        # cpu_2にネレイスが付与された
+        self.assertEqual(
+            self.state["cpu_2_guardian"],
+            "nereis",
+        )
+
+        # プレイヤーの守護神は変化していない
+        self.assertEqual(
+            self.state["player_guardian"],
+            player_guardian_before,
+        )
     def test_cpu_can_target_player_and_other_cpus(self):
         """CPUはプレイヤーと他CPUを攻撃対象にできる"""
 
@@ -1440,3 +1585,242 @@ class TurnLimitAndHandExchangeTests(TestCase):
         self.assertEqual(state["player_hand"], before)
         self.assertEqual(state["discard"], discard_before)
         self.assertEqual(state["phase"], "turn_result")
+
+class ReincarnationClockTests(TestCase):
+
+    def setUp(self):
+        self.state = create_game()
+
+        self.state["phase"] = "player_turn"
+        self.state["turn_side"] = "player"
+        self.state["winner"] = None
+
+        self.state["player_hand"] = []
+        self.state["discard"] = []
+
+    def test_clock_can_be_used_when_previous_card_is_in_discard(self):
+        """直前に使用したカードが捨て札にあれば時計を使用できる"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "healing_potion"
+
+        self.state["discard"] = [
+            "healing_potion"
+        ]
+
+        clock = get_card(
+            "reincarnation_clock"
+        )
+
+        self.assertTrue(
+            card_can_be_used(
+                self.state,
+                "player",
+                clock,
+            )
+        )
+
+    def test_clock_cannot_be_used_without_previous_card(self):
+        """直前の自分のターンにカードを使っていなければ使用不可"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = None
+
+        clock = get_card(
+            "reincarnation_clock"
+        )
+
+        self.assertFalse(
+            card_can_be_used(
+                self.state,
+                "player",
+                clock,
+            )
+        )
+
+    def test_clock_cannot_recover_another_clock(self):
+        """回帰の時計で回帰の時計自身は回収できない"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "reincarnation_clock"
+
+        self.state["discard"] = [
+            "reincarnation_clock"
+        ]
+
+        clock = get_card(
+            "reincarnation_clock"
+        )
+
+        self.assertFalse(
+            card_can_be_used(
+                self.state,
+                "player",
+                clock,
+            )
+        )
+
+    def test_clock_cannot_be_used_if_source_is_not_in_discard(self):
+        """対象カードが捨て札になければ時計は使用不可"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "healing_potion"
+
+        self.state["discard"] = []
+
+        clock = get_card(
+            "reincarnation_clock"
+        )
+
+        self.assertFalse(
+            card_can_be_used(
+                self.state,
+                "player",
+                clock,
+            )
+        )
+
+    def test_clock_returns_previous_card_to_hand(self):
+        """時計使用時に直前のカードが捨て札から手札へ戻る"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "healing_potion"
+
+        self.state["discard"] = [
+            "healing_potion"
+        ]
+
+        self.state["player_hand"] = [
+            {
+                "uid": "clock-card",
+                "card_id": "reincarnation_clock",
+            },
+        ]
+
+        result = play_card(
+            self.state,
+            "player",
+            "clock-card",
+        )
+
+        self.assertTrue(result)
+
+        hand_card_ids = [
+            entry["card_id"]
+            for entry in self.state["player_hand"]
+        ]
+
+        self.assertIn(
+            "healing_potion",
+            hand_card_ids,
+        )
+
+        self.assertNotIn(
+            "healing_potion",
+            self.state["discard"],
+        )
+
+        self.assertIn(
+            "reincarnation_clock",
+            self.state["discard"],
+        )
+
+    def test_pray_clears_clock_source(self):
+        """祈った場合は時計の回収対象をリセットする"""
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "healing_potion"
+
+        self.state["discard"] = [
+            "healing_potion"
+        ]
+
+        self.state["player_hand"] = []
+
+        with patch(
+            "apps.divine_field.engine."
+            "try_activate_guardian_personal_skill"
+        ):
+            result = pray(
+                self.state,
+                "player",
+            )
+
+        self.assertTrue(result)
+
+        self.assertIsNone(
+            self.state[
+                "player_reincarnation_source_card_id"
+            ]
+        )
+
+    def test_clock_can_be_used_with_full_hand(self):
+        """手札10枚でも時計を使用して回収後10枚に戻せる"""
+
+        from .engine import _hand_card
+
+        self.state[
+            "player_reincarnation_source_card_id"
+        ] = "healing_potion"
+
+        self.state["discard"] = [
+            "healing_potion"
+        ]
+
+        clock = _hand_card(
+            "reincarnation_clock"
+        )
+
+        self.state["player_hand"] = [
+            clock,
+            *[
+                _hand_card("wood_shield")
+                for _ in range(9)
+            ],
+        ]
+
+        clock_card = get_card(
+            "reincarnation_clock"
+        )
+
+        self.assertEqual(
+            len(self.state["player_hand"]),
+            10,
+        )
+
+        self.assertTrue(
+            card_can_be_used(
+                self.state,
+                "player",
+                clock_card,
+            )
+        )
+
+        result = play_card(
+            self.state,
+            "player",
+            clock["uid"],
+        )
+
+        self.assertTrue(result)
+
+        self.assertEqual(
+            len(self.state["player_hand"]),
+            10,
+        )
+
+        hand_card_ids = [
+            entry["card_id"]
+            for entry in self.state["player_hand"]
+        ]
+
+        self.assertIn(
+            "healing_potion",
+            hand_card_ids,
+        )
