@@ -182,11 +182,18 @@ def create_market_listing(
     # 所持アイテム取得・ロック
     # ========================================================
 
+    # アイテム使用・購入と同じ順序でロックする。
+    character = (
+        Character.objects
+        .select_for_update()
+        .get(pk=character.pk)
+    )
+
     try:
 
         inventory_item = (
             InventoryItem.objects
-            .select_for_update()
+            .select_for_update(of=("self",))
             .select_related(
                 "item",
             )
@@ -280,6 +287,13 @@ def create_market_listing(
         return redirect(
             "shop:shop"
         )
+
+    if unit_price > 2_147_483_647:
+        messages.error(
+            request,
+            "価格が保存可能な上限を超えています。",
+        )
+        return redirect("shop:shop")
 
     if unit_price < 1:
 
@@ -484,6 +498,13 @@ def create_equipment_listing(
             "shop:shop"
         )
 
+    if unit_price > 2_147_483_647:
+        messages.error(
+            request,
+            "価格が保存可能な上限を超えています。",
+        )
+        return redirect("shop:shop")
+
     if unit_price < 1:
 
         messages.error(
@@ -568,11 +589,17 @@ def cancel_market_listing(
     # select_for_update と一緒に select_related しない
     # ========================================================
 
+    character = (
+        Character.objects
+        .select_for_update()
+        .get(pk=character.pk)
+    )
+
     try:
 
         listing = (
             MarketListing.objects
-            .select_for_update()
+            .select_for_update(of=("self",))
             .select_related(
                 "item",
             )
@@ -616,6 +643,21 @@ def cancel_market_listing(
     # ========================================================
 
     if listing.item.category != Item.Category.EQUIPMENT:
+
+        current_quantity = (
+            InventoryItem.objects.filter(
+                character=character,
+                item=listing.item,
+            ).values_list("quantity", flat=True).first()
+            or 0
+        )
+
+        if current_quantity + listing.quantity > 2_147_483_647:
+            messages.error(
+                request,
+                "アイテムの所持数が上限を超えるため出品を取り消せません。",
+            )
+            return redirect("shop:shop")
 
         inventory_item, created = (
             InventoryItem.objects.get_or_create(
@@ -711,13 +753,34 @@ def buy_market_listing(
     # 購入者ロック
     # ========================================================
 
-    buyer = (
-        Character.objects
-        .select_for_update()
-        .get(
-            id=buyer.id
-        )
+    # 取引相手を取得し、キャラクターID順でロックする。
+    seller_id = (
+        MarketListing.objects
+        .filter(pk=listing_id)
+        .values_list("seller_id", flat=True)
+        .first()
     )
+
+    if seller_id is None:
+        messages.error(request, "出品情報が見つかりません。")
+        return redirect("shop:shop")
+
+    if buyer.pk == seller_id:
+        messages.error(request, "自分が出品した商品は購入できません。")
+        return redirect("shop:shop")
+
+    locked_characters = {}
+
+    for character_id in sorted({buyer.pk, seller_id}):
+        character = (
+            Character.objects
+            .select_for_update()
+            .get(pk=character_id)
+        )
+        locked_characters[character_id] = character
+
+    buyer = locked_characters[buyer.pk]
+    seller = locked_characters[seller_id]
 
 
     # ========================================================
@@ -728,7 +791,7 @@ def buy_market_listing(
 
         listing = (
             MarketListing.objects
-            .select_for_update()
+            .select_for_update(of=("self",))
             .select_related(
                 "item",
                 "seller",
@@ -896,18 +959,37 @@ def buy_market_listing(
     # 出品者取得・ロック
     # ========================================================
 
-    seller = (
-        Character.objects
-        .select_for_update()
-        .get(
-            id=listing.seller_id
-        )
-    )
+    if listing.seller_id != seller.pk:
+        messages.error(request, "出品情報が変更されました。")
+        return redirect("shop:shop")
 
 
     # ========================================================
     # Q移動
     # ========================================================
+
+    if seller.gold + total_price > 2_147_483_647:
+        messages.error(
+            request,
+            "出品者の所持金が上限を超えるため購入できません。",
+        )
+        return redirect("shop:shop")
+
+    if not is_equipment:
+        current_quantity = (
+            InventoryItem.objects.filter(
+                character=buyer,
+                item=listing.item,
+            ).values_list("quantity", flat=True).first()
+            or 0
+        )
+
+        if current_quantity + purchase_quantity > 2_147_483_647:
+            messages.error(
+                request,
+                "アイテムの所持数が上限を超えるため購入できません。",
+            )
+            return redirect("shop:shop")
 
     buyer.gold -= total_price
 
@@ -1549,6 +1631,21 @@ def buy_item(
     # 所持Qを減らす
     # ========================================================
 
+    current_quantity = (
+        InventoryItem.objects.filter(
+            character=character,
+            item=item,
+        ).values_list("quantity", flat=True).first()
+        or 0
+    )
+
+    if current_quantity + quantity > 2_147_483_647:
+        messages.error(
+            request,
+            "アイテムの所持数が上限を超えるため購入できません。",
+        )
+        return redirect("shop:npc_shop")
+
     character.gold -= (
         total_price
     )
@@ -1698,6 +1795,13 @@ def sell_fish(request, inventory_item_id):
     # 固定売却価格
     unit_price = FISH_SELL_PRICES[item.name]
     total_price = unit_price * quantity
+
+    if character.gold + total_price > 2_147_483_647:
+        messages.error(
+            request,
+            "所持金が上限を超えるため売却できません。",
+        )
+        return redirect("shop:npc_shop")
 
     # 魚を消費
     if inventory_item.quantity == quantity:
