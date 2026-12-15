@@ -1,0 +1,37 @@
+========== STREAMING V3 CHECK ==========
+[PASS] P01 | ライトユーザー | 9,207 events
+[PASS] P02 | 一般ユーザー | 39,975 events
+[PASS] P03 | ヘビーユーザー | 123,120 events
+[PASS] P04 | 高頻度プレイヤー | 114,810 events
+[PASS] P05 | 初心者 | 47,481 events
+[PASS] P06 | 高速周回プレイヤー | 152,199 events
+[PASS] P07 | デバッグ利用者 | 635,502 events
+[PASS] P08 | 通信不安定ユーザー | 49,809 events
+[PASS] P09 | 複数タブ利用者 | 121,089 events
+[PASS] P10 | ながらプレイ | 21,681 events
+[PASS] P11 | 釣り専門プレイヤー | 119,487 events
+[PASS] P12 | フリマ専門プレイヤー | 192,183 events
+[PASS] P13 | 超長時間プレイヤー | 281,613 events
+[PASS] B01 | 単純マクロ型 | 171,681 events
+[PASS] B02 | 不規則操作型 | 165,414 events
+[PASS] B03 | 長時間稼働型 | 268,104 events
+[PASS] B04 | 大量通信型 | 128,097 events
+[PASS] B05 | 釣り自動化型 | 548,814 events
+[PASS] B06 | 複数操作型 | 223,074 events
+[PASS] B07 | 人間模倣型 | 30,069 events
+[PASS] B08 | 複合型 | 149,043 events
+[PASS] B09 | デバッグ状態のBOT | 6,228,924 events
+
+========== EDGE CASES ==========
+[PASS] Welford統計計算
+[PASS] 活動時間0秒
+[PASS] ストリーミング時の上限制御
+
+========== SUMMARY ==========
+総検証人数: 110
+総検証日数: 770
+総イベント数: 9,821,376
+通常生成時間: 43.95秒
+ストリーミング集計時間: 45.74秒
+総処理時間: 101.74秒
+========== COMPLETE ==========

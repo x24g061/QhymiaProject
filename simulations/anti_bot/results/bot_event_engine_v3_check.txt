@@ -1,0 +1,10 @@
+========== V3 EVENT ENGINE CHECK ==========
+[PASS] P01 | ライトユーザー | イベント: 146,913 | 操作: 48,971 | 打切日数: 0
+[PASS] P02 | 一般ユーザー | イベント: 708,696 | 操作: 236,232 | 打切日数: 0
+[PASS] P03 | ヘビーユーザー | イベント: 2,108,931 | 操作: 702,977 | 打切日数: 196
+Traceback (most recent call last):
+  File "<stdin>", line 78, in <module>
+  File "/home/aluka/QhymiaProject/simulations/anti_bot/event_engine_v3.py", line 194, in generate_timeline
+    ActionEvent(
+  File "<string>", line 14, in __init__
+KeyboardInterrupt
