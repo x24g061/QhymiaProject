@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .simulator_v2 import ExtendedDayObservation
+from .fishing_models_v3 import FishingAttemptPlan
 
 
 class ActionResult(str, Enum):
@@ -42,6 +43,22 @@ class ActionEvent:
 
     integrity_valid: bool | None = None
 
+    cooldown_ready_at: float | None = None
+    decision_at: float | None = None
+    session_started_at: float | None = None
+    operation_started_at: float | None = None
+
+    original_request_at: float | None = None
+    network_delay: float | None = None
+    retry_cause: str | None = None
+    original_operation_day: int | None = None
+
+    is_independent: bool = False
+    independent_kind: str | None = None
+
+    fishing_plan: FishingAttemptPlan | None = None
+
+
     @property
     def reaction_delay(self):
         if self.available_at is None:
@@ -71,6 +88,7 @@ class FishingObservation:
     timed_out: int
     pending: int
     rejected_requests: int
+    opened_at_start: int = 0
 
     @property
     def success_rate(self):
@@ -83,7 +101,7 @@ class FishingObservation:
 
     @property
     def interruption_rate(self):
-        resolved = self.started - self.pending
+        resolved = self.opened_at_start + self.started - self.pending
 
         if resolved <= 0:
             return None

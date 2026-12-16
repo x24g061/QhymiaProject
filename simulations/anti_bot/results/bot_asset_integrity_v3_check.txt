@@ -1,0 +1,61 @@
+=====================================================================================
+ASSET INTEGRITY V3 CHECK
+=====================================================================================
+ID        Trials     Faults   Detected     Missed       FP  Reason OK
+E00      100,000          0          0          0        0          0
+E01      100,000    100,000    100,000          0        0    100,000
+E02      100,000    100,000    100,000          0        0    100,000
+E03      100,000    100,000    100,000          0        0    100,000
+E04      100,000    100,000    100,000          0        0    100,000
+E05      100,000    100,000    100,000          0        0    100,000
+E06      100,000    100,000    100,000          0        0    100,000
+E07      100,000    100,000    100,000          0        0    100,000
+E08      100,000     30,159     30,159          0        0     30,159
+E09      100,000         93         93          0        0         93
+
+=====================================================================================
+ADDITIONAL INTEGRITY CHECKS
+=====================================================================================
+[PASS] 01 Normal transaction
+[PASS] 02 Exact duplicate transaction
+[PASS] 03 No duplicate EXP increase
+[PASS] 04 Wrong item ID
+[PASS] 05 Wrong owner
+[PASS] 06 Wrong settlement day
+[PASS] 07 Insufficient balance
+[PASS] 08 Rejected batch conservation
+[PASS] 09 Normal empty reward
+[PASS] 10 Unexpected reward on empty operation
+[PASS] 11 Unregistered operation
+[PASS] 12 Cross-day operation ID reuse
+[PASS] 13 Simultaneous multiple faults
+[PASS] 14 Entire reward missing
+[PASS] 15 Audit without ledger mutation
+
+=====================================================================================
+REASON DISTRIBUTION
+=====================================================================================
+R01: 139,046
+R02: 243,654
+R03: 139,055
+R04: 104,316
+R05: 104,269
+R06: 104,228
+R07: 104,380
+
+=====================================================================================
+FINAL RESULT
+=====================================================================================
+Models               : 10
+Total trials         : 1,000,000
+Normal trials        : 269,748
+Injected faults      : 730,252
+Detected faults      : 730,252
+Missed faults        : 0
+False positives      : 0
+Correct reason       : 730,252
+Detection rate       : 100.000000%
+False positive rate  : 0.000000%
+Additional checks    : 15/15
+Total time           : 107.545s
+ALL CHECKS PASSED

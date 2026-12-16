@@ -1,5 +1,6 @@
 from dataclasses import dataclass, replace
 from collections import Counter
+from .reward_policy_v3 import RewardDecision
 
 from .observation_v3 import (
     ActionResult,
@@ -41,11 +42,13 @@ class OutcomeGenerator:
         sink,
         config=None,
         beginner=False,
+        reward_sink=None,
     ):
         self.rng = rng
         self.sink = sink
         self.config = config or OutcomeConfig()
         self.beginner = beginner
+        self.reward_sink = reward_sink
 
         self.fishing_started = 0
         self.fishing_rejected = 0
@@ -81,6 +84,9 @@ class OutcomeGenerator:
         exp = 0
         gold = 0
         items = 0
+        base_exp = 0
+        dropped = False
+        market_price = 0
 
         multiplier = 2 if self.beginner else 1
 
@@ -92,16 +98,15 @@ class OutcomeGenerator:
             ):
                 result = ActionResult.SUCCESS
 
-                exp = (
-                    self.rng.randint(10, 15)
-                    * multiplier
-                )
+                base_exp = self.rng.randint(10, 15)
+                exp = base_exp * multiplier
 
                 if (
                     self.rng.random()
                     < config.drop_rate * multiplier
                 ):
                     items = 1
+                    dropped = True
 
         elif event.action == "arena":
 
@@ -114,6 +119,7 @@ class OutcomeGenerator:
             else:
                 exp = 8
 
+            base_exp = exp
             exp *= multiplier
 
         elif event.action == "fishing":
@@ -146,7 +152,8 @@ class OutcomeGenerator:
             ):
                 result = ActionResult.SUCCESS
 
-                gold = -self.rng.randint(10, 100)
+                market_price = self.rng.randint(10, 100)
+                gold = -market_price
 
         else:
             raise ValueError(event.action)
@@ -157,16 +164,20 @@ class OutcomeGenerator:
         self.items_earned += items
         self.finished_operations += 1
 
-        self.sink(
-            replace(
-                event,
-                result=result,
-                exp_reward=exp,
-                gold_reward=gold,
-                item_reward_count=items,
-                integrity_valid=None,
-            )
+        completed = replace(
+            event,
+            result=result,
+            exp_reward=exp,
+            gold_reward=gold,
+            item_reward_count=items,
+            integrity_valid=None,
         )
+        if self.reward_sink is not None:
+            self.reward_sink(
+                completed,
+                RewardDecision(base_exp, dropped, market_price),
+            )
+        self.sink(completed)
 
     def fishing_summary(self):
 

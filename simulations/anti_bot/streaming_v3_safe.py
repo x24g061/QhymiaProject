@@ -7,6 +7,7 @@ from .observation_v3 import (
 )
 
 from .streaming_v3 import StreamingCollector
+from .timing_v3 import TimingCollector
 
 
 @dataclass
@@ -14,6 +15,10 @@ class SafeStreamingCollector:
 
     behavior: StreamingCollector = field(
         default_factory=StreamingCollector
+    )
+
+    timing: TimingCollector = field(
+        default_factory=TimingCollector
     )
 
     event_count: int = 0
@@ -40,9 +45,11 @@ class SafeStreamingCollector:
         default_factory=lambda: [0] * 24
     )
 
-    def consume(self, event):
+    def consume(self, event, *, transport_only=False):
 
         self.event_count += 1
+        if not transport_only:
+            self.timing.consume(event)
 
         if event.event_type != EventType.REQUEST:
             self.behavior.consume(event)
@@ -79,6 +86,9 @@ class SafeStreamingCollector:
             if 0 <= hour < 24:
                 self.hourly_rejections[hour] += 1
 
+            return
+
+        if transport_only:
             return
 
         self.original_requests += 1

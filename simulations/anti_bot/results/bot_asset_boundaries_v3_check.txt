@@ -1,0 +1,32 @@
+========== BRANCH ==========
+feature/anti-bot-system
+========== PATCH ==========
+[OK] Asset audit date validation already applied
+[OK] Boundary regression module saved
+========== DIFF CHECK ==========
+========== TEST ==========
+========== ASSET DAY BOUNDARIES ==========
+[PASS] invalid first day rejected without state change
+[PASS] same-day duplicate registration cannot add EXP
+[PASS] future/invalid origin rejected even for zero-reward operation
+[PASS] zero-reward operation also has exactly one identity
+[PASS] audit lifecycle requires consecutive integer days
+[PASS] day 2/3 beginner expiry, reused local ID, old-day replay and balance carry
+[PASS] empty audit day preserves balances
+
+========== TRANSACTION BOUNDARIES ==========
+[PASS] same transaction IDs replayed next day are detected and rejected
+[PASS] market batch rollback on duplicate transaction, including fresh rows
+[PASS] duplicate reward with new transaction index detected in monitor mode
+[PASS] incorrect settlement day detected independently of operation origin
+
+========== FISHING DAY BOUNDARIES ==========
+[PASS] FINISH at 23:59:59, replay next day | day0=1 day1=0 | rejected=4
+[PASS] FINISH at exactly 00:00:00 with retries | day0=0 day1=1 | rejected=4
+[PASS] unprotected duplicate START supersedes original without reward | day0=0 day1=0 | rejected=3
+[PASS] failed fishing at midnight yields no item | day0=0 day1=0 | rejected=4
+[PASS] two original FINISH requests at midnight yield one item | day0=0 day1=1 | rejected=1
+
+========== SUMMARY ==========
+Passed conditions: 16
+ALL CHECKS PASSED
