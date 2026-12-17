@@ -1,0 +1,566 @@
+========== ENVIRONMENT ==========
+feature/anti-bot-system
+caaa65f feat: complete anti-bot V3 simulation and verification
+========== COMPILE CHECK ==========
+========== A9 FEATURES ==========
+========== A9 FEATURES INITIAL CHECK ==========
+[PASS] 空データ処理
+[PASS] P01 | ライトユーザー | requests=103
+[PASS] P02 | 一般ユーザー | requests=109
+[PASS] P03 | ヘビーユーザー | requests=104
+[PASS] P04 | 高頻度プレイヤー | requests=99
+[PASS] P05 | 初心者 | requests=198
+[PASS] P06 | 高速周回プレイヤー | requests=180
+[PASS] P07 | デバッグ利用者 | requests=494
+[PASS] P08 | 通信不安定ユーザー | requests=134
+[PASS] P09 | 複数タブ利用者 | requests=171
+[PASS] P10 | ながらプレイ | requests=98
+[PASS] P11 | 釣り専門プレイヤー | requests=396
+[PASS] P12 | フリマ専門プレイヤー | requests=482
+[PASS] P13 | 超長時間プレイヤー | requests=99
+[PASS] P14 | 超高速周回型 | requests=194
+[PASS] P15 | 探索専門型 | requests=83
+[PASS] P16 | 闘技場専門型 | requests=83
+[PASS] P17 | 短時間集中型 | requests=99
+[PASS] P18 | 通信障害・複数タブ型 | requests=174
+[PASS] P19 | 長時間デバッグ型 | requests=509
+[PASS] P20 | 低ばらつき型 | requests=94
+[PASS] B01 | 単純マクロ型 | requests=94
+[PASS] B02 | 不規則操作型 | requests=95
+[PASS] B03 | 長時間稼働型 | requests=100
+[PASS] B04 | 大量通信型 | requests=525
+[PASS] B05 | 釣り自動化型 | requests=518
+[PASS] B06 | 複数操作型 | requests=323
+[PASS] B07 | 人間模倣型 | requests=109
+[PASS] B08 | 複合型 | requests=291
+[PASS] B09 | デバッグ状態のBOT | requests=3,647
+[PASS] B10 | 短時間稼働型 | requests=94
+[PASS] B11 | 探索自動化型 | requests=94
+[PASS] B12 | 闘技場自動化型 | requests=94
+[PASS] B13 | フリマ自動化型 | requests=695
+[PASS] B14 | 低頻度自動化型 | requests=69
+[PASS] B15 | 通信異常複合型 | requests=219
+[PASS] B16 | 高速周回模倣型 | requests=194
+[PASS] 人間模倣モデル比較
+[PASS] 資産監査と行動特徴量の分離
+[PASS] 正解ラベル・内部予定時間の排除
+[PASS] 欠損データ処理
+[PASS] 不正な観測期間の拒否
+
+========== SUMMARY ==========
+行動特徴量: 57
+文脈情報: 32
+独立資産監査項目: 58
+総項目数: 147
+ALL CHECKS PASSED
+========== DETECTOR BASE ==========
+========== A9 DETECTOR CONTRACT ==========
+[PASS] 8 detector IDs
+[PASS] threshold boundary: 0
+[PASS] threshold boundary: 50
+[PASS] threshold boundary: 79.999
+[PASS] threshold boundary: 80
+[PASS] threshold boundary: 100
+[PASS] invalid score: -1
+[PASS] invalid threshold: -1
+[PASS] invalid score: 101
+[PASS] invalid threshold: 101
+[PASS] invalid score: nan
+[PASS] invalid threshold: nan
+[PASS] invalid score: inf
+[PASS] invalid threshold: inf
+[PASS] invalid score: True
+[PASS] invalid threshold: True
+
+========== OBSERVATION REQUIREMENTS ==========
+[PASS] days=0
+[PASS] days=2
+[PASS] total_operations=0
+[PASS] total_operations=29
+[PASS] missing detector features
+[PASS] custom threshold
+
+========== ASSET AUDIT SEPARATION ==========
+[PASS] audit status: no_observed_anomaly
+[PASS] audit status: anomaly
+[PASS] audit status: incomplete
+[PASS] audit status: anomaly
+[PASS] audit status: unobserved
+[PASS] audit status: unobserved
+
+========== ALL DETECTOR IDS ==========
+[PASS] A9-01
+[PASS] A9-02
+[PASS] A9-03
+[PASS] A9-04
+[PASS] A9-05
+[PASS] A9-06
+[PASS] A9-07
+[PASS] A9-08
+[PASS] unknown detector ID
+
+========== SUMMARY ==========
+Passed conditions: 37
+ALL CHECKS PASSED
+========== A9-01 ==========
+========== A9-01 RULE TEST ==========
+[PASS] normal observation
+[PASS] t03_exploration_cv=0.01: score=25
+[PASS] t03_exploration_cv=0.03: score=18
+[PASS] t03_exploration_cv=0.08: score=10
+[PASS] independent_cooldown_rejections_fraction=0.5: score=25
+[PASS] independent_cooldown_rejections_fraction=0.2: score=18
+[PASS] independent_cooldown_rejections_fraction=0.05: score=8
+[PASS] independent_max_burst_size=5: score=10
+[PASS] independent_max_requests_per_second=5: score=10
+[PASS] occupied_hour_fraction=0.9: score=15
+[PASS] occupied_hour_fraction=0.75: score=10
+[PASS] occupied_hour_fraction=0.6: score=5
+[PASS] J04=0.9: score=8
+[PASS] J09=0.01: score=7
+[PASS] maximum score
+[PASS] evidence sum
+[PASS] missing observations
+[PASS] small timing sample excluded
+[PASS] small fishing sample excluded
+[PASS] network and debug alone do not add points
+[PASS] asset anomaly remains independent
+[PASS] invalid feature rejected: -1
+[PASS] invalid feature rejected: nan
+[PASS] invalid feature rejected: inf
+[PASS] invalid feature rejected: True
+
+========== ALL 36 BEHAVIOR MODELS ==========
+[PASS] P01 | score=0.0 | status=normal
+[PASS] P02 | score=0.0 | status=normal
+[PASS] P03 | score=18.0 | status=normal
+[PASS] P04 | score=13.0 | status=normal
+[PASS] P05 | score=18.0 | status=normal
+[PASS] P06 | score=13.0 | status=normal
+[PASS] P07 | score=0.0 | status=normal
+[PASS] P08 | score=8.0 | status=normal
+[PASS] P09 | score=13.0 | status=normal
+[PASS] P10 | score=18.0 | status=normal
+[PASS] P11 | score=0.0 | status=normal
+[PASS] P12 | score=0.0 | status=normal
+[PASS] P13 | score=13.0 | status=normal
+[PASS] P14 | score=13.0 | status=normal
+[PASS] P15 | score=18.0 | status=normal
+[PASS] P16 | score=18.0 | status=normal
+[PASS] P17 | score=13.0 | status=normal
+[PASS] P18 | score=28.0 | status=normal
+[PASS] P19 | score=5.0 | status=normal
+[PASS] P20 | score=18.0 | status=normal
+[PASS] B01 | score=13.0 | status=normal
+[PASS] B02 | score=13.0 | status=normal
+[PASS] B03 | score=13.0 | status=normal
+[PASS] B04 | score=40.0 | status=normal
+[PASS] B05 | score=0.0 | status=normal
+[PASS] B06 | score=40.0 | status=normal
+[PASS] B07 | score=0.0 | status=normal
+[PASS] B08 | score=33.0 | status=normal
+[PASS] B09 | score=10.0 | status=normal
+[PASS] B10 | score=13.0 | status=normal
+[PASS] B11 | score=13.0 | status=normal
+[PASS] B12 | score=13.0 | status=normal
+[PASS] B13 | score=0.0 | status=normal
+[PASS] B14 | score=18.0 | status=normal
+[PASS] B15 | score=28.0 | status=normal
+[PASS] B16 | score=13.0 | status=normal
+[PASS] identical P02/B07
+[PASS] identical P14/B16
+
+========== SUMMARY ==========
+Passed conditions: 63
+ALL CHECKS PASSED
+========== PARALLEL EQUIVALENCE ==========
+V3 LONG-TERM PARALLEL EQUIVALENCE
+Models: 36
+Days: 7
+Modes: (None, 'E00', 'E08')
+
+=== BEHAVIOR: SERIAL ===
+P01: operations=103 events=326 time=0.012s
+P02: operations=2,025 events=6,362 time=0.117s
+P03: operations=6,002 events=19,442 time=0.468s
+P04: operations=7,092 events=23,262 time=0.434s
+P05: operations=733 events=2,378 time=0.082s
+P06: operations=14,905 events=47,614 time=0.815s
+P07: operations=11,960 events=37,828 time=0.707s
+P08: operations=1,012 events=3,557 time=0.098s
+P09: operations=5,629 events=20,648 time=0.437s
+P10: operations=2,453 events=7,996 time=0.170s
+P11: operations=9,629 events=37,873 time=1.204s
+P12: operations=4,389 events=13,538 time=0.281s
+P13: operations=10,410 events=34,701 time=1.200s
+P14: operations=12,262 events=41,596 time=0.766s
+P15: operations=12,938 events=40,175 time=0.622s
+P16: operations=7,153 events=22,976 time=0.381s
+P17: operations=254 events=838 time=0.028s
+P18: operations=2,670 events=11,093 time=0.262s
+P19: operations=30,073 events=97,580 time=1.741s
+P20: operations=8,729 events=27,706 time=0.489s
+B01: operations=15,218 events=51,966 time=0.948s
+B02: operations=6,071 events=19,804 time=0.383s
+B03: operations=21,522 events=72,622 time=1.325s
+B04: operations=10,668 events=85,736 time=1.801s
+B05: operations=7,877 events=31,365 time=0.834s
+B06: operations=13,368 events=61,417 time=1.309s
+B07: operations=3,209 events=10,395 time=0.207s
+B08: operations=22,669 events=99,081 time=1.911s
+B09: operations=172,725 events=554,538 time=7.782s
+B10: operations=147 events=518 time=0.023s
+B11: operations=9,079 events=29,508 time=0.459s
+B12: operations=22,183 events=72,733 time=1.106s
+B13: operations=22,362 events=68,563 time=0.901s
+B14: operations=497 events=1,598 time=0.039s
+B15: operations=11,674 events=50,093 time=1.036s
+B16: operations=5,527 events=18,813 time=0.353s
+
+=== BEHAVIOR: PARALLEL ===
+P01: operations=103 events=326 time=0.020s
+P02: operations=2,025 events=6,362 time=0.222s
+P03: operations=6,002 events=19,442 time=0.709s
+P04: operations=7,092 events=23,262 time=0.795s
+P05: operations=733 events=2,378 time=0.113s
+P06: operations=14,905 events=47,614 time=1.752s
+P07: operations=11,960 events=37,828 time=1.507s
+P08: operations=1,012 events=3,557 time=0.149s
+P09: operations=5,629 events=20,648 time=1.005s
+P10: operations=2,453 events=7,996 time=0.355s
+P11: operations=9,629 events=37,873 time=2.207s
+P12: operations=4,389 events=13,538 time=0.399s
+P13: operations=10,410 events=34,701 time=1.191s
+P14: operations=12,262 events=41,596 time=1.434s
+P15: operations=12,938 events=40,175 time=1.239s
+P16: operations=7,153 events=22,976 time=0.709s
+P17: operations=254 events=838 time=0.037s
+P18: operations=2,670 events=11,093 time=0.464s
+P19: operations=30,073 events=97,580 time=3.062s
+P20: operations=8,729 events=27,706 time=0.968s
+B01: operations=15,218 events=51,966 time=1.692s
+B02: operations=6,071 events=19,804 time=0.625s
+B03: operations=21,522 events=72,622 time=2.353s
+B04: operations=10,668 events=85,736 time=3.365s
+B05: operations=7,877 events=31,365 time=1.615s
+B06: operations=13,368 events=61,417 time=2.403s
+B07: operations=3,209 events=10,395 time=0.342s
+B08: operations=22,669 events=99,081 time=4.603s
+B09: operations=172,725 events=554,538 time=11.737s
+B10: operations=147 events=518 time=0.027s
+B11: operations=9,079 events=29,508 time=0.872s
+B12: operations=22,183 events=72,733 time=2.436s
+B13: operations=22,362 events=68,563 time=2.069s
+B14: operations=497 events=1,598 time=0.055s
+B15: operations=11,674 events=50,093 time=2.442s
+B16: operations=5,527 events=18,813 time=1.057s
+Serial: 30.737s
+Parallel: 19.094s
+Speedup: 1.610x
+Parallel equivalence: PASS
+
+=== E00: SERIAL ===
+P01: operations=103 events=326 time=0.019s
+P02: operations=2,025 events=6,362 time=0.235s
+P03: operations=6,002 events=19,442 time=0.716s
+P04: operations=7,092 events=23,262 time=0.978s
+P05: operations=733 events=2,378 time=0.115s
+P06: operations=14,905 events=47,614 time=1.711s
+P07: operations=11,960 events=37,828 time=1.179s
+P08: operations=1,012 events=3,557 time=0.129s
+P09: operations=5,629 events=20,648 time=0.720s
+P10: operations=2,453 events=7,996 time=0.359s
+P11: operations=9,629 events=37,873 time=1.484s
+P12: operations=4,389 events=13,538 time=0.547s
+P13: operations=10,410 events=34,701 time=1.117s
+P14: operations=12,262 events=41,596 time=1.236s
+P15: operations=12,938 events=40,175 time=1.157s
+P16: operations=7,153 events=22,976 time=0.675s
+P17: operations=254 events=838 time=0.043s
+P18: operations=2,670 events=11,093 time=0.363s
+P19: operations=30,073 events=97,580 time=3.085s
+P20: operations=8,729 events=27,706 time=0.863s
+B01: operations=15,218 events=51,966 time=1.543s
+B02: operations=6,071 events=19,804 time=0.645s
+B03: operations=21,522 events=72,622 time=2.261s
+B04: operations=10,668 events=85,736 time=2.215s
+B05: operations=7,877 events=31,365 time=1.319s
+B06: operations=13,368 events=61,417 time=1.895s
+B07: operations=3,209 events=10,395 time=0.337s
+B08: operations=22,669 events=99,081 time=3.218s
+B09: operations=172,725 events=554,538 time=15.767s
+B10: operations=147 events=518 time=0.022s
+B11: operations=9,079 events=29,508 time=0.847s
+B12: operations=22,183 events=72,733 time=2.176s
+B13: operations=22,362 events=68,563 time=2.709s
+B14: operations=497 events=1,598 time=0.067s
+B15: operations=11,674 events=50,093 time=1.631s
+B16: operations=5,527 events=18,813 time=0.587s
+
+=== E00: PARALLEL ===
+P01: operations=103 events=326 time=0.027s
+P02: operations=2,025 events=6,362 time=0.398s
+P03: operations=6,002 events=19,442 time=1.198s
+P04: operations=7,092 events=23,262 time=1.379s
+P05: operations=733 events=2,378 time=0.179s
+P06: operations=14,905 events=47,614 time=2.959s
+P07: operations=11,960 events=37,828 time=2.556s
+P08: operations=1,012 events=3,557 time=0.253s
+P09: operations=5,629 events=20,648 time=1.503s
+P10: operations=2,453 events=7,996 time=0.502s
+P11: operations=9,629 events=37,873 time=3.021s
+P12: operations=4,389 events=13,538 time=1.115s
+P13: operations=10,410 events=34,701 time=2.099s
+P14: operations=12,262 events=41,596 time=2.522s
+P15: operations=12,938 events=40,175 time=2.207s
+P16: operations=7,153 events=22,976 time=1.294s
+P17: operations=254 events=838 time=0.069s
+P18: operations=2,670 events=11,093 time=0.667s
+P19: operations=30,073 events=97,580 time=6.203s
+P20: operations=8,729 events=27,706 time=1.765s
+B01: operations=15,218 events=51,966 time=2.969s
+B02: operations=6,071 events=19,804 time=1.252s
+B03: operations=21,522 events=72,622 time=4.518s
+B04: operations=10,668 events=85,736 time=4.609s
+B05: operations=7,877 events=31,365 time=2.441s
+B06: operations=13,368 events=61,417 time=3.731s
+B07: operations=3,209 events=10,395 time=0.688s
+B08: operations=22,669 events=99,081 time=5.953s
+B09: operations=172,725 events=554,538 time=19.842s
+B10: operations=147 events=518 time=0.029s
+B11: operations=9,079 events=29,508 time=1.643s
+B12: operations=22,183 events=72,733 time=4.230s
+B13: operations=22,362 events=68,563 time=5.167s
+B14: operations=497 events=1,598 time=0.115s
+B15: operations=11,674 events=50,093 time=2.690s
+B16: operations=5,527 events=18,813 time=1.133s
+Serial: 53.974s
+Parallel: 32.257s
+Speedup: 1.673x
+Parallel equivalence: PASS
+
+=== E08: SERIAL ===
+P01: operations=103 events=326 time=0.019s
+P02: operations=2,025 events=6,362 time=0.264s
+P03: operations=6,002 events=19,442 time=0.664s
+P04: operations=7,092 events=23,262 time=0.832s
+P05: operations=733 events=2,378 time=0.091s
+P06: operations=14,905 events=47,614 time=1.613s
+P07: operations=11,960 events=37,828 time=1.274s
+P08: operations=1,012 events=3,557 time=0.135s
+P09: operations=5,629 events=20,648 time=0.755s
+P10: operations=2,453 events=7,996 time=0.371s
+P11: operations=9,629 events=37,873 time=1.591s
+P12: operations=4,389 events=13,538 time=0.655s
+P13: operations=10,410 events=34,701 time=1.143s
+P14: operations=12,262 events=41,596 time=1.373s
+P15: operations=12,938 events=40,175 time=1.323s
+P16: operations=7,153 events=22,976 time=0.749s
+P17: operations=254 events=838 time=0.044s
+P18: operations=2,670 events=11,093 time=0.345s
+P19: operations=30,073 events=97,580 time=3.260s
+P20: operations=8,729 events=27,706 time=0.932s
+B01: operations=15,218 events=51,966 time=1.625s
+B02: operations=6,071 events=19,804 time=0.686s
+B03: operations=21,522 events=72,622 time=2.573s
+B04: operations=10,668 events=85,736 time=2.498s
+B05: operations=7,877 events=31,365 time=1.456s
+B06: operations=13,368 events=61,417 time=2.300s
+B07: operations=3,209 events=10,395 time=0.440s
+B08: operations=22,669 events=99,081 time=3.350s
+B09: operations=172,725 events=554,538 time=18.125s
+B10: operations=147 events=518 time=0.036s
+B11: operations=9,079 events=29,508 time=0.943s
+B12: operations=22,183 events=72,733 time=2.248s
+B13: operations=22,362 events=68,563 time=3.582s
+B14: operations=497 events=1,598 time=0.070s
+B15: operations=11,674 events=50,093 time=1.804s
+B16: operations=5,527 events=18,813 time=0.713s
+
+=== E08: PARALLEL ===
+P01: operations=103 events=326 time=0.033s
+P02: operations=2,025 events=6,362 time=0.469s
+P03: operations=6,002 events=19,442 time=1.348s
+P04: operations=7,092 events=23,262 time=1.541s
+P05: operations=733 events=2,378 time=0.164s
+P06: operations=14,905 events=47,614 time=3.042s
+P07: operations=11,960 events=37,828 time=2.616s
+P08: operations=1,012 events=3,557 time=0.265s
+P09: operations=5,629 events=20,648 time=1.443s
+P10: operations=2,453 events=7,996 time=0.573s
+P11: operations=9,629 events=37,873 time=2.919s
+P12: operations=4,389 events=13,538 time=1.199s
+P13: operations=10,410 events=34,701 time=2.221s
+P14: operations=12,262 events=41,596 time=2.426s
+P15: operations=12,938 events=40,175 time=2.524s
+P16: operations=7,153 events=22,976 time=1.566s
+P17: operations=254 events=838 time=0.076s
+P18: operations=2,670 events=11,093 time=0.746s
+P19: operations=30,073 events=97,580 time=6.091s
+P20: operations=8,729 events=27,706 time=1.873s
+B01: operations=15,218 events=51,966 time=2.994s
+B02: operations=6,071 events=19,804 time=1.388s
+B03: operations=21,522 events=72,622 time=4.599s
+B04: operations=10,668 events=85,736 time=4.656s
+B05: operations=7,877 events=31,365 time=2.492s
+B06: operations=13,368 events=61,417 time=3.872s
+B07: operations=3,209 events=10,395 time=0.758s
+B08: operations=22,669 events=99,081 time=6.237s
+B09: operations=172,725 events=554,538 time=20.546s
+B10: operations=147 events=518 time=0.043s
+B11: operations=9,079 events=29,508 time=1.741s
+B12: operations=22,183 events=72,733 time=4.384s
+B13: operations=22,362 events=68,563 time=5.577s
+B14: operations=497 events=1,598 time=0.103s
+B15: operations=11,674 events=50,093 time=2.800s
+B16: operations=5,527 events=18,813 time=1.129s
+Serial: 59.886s
+Parallel: 33.525s
+Speedup: 1.786x
+Parallel equivalence: PASS
+
+=== CROSS-MODE VALIDATION ===
+Cross-mode behavior: IDENTICAL
+Cross-mode context: IDENTICAL
+Cross-mode gameplay rewards: IDENTICAL
+Cross-mode cooldown state: IDENTICAL
+E00 false positives: 0
+E08 observed violations: 117,558
+Asset audit independence: PASS
+
+=== FINAL SUMMARY ===
+BEHAVIOR: serial=30.737s parallel=19.094s speedup=1.610x
+E00: serial=53.974s parallel=32.257s speedup=1.673x
+E08: serial=59.886s parallel=33.525s speedup=1.786x
+Unique workload operations: 495,217
+All six runs operations: 2,971,302
+Unique workload requests: 735,805
+All six runs requests: 4,414,830
+Unique workload events: 1,726,239
+All six runs events: 10,357,434
+Elapsed: 229.478s
+ALL EQUIVALENCE CHECKS PASSED
+========== V3 FINAL REGRESSION ==========
+========== V3 FINAL INTEGRATION ==========
+36モデル / 2乱数条件 / 7日間
+Seed 127: E00
+Seed 939: E08
+
+========== SEED 127 / E00 ==========
+[PASS] P01 | requests=122 events=344 verified=108 faults=0 peak/day=73
+[PASS] P02 | requests=763 events=2,099 verified=658 faults=0 peak/day=441
+[PASS] P03 | requests=2,992 events=8,384 verified=2,679 faults=0 peak/day=1,721
+[PASS] P04 | requests=4,606 events=12,700 verified=4,036 faults=0 peak/day=2,608
+[PASS] P05 | requests=547 events=1,509 verified=476 faults=0 peak/day=374
+[PASS] P06 | requests=4,293 events=11,965 verified=3,830 faults=0 peak/day=2,447
+[PASS] P07 | requests=1,272 events=3,576 verified=1,143 faults=0 peak/day=645
+[PASS] P08 | requests=911 events=2,301 verified=669 faults=0 peak/day=500
+[PASS] P09 | requests=1,502 events=3,558 verified=983 faults=0 peak/day=746
+[PASS] P10 | requests=240 events=658 verified=202 faults=0 peak/day=136
+[PASS] P11 | requests=2,789 events=5,803 verified=1,464 faults=0 peak/day=1,236
+[PASS] P12 | requests=1,370 events=3,964 verified=1,289 faults=0 peak/day=842
+[PASS] P13 | requests=8,571 events=23,793 verified=7,587 faults=0 peak/day=4,901
+[PASS] P14 | requests=3,253 events=8,873 verified=2,805 faults=0 peak/day=1,826
+[PASS] P15 | requests=2,419 events=7,063 verified=2,322 faults=0 peak/day=1,443
+[PASS] P16 | requests=2,408 events=7,028 verified=2,310 faults=0 peak/day=1,434
+[PASS] P17 | requests=125 events=357 verified=115 faults=0 peak/day=61
+[PASS] P18 | requests=1,204 events=2,594 verified=650 faults=0 peak/day=566
+[PASS] P19 | requests=18,122 events=49,282 verified=15,486 faults=0 peak/day=10,140
+[PASS] P20 | requests=855 events=2,447 verified=792 faults=0 peak/day=485
+[PASS] B01 | requests=1,797 events=5,129 verified=1,666 faults=0 peak/day=1,052
+[PASS] B02 | requests=1,704 events=4,768 verified=1,525 faults=0 peak/day=966
+[PASS] B03 | requests=8,304 events=23,076 verified=7,360 faults=0 peak/day=4,756
+[PASS] B04 | requests=2,858 events=4,278 verified=674 faults=0 peak/day=940
+[PASS] B05 | requests=8,569 events=17,593 verified=4,350 faults=0 peak/day=3,696
+[PASS] B06 | requests=4,776 events=9,696 verified=2,263 faults=0 peak/day=2,113
+[PASS] 同一観測・特徴量 P02/B07
+[PASS] B07 | requests=763 events=2,099 verified=658 faults=0 peak/day=441
+[PASS] B08 | requests=10,383 events=22,907 verified=6,022 faults=0 peak/day=4,747
+[PASS] B09 | requests=39,203 events=109,415 verified=35,106 faults=0 peak/day=22,381
+[PASS] B10 | requests=105 events=311 verified=103 faults=0 peak/day=57
+[PASS] B11 | requests=1,800 events=5,136 verified=1,668 faults=0 peak/day=1,055
+[PASS] B12 | requests=1,791 events=5,113 verified=1,661 faults=0 peak/day=1,049
+[PASS] B13 | requests=5,990 events=17,886 verified=5,948 faults=0 peak/day=3,621
+[PASS] B14 | requests=81 events=241 verified=79 faults=0 peak/day=48
+[PASS] B15 | requests=8,901 events=18,671 verified=4,384 faults=0 peak/day=3,975
+[PASS] 同一観測・特徴量 P14/B16
+[PASS] B16 | requests=3,253 events=8,873 verified=2,805 faults=0 peak/day=1,826
+
+========== SEED 939 / E08 ==========
+[PASS] P01 | requests=882 events=2,360 verified=714 faults=161 peak/day=491
+[PASS] P02 | requests=5,315 events=14,333 verified=4,471 faults=1,111 peak/day=2,973
+[PASS] P03 | requests=16,084 events=44,144 verified=13,951 faults=3,421 peak/day=9,193
+[PASS] P04 | requests=25,083 events=67,841 verified=21,356 faults=5,322 peak/day=14,033
+[PASS] P05 | requests=9,556 events=25,334 verified=7,826 faults=1,860 peak/day=6,097
+[PASS] P06 | requests=27,679 events=75,517 verified=23,902 faults=5,871 peak/day=19,434
+[PASS] P07 | requests=22,976 events=63,114 verified=19,960 faults=4,996 peak/day=12,924
+[PASS] P08 | requests=8,359 events=20,275 verified=5,804 faults=1,451 peak/day=4,276
+[PASS] P09 | requests=18,147 events=41,027 verified=11,078 faults=2,714 peak/day=8,492
+[PASS] P10 | requests=5,439 events=14,451 verified=4,327 faults=1,032 peak/day=2,956
+[PASS] P11 | requests=25,376 events=52,388 verified=13,193 faults=3,153 peak/day=10,748
+[PASS] P12 | requests=21,728 events=62,070 verified=20,114 faults=5,155 peak/day=12,739
+[PASS] P13 | requests=27,188 events=73,714 verified=23,197 faults=5,707 peak/day=14,618
+[PASS] P14 | requests=24,923 events=66,507 verified=20,775 faults=4,951 peak/day=17,262
+[PASS] P15 | requests=13,477 events=38,615 verified=12,569 faults=2,871 peak/day=7,976
+[PASS] P16 | requests=13,325 events=38,173 verified=12,424 faults=3,704 peak/day=7,887
+[PASS] P17 | requests=2,057 events=5,549 verified=1,745 faults=424 peak/day=1,162
+[PASS] P18 | requests=11,249 events=23,165 verified=5,804 faults=1,451 peak/day=4,901
+[PASS] P19 | requests=48,265 events=131,223 verified=41,251 faults=10,358 peak/day=27,013
+[PASS] P20 | requests=10,311 events=28,611 verified=9,140 faults=2,233 peak/day=5,883
+[PASS] B01 | requests=26,388 events=72,860 verified=23,236 faults=5,474 peak/day=13,347
+[PASS] B02 | requests=26,553 events=72,379 verified=22,848 faults=5,707 peak/day=13,304
+[PASS] B03 | requests=28,941 events=78,797 verified=24,856 faults=6,072 peak/day=14,346
+[PASS] B04 | requests=56,783 events=84,349 verified=13,568 faults=3,356 peak/day=17,463
+[PASS] B05 | requests=64,271 events=129,581 verified=31,848 faults=7,495 peak/day=23,813
+[PASS] B06 | requests=56,611 events=104,587 verified=23,061 faults=5,674 peak/day=21,329
+[PASS] 同一観測・特徴量 P02/B07
+[PASS] B07 | requests=5,315 events=14,333 verified=4,471 faults=1,111 peak/day=2,973
+[PASS] B08 | requests=51,055 events=101,597 verified=25,107 faults=6,271 peak/day=23,340
+[PASS] B09 | requests=537,298 events=1,505,186 verified=483,944 faults=113,044 peak/day=280,642
+[PASS] B10 | requests=1,827 events=5,009 verified=1,591 faults=367 peak/day=1,032
+[PASS] B11 | requests=26,417 events=72,941 verified=23,262 faults=5,330 peak/day=13,363
+[PASS] B12 | requests=26,100 events=72,064 verified=22,982 faults=6,943 peak/day=13,200
+[PASS] B13 | requests=112,538 events=328,570 verified=108,016 faults=27,814 peak/day=60,307
+[PASS] B14 | requests=1,295 events=3,639 verified=1,165 faults=286 peak/day=763
+[PASS] B15 | requests=38,544 events=77,572 verified=18,752 faults=4,459 peak/day=16,729
+[PASS] 同一観測・特徴量 P14/B16
+[PASS] B16 | requests=24,923 events=66,507 verified=20,775 faults=4,951 peak/day=17,262
+
+========== AUDIT INDEPENDENCE ==========
+[PASS] 資産監査による通常行動への影響なし
+[PASS] 乱数再現性
+
+========== FULL 24H STRESS ==========
+[PASS] 24時間デバッグ探索 | events=862,126 requests=368,386 verified=246,870 truncation=0
+[PASS] 完全非活動日
+
+========== V3 FINAL SUMMARY ==========
+行動モデル: 36
+仮想プレイヤー: 72
+観測日数: 504
+正常操作数: 1,255,476
+総通信数: 1,580,920
+総イベント数: 4,091,872
+独立要求数: 122,094
+釣り通信数: 202,119
+資産監査操作数: 1,248,959
+資産異常注入/検知: 272,300/272,300
+資産異常誤検知/見逃し: 0/0
+1日最大イベント数: 280,642
+打ち切り日数: 0
+追加24時間イベント数: 862,126
+処理時間: 172.06秒
+ALL CHECKS PASSED
+========== GIT DIFF CHECK ==========
+========== GIT STATUS ==========
+?? simulations/anti_bot/check_a9_features.py
+?? simulations/anti_bot/check_detector_a9_01.py
+?? simulations/anti_bot/check_detector_base_a9.py
+?? simulations/anti_bot/check_parallel_equivalence_v3.py
+?? simulations/anti_bot/check_parallel_v3.py
+?? simulations/anti_bot/check_performance_modes_v3.py
+?? simulations/anti_bot/detector_a9_01.py
+?? simulations/anti_bot/detector_base_a9.py
+?? simulations/anti_bot/features_a9.py
+?? simulations/anti_bot/parallel_v3.py
+========== ALL REGRESSION CHECKS PASSED ==========

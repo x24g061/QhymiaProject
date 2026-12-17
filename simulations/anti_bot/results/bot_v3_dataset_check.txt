@@ -1,0 +1,83 @@
+V3 DATASET GENERATION CHECK
+
+=== CONTROLLED INTERRUPTION ===
+Database: /tmp/tmphee6zgow/resumed.sqlite3
+Total players: 36
+Already completed: 0
+Workers: 4
+Pending limit: 8
+10/36 (27.78%) speed=15.40/s ETA=00:00:01
+CONTROLLED STOP
+DATASET PAUSED: 10/36
+[PASS] Saved exactly 10 players
+
+=== RESUME ===
+Database: /tmp/tmphee6zgow/resumed.sqlite3
+Total players: 36
+Already completed: 10
+Workers: 4
+Pending limit: 8
+20/36 (55.56%) speed=14.21/s ETA=00:00:01
+30/36 (83.33%) speed=14.16/s ETA=00:00:00
+36/36 (100.00%) speed=7.82/s ETA=00:00:00
+DATASET COMPLETE
+[PASS] Saved records unchanged
+[PASS] No duplicate records
+
+=== SERIAL REFERENCE ===
+Database: /tmp/tmphee6zgow/reference.sqlite3
+Total players: 36
+Already completed: 0
+Workers: 1
+Pending limit: 1
+10/36 (27.78%) speed=18.13/s ETA=00:00:01
+20/36 (55.56%) speed=15.03/s ETA=00:00:01
+30/36 (83.33%) speed=7.63/s ETA=00:00:00
+36/36 (100.00%) speed=7.14/s ETA=00:00:00
+DATASET COMPLETE
+[PASS] Resume equals serial run
+
+=== SCHEMA VALIDATION ===
+[PASS] Feature and label separation
+[PASS] Model balance
+
+=== CONFIGURATION PROTECTION ===
+[PASS] Rejected changed days
+[PASS] Rejected changed seed
+[PASS] Rejected changed split
+[PASS] Rejected changed players_per_model
+[PASS] Rejected changed source_fingerprint
+
+=== SPLIT SEED CHECK ===
+[PASS] Independent split seeds
+
+=== COMPLETED DATASET CHECK ===
+Database: /tmp/tmphee6zgow/resumed.sqlite3
+Total players: 36
+Already completed: 36
+Workers: 4
+Pending limit: 8
+DATASET ALREADY COMPLETE
+[PASS] Completed dataset unchanged
+
+=== FINAL SUMMARY ===
+Players: 36
+Normal: 20
+Bots: 16
+Behavior features: 57
+Context features: 32
+Resume consistency: PASS
+Database integrity: PASS
+ALL CHECKS PASSED
+?? simulations/anti_bot/check_a9_features.py
+?? simulations/anti_bot/check_dataset_v3.py
+?? simulations/anti_bot/check_detector_a9_01.py
+?? simulations/anti_bot/check_detector_base_a9.py
+?? simulations/anti_bot/check_parallel_equivalence_v3.py
+?? simulations/anti_bot/check_parallel_v3.py
+?? simulations/anti_bot/check_performance_modes_v3.py
+?? simulations/anti_bot/dataset_v3.py
+?? simulations/anti_bot/detector_a9_01.py
+?? simulations/anti_bot/detector_base_a9.py
+?? simulations/anti_bot/features_a9.py
+?? simulations/anti_bot/parallel_v3.py

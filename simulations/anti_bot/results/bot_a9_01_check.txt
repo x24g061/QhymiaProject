@@ -1,0 +1,71 @@
+========== COMPILE CHECK ==========
+========== A9-01 RULE TEST ==========
+[PASS] normal observation
+[PASS] t03_exploration_cv=0.01: score=25
+[PASS] t03_exploration_cv=0.03: score=18
+[PASS] t03_exploration_cv=0.08: score=10
+[PASS] independent_cooldown_rejections_fraction=0.5: score=25
+[PASS] independent_cooldown_rejections_fraction=0.2: score=18
+[PASS] independent_cooldown_rejections_fraction=0.05: score=8
+[PASS] independent_max_burst_size=5: score=10
+[PASS] independent_max_requests_per_second=5: score=10
+[PASS] occupied_hour_fraction=0.9: score=15
+[PASS] occupied_hour_fraction=0.75: score=10
+[PASS] occupied_hour_fraction=0.6: score=5
+[PASS] J04=0.9: score=8
+[PASS] J09=0.01: score=7
+[PASS] maximum score
+[PASS] evidence sum
+[PASS] missing observations
+[PASS] small timing sample excluded
+[PASS] small fishing sample excluded
+[PASS] network and debug alone do not add points
+[PASS] asset anomaly remains independent
+[PASS] invalid feature rejected: -1
+[PASS] invalid feature rejected: nan
+[PASS] invalid feature rejected: inf
+[PASS] invalid feature rejected: True
+
+========== ALL 36 BEHAVIOR MODELS ==========
+[PASS] P01 | score=0.0 | status=normal
+[PASS] P02 | score=0.0 | status=normal
+[PASS] P03 | score=18.0 | status=normal
+[PASS] P04 | score=13.0 | status=normal
+[PASS] P05 | score=18.0 | status=normal
+[PASS] P06 | score=13.0 | status=normal
+[PASS] P07 | score=0.0 | status=normal
+[PASS] P08 | score=8.0 | status=normal
+[PASS] P09 | score=13.0 | status=normal
+[PASS] P10 | score=18.0 | status=normal
+[PASS] P11 | score=0.0 | status=normal
+[PASS] P12 | score=0.0 | status=normal
+[PASS] P13 | score=13.0 | status=normal
+[PASS] P14 | score=13.0 | status=normal
+[PASS] P15 | score=18.0 | status=normal
+[PASS] P16 | score=18.0 | status=normal
+[PASS] P17 | score=13.0 | status=normal
+[PASS] P18 | score=28.0 | status=normal
+[PASS] P19 | score=5.0 | status=normal
+[PASS] P20 | score=18.0 | status=normal
+[PASS] B01 | score=13.0 | status=normal
+[PASS] B02 | score=13.0 | status=normal
+[PASS] B03 | score=13.0 | status=normal
+[PASS] B04 | score=40.0 | status=normal
+[PASS] B05 | score=0.0 | status=normal
+[PASS] B06 | score=40.0 | status=normal
+[PASS] B07 | score=0.0 | status=normal
+[PASS] B08 | score=33.0 | status=normal
+[PASS] B09 | score=10.0 | status=normal
+[PASS] B10 | score=13.0 | status=normal
+[PASS] B11 | score=13.0 | status=normal
+[PASS] B12 | score=13.0 | status=normal
+[PASS] B13 | score=0.0 | status=normal
+[PASS] B14 | score=18.0 | status=normal
+[PASS] B15 | score=28.0 | status=normal
+[PASS] B16 | score=13.0 | status=normal
+[PASS] identical P02/B07
+[PASS] identical P14/B16
+
+========== SUMMARY ==========
+Passed conditions: 63
+ALL CHECKS PASSED

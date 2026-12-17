@@ -1,0 +1,941 @@
+========== ENVIRONMENT ==========
+feature/anti-bot-system
+caaa65f feat: complete anti-bot V3 simulation and verification
+?? bot_a6_check.txt
+?? bot_a7_check.txt
+?? bot_a8_check.txt
+?? bot_a9_01_check.txt
+?? bot_a9_detector_base_check.txt
+?? bot_a9_features_check.txt
+?? bot_algorithm_review.txt
+?? bot_asset_boundaries_v3_check.txt
+?? bot_asset_fault_models_v3_check.txt
+?? bot_asset_features_v3_check.txt
+?? bot_asset_game_integration_v3_check.txt
+?? bot_asset_game_integration_v3_review.txt
+?? bot_asset_integrity_v3_check.txt
+?? bot_asset_ledger_v3_check.txt
+?? bot_cooldown_v3_check.txt
+?? bot_cooldown_v3_review.txt
+?? bot_cross_day_v3_check.txt
+?? bot_event_capacity_check.txt
+?? bot_event_engine_v3_check.txt
+?? bot_final_v3_check.txt
+?? bot_fishing_event_v3_check.txt
+?? bot_fishing_events_v3_check.txt
+?? bot_fishing_features_v3_check.txt
+?? bot_fishing_full_integration_v3_check.txt
+?? bot_fishing_identity_v3_check.txt
+?? bot_fishing_integration_v3_review.txt
+?? bot_fishing_judgment_v3_check.txt
+?? bot_fishing_models_v3_check.txt
+?? bot_fishing_network_v3_check.txt
+?? bot_fishing_network_v3_review.txt
+?? bot_fishing_queue_v3_check.txt
+?? bot_fishing_queue_v3_review.txt
+?? bot_fishing_statistics_v3_check.txt
+?? bot_independent_full_v3_check.txt
+?? bot_independent_integration_v3_check.txt
+?? bot_independent_integration_v3_review.txt
+?? bot_independent_judgment_v3_check.txt
+?? bot_independent_judgment_v3_review.txt
+?? bot_independent_models_v3_check.txt
+?? bot_independent_request_v3_review.txt
+?? bot_independent_requests_v3_check.txt
+?? bot_independent_statistics_v3_check.txt
+?? bot_integrity_integration_v3_review.txt
+?? bot_integrity_v3_check.txt
+?? bot_models_v3_check.txt
+?? bot_network_cross_day_v3_check.txt
+?? bot_network_cross_day_v3_review.txt
+?? bot_network_delay_v3_check.txt
+?? bot_network_final_boundary_check.txt
+?? bot_network_final_integration_check.txt
+?? bot_network_judgment_v3_check.txt
+?? bot_network_judgment_v3_review.txt
+?? bot_network_queue_v3_check.txt
+?? bot_network_timing_v3_review.txt
+?? bot_network_v3_check.txt
+?? bot_observation_audit.txt
+?? bot_observation_detail.txt
+?? bot_observation_v3_check.txt
+?? bot_outcome_v3_check.txt
+?? bot_player_models_v3_check.txt
+?? bot_safe_streaming_v3_check.txt
+?? bot_session_v3_check.txt
+?? bot_simulator_v2_check.txt
+?? bot_simulator_v3_check.txt
+?? bot_streaming_v3_check.txt
+?? bot_timing_v3_check.txt
+?? bot_timing_v3_review.txt
+?? bot_v3_design_base.txt
+?? bot_v3_performance_baseline.txt
+?? qhymia_asset_boundaries_v3.sh
+?? qhymia_asset_features_v3.sh
+?? qhymia_asset_integration_v3.sh
+?? simulations/anti_bot/check_a9_features.py
+?? simulations/anti_bot/check_detector_a9_01.py
+?? simulations/anti_bot/check_detector_base_a9.py
+?? simulations/anti_bot/detector_a9_01.py
+?? simulations/anti_bot/detector_base_a9.py
+?? simulations/anti_bot/features_a9.py
+Python 3.12.3
+========== CPU ==========
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz
+CPU family:                              6
+Model:                                   140
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                4838.42
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves vnmi avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid movdiri movdir64b fsrm avx512_vp2intersect md_clear ibt flush_l1d arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               192 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                5 MiB (4 instances)
+L3 cache:                                8 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+========== MEMORY ==========
+               total        used        free      shared  buff/cache   available
+Mem:           3.7Gi       1.7Gi       870Mi        17Mi       1.4Gi       2.1Gi
+Swap:          1.0Gi          0B       1.0Gi
+========== BASELINE ==========
+========== A9 FEATURES INITIAL CHECK ==========
+[PASS] 空データ処理
+[PASS] P01 | ライトユーザー | requests=103
+[PASS] P02 | 一般ユーザー | requests=109
+[PASS] P03 | ヘビーユーザー | requests=104
+[PASS] P04 | 高頻度プレイヤー | requests=99
+[PASS] P05 | 初心者 | requests=198
+[PASS] P06 | 高速周回プレイヤー | requests=180
+[PASS] P07 | デバッグ利用者 | requests=494
+[PASS] P08 | 通信不安定ユーザー | requests=134
+[PASS] P09 | 複数タブ利用者 | requests=171
+[PASS] P10 | ながらプレイ | requests=98
+[PASS] P11 | 釣り専門プレイヤー | requests=396
+[PASS] P12 | フリマ専門プレイヤー | requests=482
+[PASS] P13 | 超長時間プレイヤー | requests=99
+[PASS] P14 | 超高速周回型 | requests=194
+[PASS] P15 | 探索専門型 | requests=83
+[PASS] P16 | 闘技場専門型 | requests=83
+[PASS] P17 | 短時間集中型 | requests=99
+[PASS] P18 | 通信障害・複数タブ型 | requests=174
+[PASS] P19 | 長時間デバッグ型 | requests=509
+[PASS] P20 | 低ばらつき型 | requests=94
+[PASS] B01 | 単純マクロ型 | requests=94
+[PASS] B02 | 不規則操作型 | requests=95
+[PASS] B03 | 長時間稼働型 | requests=100
+[PASS] B04 | 大量通信型 | requests=525
+[PASS] B05 | 釣り自動化型 | requests=518
+[PASS] B06 | 複数操作型 | requests=323
+[PASS] B07 | 人間模倣型 | requests=109
+[PASS] B08 | 複合型 | requests=291
+[PASS] B09 | デバッグ状態のBOT | requests=3,647
+[PASS] B10 | 短時間稼働型 | requests=94
+[PASS] B11 | 探索自動化型 | requests=94
+[PASS] B12 | 闘技場自動化型 | requests=94
+[PASS] B13 | フリマ自動化型 | requests=695
+[PASS] B14 | 低頻度自動化型 | requests=69
+[PASS] B15 | 通信異常複合型 | requests=219
+[PASS] B16 | 高速周回模倣型 | requests=194
+[PASS] 人間模倣モデル比較
+[PASS] 資産監査と行動特徴量の分離
+[PASS] 正解ラベル・内部予定時間の排除
+[PASS] 欠損データ処理
+[PASS] 不正な観測期間の拒否
+
+========== SUMMARY ==========
+行動特徴量: 57
+文脈情報: 32
+独立資産監査項目: 58
+総項目数: 147
+ALL CHECKS PASSED
+
+real	0m1.588s
+user	0m1.437s
+sys	0m0.155s
+========== PROFILE ==========
+========== A9 FEATURES INITIAL CHECK ==========
+[PASS] 空データ処理
+[PASS] P01 | ライトユーザー | requests=103
+[PASS] P02 | 一般ユーザー | requests=109
+[PASS] P03 | ヘビーユーザー | requests=104
+[PASS] P04 | 高頻度プレイヤー | requests=99
+[PASS] P05 | 初心者 | requests=198
+[PASS] P06 | 高速周回プレイヤー | requests=180
+[PASS] P07 | デバッグ利用者 | requests=494
+[PASS] P08 | 通信不安定ユーザー | requests=134
+[PASS] P09 | 複数タブ利用者 | requests=171
+[PASS] P10 | ながらプレイ | requests=98
+[PASS] P11 | 釣り専門プレイヤー | requests=396
+[PASS] P12 | フリマ専門プレイヤー | requests=482
+[PASS] P13 | 超長時間プレイヤー | requests=99
+[PASS] P14 | 超高速周回型 | requests=194
+[PASS] P15 | 探索専門型 | requests=83
+[PASS] P16 | 闘技場専門型 | requests=83
+[PASS] P17 | 短時間集中型 | requests=99
+[PASS] P18 | 通信障害・複数タブ型 | requests=174
+[PASS] P19 | 長時間デバッグ型 | requests=509
+[PASS] P20 | 低ばらつき型 | requests=94
+[PASS] B01 | 単純マクロ型 | requests=94
+[PASS] B02 | 不規則操作型 | requests=95
+[PASS] B03 | 長時間稼働型 | requests=100
+[PASS] B04 | 大量通信型 | requests=525
+[PASS] B05 | 釣り自動化型 | requests=518
+[PASS] B06 | 複数操作型 | requests=323
+[PASS] B07 | 人間模倣型 | requests=109
+[PASS] B08 | 複合型 | requests=291
+[PASS] B09 | デバッグ状態のBOT | requests=3,647
+[PASS] B10 | 短時間稼働型 | requests=94
+[PASS] B11 | 探索自動化型 | requests=94
+[PASS] B12 | 闘技場自動化型 | requests=94
+[PASS] B13 | フリマ自動化型 | requests=695
+[PASS] B14 | 低頻度自動化型 | requests=69
+[PASS] B15 | 通信異常複合型 | requests=219
+[PASS] B16 | 高速周回模倣型 | requests=194
+[PASS] 人間模倣モデル比較
+[PASS] 資産監査と行動特徴量の分離
+[PASS] 正解ラベル・内部予定時間の排除
+[PASS] 欠損データ処理
+[PASS] 不正な観測期間の拒否
+
+========== SUMMARY ==========
+行動特徴量: 57
+文脈情報: 32
+独立資産監査項目: 58
+総項目数: 147
+ALL CHECKS PASSED
+
+========== SORT: cumulative ==========
+Thu Dec 17 09:17:19 2026    bot_v3_baseline.prof
+
+         3129212 function calls (3033971 primitive calls) in 2.428 seconds
+
+   Ordered by: cumulative time
+   List reduced from 708 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    330/1    0.053    0.000    2.997    2.997 {built-in method builtins.exec}
+        1    0.000    0.000    2.997    2.997 <string>:1(<module>)
+        1    0.000    0.000    2.997    2.997 <frozen runpy>:201(run_module)
+        1    0.000    0.000    2.996    2.996 <frozen runpy>:65(_run_code)
+        1    0.000    0.000    2.996    2.996 check_a9_features.py:1(<module>)
+        1    0.004    0.004    2.877    2.877 check_a9_features.py:63(main)
+       39    0.001    0.000    2.842    0.073 check_a9_features.py:16(simulate)
+       78    0.004    0.000    2.833    0.036 simulator_v3.py:121(simulate_day_v3)
+       78    0.111    0.001    2.769    0.035 event_engine_v3.py:137(generate_timeline)
+    25083    0.044    0.000    2.391    0.000 simulator_v3.py:230(consume_timeline)
+    25083    0.037    0.000    1.960    0.000 network_v3.py:256(consume)
+    27155    0.034    0.000    1.882    0.000 network_v3.py:152(emit)
+    27155    0.017    0.000    1.755    0.000 simulator_v3.py:190(consume_outcome)
+    24629    0.052    0.000    1.698    0.000 outcome_v3.py:64(consume)
+     8158    0.120    0.000    1.259    0.000 asset_integration_v3.py:76(settle)
+     7446    0.010    0.000    1.167    0.000 asset_integration_v3.py:133(consume_outcome)
+     8158    0.180    0.000    0.592    0.000 asset_integrity_v3.py:75(verify)
+    50173    0.031    0.000    0.316    0.000 network_queue_v3.py:51(drain_until)
+    15839    0.154    0.000    0.312    0.000 dataclasses.py:1533(replace)
+    27155    0.023    0.000    0.301    0.000 simulator_v3.py:149(collect)
+    28113    0.045    0.000    0.251    0.000 streaming_v3_safe.py:48(consume)
+    25083    0.013    0.000    0.236    0.000 fishing_integration_v3.py:151(advance)
+    25083    0.024    0.000    0.224    0.000 fishing_queue_v3.py:414(drain_until)
+     8158    0.076    0.000    0.193    0.000 asset_ledger_v3.py:90(apply_batch)
+     1800    0.010    0.000    0.180    0.000 fishing_queue_v3.py:274(emit)
+     8158    0.029    0.000    0.176    0.000 reward_policy_v3.py:68(actual_rewards)
+    16316    0.038    0.000    0.174    0.000 reward_policy_v3.py:15(build_mutations)
+     8158    0.025    0.000    0.173    0.000 reward_policy_v3.py:27(expected_rewards)
+    36216    0.040    0.000    0.135    0.000 reward_policy_v3.py:16(<genexpr>)
+     1800    0.006    0.000    0.126    0.000 fishing_integration_v3.py:75(receive)
+    27155    0.038    0.000    0.122    0.000 timing_v3.py:49(consume)
+    58/10    0.001    0.000    0.120    0.012 <frozen importlib._bootstrap>:1349(_find_and_load)
+    58/10    0.000    0.000    0.120    0.012 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+    58/11    0.000    0.000    0.119    0.011 <frozen importlib._bootstrap>:911(_load_unlocked)
+    49/11    0.000    0.000    0.118    0.011 <frozen importlib._bootstrap_external>:989(exec_module)
+   120/22    0.000    0.000    0.117    0.005 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+416295/326307    0.091    0.000    0.115    0.000 {built-in method builtins.hash}
+      712    0.003    0.000    0.109    0.000 asset_integration_v3.py:138(consume_fishing)
+     8158    0.037    0.000    0.092    0.000 asset_integrity_v3.py:32(register)
+    25083    0.059    0.000    0.083    0.000 streaming_v3.py:72(consume)
+       51    0.000    0.000    0.082    0.002 dataclasses.py:1257(wrap)
+       51    0.002    0.000    0.082    0.002 dataclasses.py:921(_process_class)
+    48024    0.043    0.000    0.080    0.000 timing_v3.py:28(add)
+   147094    0.043    0.000    0.077    0.000 <string>:2(__hash__)
+    48003    0.045    0.000    0.068    0.000 asset_identity_v3.py:56(__post_init__)
+    73720    0.034    0.000    0.059    0.000 {method 'get' of 'dict' objects}
+      279    0.002    0.000    0.057    0.000 dataclasses.py:449(_create_fn)
+      842    0.002    0.000    0.052    0.000 fishing_integration_v3.py:58(schedule)
+      842    0.007    0.000    0.051    0.000 fishing_queue_v3.py:173(schedule_attempt)
+   318842    0.049    0.000    0.049    0.000 {built-in method builtins.getattr}
+     8517    0.035    0.000    0.046    0.000 random.py:454(choices)
+   244237    0.035    0.000    0.045    0.000 {built-in method builtins.isinstance}
+    70106    0.043    0.000    0.043    0.000 streaming_v3.py:14(add)
+     1364    0.004    0.000    0.043    0.000 independent_judgment_v3.py:29(judge_independent_request)
+    30231    0.016    0.000    0.041    0.000 {method 'add' of 'set' objects}
+     8490    0.020    0.000    0.037    0.000 independent_requests_v3.py:31(generate)
+        1    0.000    0.000    0.035    0.035 simulator_v3.py:1(<module>)
+       51    0.001    0.000    0.032    0.001 dataclasses.py:568(_init_fn)
+    26440    0.011    0.000    0.031    0.000 __init__.py:669(update)
+        1    0.000    0.000    0.030    0.030 fishing_queue_v3.py:1(<module>)
+
+
+
+========== SORT: tottime ==========
+Thu Dec 17 09:17:19 2026    bot_v3_baseline.prof
+
+         3129212 function calls (3033971 primitive calls) in 2.428 seconds
+
+   Ordered by: internal time
+   List reduced from 708 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     8158    0.180    0.000    0.592    0.000 asset_integrity_v3.py:75(verify)
+    15839    0.154    0.000    0.312    0.000 dataclasses.py:1533(replace)
+     8158    0.120    0.000    1.259    0.000 asset_integration_v3.py:76(settle)
+       78    0.111    0.001    2.769    0.035 event_engine_v3.py:137(generate_timeline)
+416295/326307    0.091    0.000    0.115    0.000 {built-in method builtins.hash}
+     8158    0.076    0.000    0.193    0.000 asset_ledger_v3.py:90(apply_batch)
+    25083    0.059    0.000    0.083    0.000 streaming_v3.py:72(consume)
+    330/1    0.053    0.000    2.997    2.997 {built-in method builtins.exec}
+    24629    0.052    0.000    1.698    0.000 outcome_v3.py:64(consume)
+   318842    0.049    0.000    0.049    0.000 {built-in method builtins.getattr}
+    28113    0.045    0.000    0.251    0.000 streaming_v3_safe.py:48(consume)
+    48003    0.045    0.000    0.068    0.000 asset_identity_v3.py:56(__post_init__)
+    25083    0.044    0.000    2.391    0.000 simulator_v3.py:230(consume_timeline)
+    70106    0.043    0.000    0.043    0.000 streaming_v3.py:14(add)
+    48024    0.043    0.000    0.080    0.000 timing_v3.py:28(add)
+   147094    0.043    0.000    0.077    0.000 <string>:2(__hash__)
+    36216    0.040    0.000    0.135    0.000 reward_policy_v3.py:16(<genexpr>)
+    16316    0.038    0.000    0.174    0.000 reward_policy_v3.py:15(build_mutations)
+    27155    0.038    0.000    0.122    0.000 timing_v3.py:49(consume)
+     8158    0.037    0.000    0.092    0.000 asset_integrity_v3.py:32(register)
+    25083    0.037    0.000    1.960    0.000 network_v3.py:256(consume)
+     8517    0.035    0.000    0.046    0.000 random.py:454(choices)
+   244237    0.035    0.000    0.045    0.000 {built-in method builtins.isinstance}
+    27155    0.034    0.000    1.882    0.000 network_v3.py:152(emit)
+    73720    0.034    0.000    0.059    0.000 {method 'get' of 'dict' objects}
+    50173    0.031    0.000    0.316    0.000 network_queue_v3.py:51(drain_until)
+     8158    0.029    0.000    0.176    0.000 reward_policy_v3.py:68(actual_rewards)
+    17965    0.026    0.000    0.029    0.000 __init__.py:595(__init__)
+     8158    0.025    0.000    0.173    0.000 reward_policy_v3.py:27(expected_rewards)
+    27155    0.025    0.000    0.029    0.000 independent_statistics_v3.py:78(consume)
+    25083    0.024    0.000    0.224    0.000 fishing_queue_v3.py:414(drain_until)
+    27155    0.023    0.000    0.301    0.000 simulator_v3.py:149(collect)
+     8490    0.020    0.000    0.037    0.000 independent_requests_v3.py:31(generate)
+    27155    0.019    0.000    0.029    0.000 network_judgment_v3.py:93(observe)
+    41298    0.019    0.000    0.019    0.000 {built-in method builtins.max}
+   142150    0.018    0.000    0.018    0.000 {built-in method math.isfinite}
+    19973    0.018    0.000    0.022    0.000 asset_ledger_v3.py:18(__post_init__)
+    27155    0.017    0.000    1.755    0.000 simulator_v3.py:190(consume_outcome)
+    30231    0.016    0.000    0.041    0.000 {method 'add' of 'set' objects}
+    63186    0.016    0.000    0.016    0.000 {method 'random' of '_random.Random' objects}
+78144/78066    0.015    0.000    0.015    0.000 {built-in method builtins.len}
+    21197    0.015    0.000    0.022    0.000 cooldown_v3.py:31(action_cooldown_seconds)
+    69280    0.013    0.000    0.013    0.000 {method 'strip' of 'str' objects}
+    25083    0.013    0.000    0.236    0.000 fishing_integration_v3.py:151(advance)
+     8158    0.012    0.000    0.022    0.000 asset_fault_models_v3.py:125(inject_fault)
+    18108    0.011    0.000    0.016    0.000 asset_integrity_v3.py:41(<genexpr>)
+    26440    0.011    0.000    0.031    0.000 __init__.py:669(update)
+     8158    0.011    0.000    0.015    0.000 asset_identity_v3.py:18(__post_init__)
+     1800    0.010    0.000    0.180    0.000 fishing_queue_v3.py:274(emit)
+     7446    0.010    0.000    1.167    0.000 asset_integration_v3.py:133(consume_outcome)
+      682    0.010    0.000    0.010    0.000 {built-in method builtins.repr}
+    19973    0.009    0.000    0.011    0.000 asset_identity_v3.py:39(__post_init__)
+     8158    0.009    0.000    0.009    0.000 {method 'update' of 'set' objects}
+     9794    0.009    0.000    0.028    0.000 {built-in method builtins.any}
+        2    0.009    0.004    0.009    0.005 {built-in method _imp.create_dynamic}
+     5888    0.008    0.000    0.020    0.000 random.py:291(randrange)
+    15839    0.008    0.000    0.012    0.000 dataclasses.py:1289(_is_dataclass_instance)
+     8517    0.008    0.000    0.019    0.000 simulator.py:93(sample_delay)
+     1800    0.008    0.000    0.026    0.000 fishing_network_v3.py:72(consume)
+    36216    0.008    0.000    0.008    0.000 reward_policy_v3.py:22(<genexpr>)
+
+
+
+========== SORT: calls ==========
+Thu Dec 17 09:17:19 2026    bot_v3_baseline.prof
+
+         3129212 function calls (3033971 primitive calls) in 2.428 seconds
+
+   Ordered by: call count
+   List reduced from 708 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+416295/326307    0.091    0.000    0.115    0.000 {built-in method builtins.hash}
+   318842    0.049    0.000    0.049    0.000 {built-in method builtins.getattr}
+   244237    0.035    0.000    0.045    0.000 {built-in method builtins.isinstance}
+   147094    0.043    0.000    0.077    0.000 <string>:2(__hash__)
+   142150    0.018    0.000    0.018    0.000 {built-in method math.isfinite}
+78144/78066    0.015    0.000    0.015    0.000 {built-in method builtins.len}
+    73720    0.034    0.000    0.059    0.000 {method 'get' of 'dict' objects}
+    70106    0.043    0.000    0.043    0.000 streaming_v3.py:14(add)
+    69280    0.013    0.000    0.013    0.000 {method 'strip' of 'str' objects}
+    63186    0.016    0.000    0.016    0.000 {method 'random' of '_random.Random' objects}
+    50173    0.031    0.000    0.316    0.000 network_queue_v3.py:51(drain_until)
+    48024    0.043    0.000    0.080    0.000 timing_v3.py:28(add)
+    48003    0.045    0.000    0.068    0.000 asset_identity_v3.py:56(__post_init__)
+    41298    0.019    0.000    0.019    0.000 {built-in method builtins.max}
+    36216    0.040    0.000    0.135    0.000 reward_policy_v3.py:16(<genexpr>)
+    36216    0.008    0.000    0.008    0.000 reward_policy_v3.py:22(<genexpr>)
+    30231    0.016    0.000    0.041    0.000 {method 'add' of 'set' objects}
+    28113    0.045    0.000    0.251    0.000 streaming_v3_safe.py:48(consume)
+    27155    0.019    0.000    0.029    0.000 network_judgment_v3.py:93(observe)
+    27155    0.025    0.000    0.029    0.000 independent_statistics_v3.py:78(consume)
+    27155    0.038    0.000    0.122    0.000 timing_v3.py:49(consume)
+    27155    0.034    0.000    1.882    0.000 network_v3.py:152(emit)
+    27155    0.023    0.000    0.301    0.000 simulator_v3.py:149(collect)
+    27155    0.017    0.000    1.755    0.000 simulator_v3.py:190(consume_outcome)
+    26440    0.011    0.000    0.031    0.000 __init__.py:669(update)
+    26383    0.002    0.000    0.002    0.000 __init__.py:609(__missing__)
+    25130    0.005    0.000    0.005    0.000 cooldown_v3.py:16(is_debug_mode)
+    25083    0.059    0.000    0.083    0.000 streaming_v3.py:72(consume)
+    25083    0.044    0.000    2.391    0.000 simulator_v3.py:230(consume_timeline)
+    25083    0.037    0.000    1.960    0.000 network_v3.py:256(consume)
+    25083    0.013    0.000    0.236    0.000 fishing_integration_v3.py:151(advance)
+    25083    0.024    0.000    0.224    0.000 fishing_queue_v3.py:414(drain_until)
+    24629    0.052    0.000    1.698    0.000 outcome_v3.py:64(consume)
+    24404    0.006    0.000    0.006    0.000 {method 'append' of 'list' objects}
+    21197    0.015    0.000    0.022    0.000 cooldown_v3.py:31(action_cooldown_seconds)
+    20068    0.007    0.000    0.007    0.000 <string>:2(__eq__)
+    19973    0.018    0.000    0.022    0.000 asset_ledger_v3.py:18(__post_init__)
+    19973    0.009    0.000    0.011    0.000 asset_identity_v3.py:39(__post_init__)
+    19900    0.004    0.000    0.004    0.000 asset_integrity_v3.py:55(compare_amount)
+    18181    0.004    0.000    0.005    0.000 asset_integrity_v3.py:82(<genexpr>)
+    18162    0.005    0.000    0.005    0.000 {method 'setdefault' of 'dict' objects}
+    18108    0.011    0.000    0.016    0.000 asset_integrity_v3.py:41(<genexpr>)
+    17965    0.026    0.000    0.029    0.000 __init__.py:595(__init__)
+    17754    0.005    0.000    0.005    0.000 {method 'values' of 'dict' objects}
+    17664    0.003    0.000    0.003    0.000 {built-in method _operator.index}
+    17211    0.004    0.000    0.004    0.000 {method 'keys' of 'dict' objects}
+    16887    0.007    0.000    0.011    0.000 {method 'pop' of 'dict' objects}
+    16722    0.003    0.000    0.003    0.000 observation_v3.py:62(reaction_delay)
+    16509    0.004    0.000    0.004    0.000 {built-in method builtins.hasattr}
+    16389    0.003    0.000    0.003    0.000 asset_integrity_v3.py:16(valid)
+    16316    0.038    0.000    0.174    0.000 reward_policy_v3.py:15(build_mutations)
+    15839    0.154    0.000    0.312    0.000 dataclasses.py:1533(replace)
+    15839    0.008    0.000    0.012    0.000 dataclasses.py:1289(_is_dataclass_instance)
+    11518    0.007    0.000    0.010    0.000 random.py:494(uniform)
+    10963    0.004    0.000    0.020    0.000 asset_ledger_v3.py:76(balance)
+    10023    0.003    0.000    0.003    0.000 asset_ledger_v3.py:48(conservation_valid)
+     9794    0.009    0.000    0.028    0.000 {built-in method builtins.any}
+     9281    0.002    0.000    0.002    0.000 simulator.py:104(effective_cooldown)
+     8731    0.003    0.000    0.003    0.000 {method 'items' of 'dict' objects}
+     8661    0.007    0.000    0.010    0.000 {method 'update' of 'dict' objects}
+
+
+
+========== SIMULATION MODULES ==========
+Thu Dec 17 09:17:19 2026    bot_v3_baseline.prof
+
+         3129212 function calls (3033971 primitive calls) in 2.428 seconds
+
+   Ordered by: cumulative time
+   List reduced from 708 to 198 due to restriction <'simulator_v3|event_engine_v3|network_v3|fishing|asset|streaming|timing_v3|features_a9'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       78    0.004    0.000    2.833    0.036 simulator_v3.py:121(simulate_day_v3)
+       78    0.111    0.001    2.769    0.035 event_engine_v3.py:137(generate_timeline)
+    25083    0.044    0.000    2.391    0.000 simulator_v3.py:230(consume_timeline)
+    25083    0.037    0.000    1.960    0.000 network_v3.py:256(consume)
+    27155    0.034    0.000    1.882    0.000 network_v3.py:152(emit)
+    27155    0.017    0.000    1.755    0.000 simulator_v3.py:190(consume_outcome)
+     8158    0.120    0.000    1.259    0.000 asset_integration_v3.py:76(settle)
+     7446    0.010    0.000    1.167    0.000 asset_integration_v3.py:133(consume_outcome)
+     8158    0.180    0.000    0.592    0.000 asset_integrity_v3.py:75(verify)
+    27155    0.023    0.000    0.301    0.000 simulator_v3.py:149(collect)
+    28113    0.045    0.000    0.251    0.000 streaming_v3_safe.py:48(consume)
+    25083    0.013    0.000    0.236    0.000 fishing_integration_v3.py:151(advance)
+    25083    0.024    0.000    0.224    0.000 fishing_queue_v3.py:414(drain_until)
+     8158    0.076    0.000    0.193    0.000 asset_ledger_v3.py:90(apply_batch)
+     1800    0.010    0.000    0.180    0.000 fishing_queue_v3.py:274(emit)
+     1800    0.006    0.000    0.126    0.000 fishing_integration_v3.py:75(receive)
+    27155    0.038    0.000    0.122    0.000 timing_v3.py:49(consume)
+      712    0.003    0.000    0.109    0.000 asset_integration_v3.py:138(consume_fishing)
+     8158    0.037    0.000    0.092    0.000 asset_integrity_v3.py:32(register)
+    25083    0.059    0.000    0.083    0.000 streaming_v3.py:72(consume)
+    48024    0.043    0.000    0.080    0.000 timing_v3.py:28(add)
+    48003    0.045    0.000    0.068    0.000 asset_identity_v3.py:56(__post_init__)
+      842    0.002    0.000    0.052    0.000 fishing_integration_v3.py:58(schedule)
+      842    0.007    0.000    0.051    0.000 fishing_queue_v3.py:173(schedule_attempt)
+    70106    0.043    0.000    0.043    0.000 streaming_v3.py:14(add)
+        1    0.000    0.000    0.035    0.035 simulator_v3.py:1(<module>)
+        1    0.000    0.000    0.030    0.030 fishing_queue_v3.py:1(<module>)
+       44    0.006    0.000    0.028    0.001 features_a9.py:24(extract_a9_features)
+     1800    0.008    0.000    0.026    0.000 fishing_network_v3.py:72(consume)
+        1    0.000    0.000    0.024    0.024 features_a9.py:1(<module>)
+     8158    0.012    0.000    0.022    0.000 asset_fault_models_v3.py:125(inject_fault)
+    19973    0.018    0.000    0.022    0.000 asset_ledger_v3.py:18(__post_init__)
+      156    0.002    0.000    0.021    0.000 simulator_v3.py:116(independent_rng)
+    10963    0.004    0.000    0.020    0.000 asset_ledger_v3.py:76(balance)
+        1    0.000    0.000    0.019    0.019 fishing_network_v3.py:1(<module>)
+       78    0.001    0.000    0.019    0.000 fishing_integration_v3.py:169(finish_day)
+      708    0.002    0.000    0.018    0.000 network_v3.py:228(schedule_extra)
+        1    0.000    0.000    0.017    0.017 fishing_statistics_v3.py:1(<module>)
+        1    0.000    0.000    0.017    0.017 asset_integration_v3.py:1(<module>)
+    18108    0.011    0.000    0.016    0.000 asset_integrity_v3.py:41(<genexpr>)
+     1676    0.005    0.000    0.016    0.000 fishing_queue_v3.py:146(register_original)
+       78    0.000    0.000    0.015    0.000 fishing_queue_v3.py:424(finish_day)
+      842    0.005    0.000    0.015    0.000 fishing_events_v3.py:63(expand_fishing_plan)
+     8158    0.011    0.000    0.015    0.000 asset_identity_v3.py:18(__post_init__)
+       78    0.000    0.000    0.014    0.000 fishing_network_v3.py:162(rollover)
+        1    0.000    0.000    0.014    0.014 streaming_v3.py:1(<module>)
+       78    0.000    0.000    0.014    0.000 fishing_statistics_v3.py:238(rollover)
+       78    0.000    0.000    0.013    0.000 fishing_statistics_v3.py:234(snapshot)
+    19973    0.009    0.000    0.011    0.000 asset_identity_v3.py:39(__post_init__)
+      866    0.005    0.000    0.010    0.000 fishing_models_v3.py:191(generate_fishing_attempt)
+     1676    0.005    0.000    0.010    0.000 fishing_events_v3.py:91(create_request)
+     1676    0.006    0.000    0.009    0.000 fishing_queue_v3.py:83(validate_original)
+       42    0.005    0.000    0.009    0.000 asset_features_v3.py:24(extract_asset_features)
+       76    0.001    0.000    0.008    0.000 asset_integration_v3.py:153(finish_day)
+      907    0.002    0.000    0.008    0.000 fishing_statistics_v3.py:149(start)
+        1    0.000    0.000    0.008    0.008 network_v3.py:1(<module>)
+      893    0.002    0.000    0.007    0.000 fishing_statistics_v3.py:172(finish)
+        1    0.000    0.000    0.006    0.006 fishing_models_v3.py:1(<module>)
+      907    0.003    0.000    0.006    0.000 fishing_judgment_v3.py:50(start)
+     1364    0.002    0.000    0.005    0.000 network_v3.py:136(schedule_independent)
+        1    0.000    0.000    0.005    0.005 asset_features_v3.py:1(<module>)
+       78    0.001    0.000    0.005    0.000 event_engine_v3.py:46(generate_sessions)
+        1    0.000    0.000    0.005    0.005 asset_identity_v3.py:1(<module>)
+    18181    0.004    0.000    0.005    0.000 asset_integrity_v3.py:82(<genexpr>)
+        1    0.000    0.000    0.004    0.004 asset_fault_models_v3.py:1(<module>)
+      893    0.002    0.000    0.004    0.000 fishing_judgment_v3.py:75(finish)
+    19900    0.004    0.000    0.004    0.000 asset_integrity_v3.py:55(compare_amount)
+        1    0.000    0.000    0.004    0.004 fishing_events_v3.py:1(<module>)
+        1    0.000    0.000    0.003    0.003 streaming_v3_safe.py:1(<module>)
+       76    0.000    0.000    0.003    0.000 asset_ledger_v3.py:148(conservation_valid)
+    16389    0.003    0.000    0.003    0.000 asset_integrity_v3.py:16(valid)
+    10023    0.003    0.000    0.003    0.000 asset_ledger_v3.py:48(conservation_valid)
+     6300    0.002    0.000    0.003    0.000 features_a9.py:239(<genexpr>)
+        1    0.000    0.000    0.002    0.002 asset_ledger_v3.py:1(<module>)
+      546    0.001    0.000    0.002    0.000 asset_ledger_v3.py:158(<genexpr>)
+       40    0.001    0.000    0.002    0.000 fishing_features_v3.py:42(collect_fishing_features)
+      124    0.001    0.000    0.002    0.000 fishing_queue_v3.py:232(schedule_extra)
+     8158    0.002    0.000    0.002    0.000 asset_fault_models_v3.py:94(injected)
+      626    0.001    0.000    0.002    0.000 fishing_features_v3.py:8(merge_statistics)
+        1    0.000    0.000    0.002    0.002 fishing_judgment_v3.py:1(<module>)
+      546    0.001    0.000    0.002    0.000 asset_integration_v3.py:162(<genexpr>)
+       38    0.000    0.000    0.002    0.000 asset_integration_v3.py:42(__init__)
+        1    0.000    0.000    0.002    0.002 asset_integrity_v3.py:1(<module>)
+       78    0.001    0.000    0.001    0.000 network_v3.py:77(__init__)
+        1    0.000    0.000    0.001    0.001 timing_v3.py:1(<module>)
+     5400    0.001    0.000    0.001    0.000 fishing_network_v3.py:30(absolute_timestamp)
+     1800    0.001    0.000    0.001    0.000 fishing_judgment_v3.py:37(validate_timestamp)
+       78    0.000    0.000    0.001    0.000 network_v3.py:391(summary)
+       39    0.000    0.000    0.001    0.000 fishing_queue_v3.py:37(__init__)
+      392    0.001    0.000    0.001    0.000 fishing_statistics_v3.py:108(conservation_valid)
+       78    0.000    0.000    0.001    0.000 network_v3.py:336(finish_day)
+     1924    0.001    0.000    0.001    0.000 fishing_queue_v3.py:30(timestamp)
+        1    0.000    0.000    0.001    0.001 event_engine_v3.py:1(<module>)
+      156    0.000    0.000    0.001    0.000 fishing_queue_v3.py:448(conservation_valid)
+      234    0.000    0.000    0.001    0.000 fishing_network_v3.py:142(conservation_valid)
+       76    0.000    0.000    0.001    0.000 asset_integration_v3.py:61(begin_day)
+      360    0.000    0.000    0.001    0.000 fishing_features_v3.py:91(total)
+      234    0.000    0.000    0.001    0.000 event_engine_v3.py:92(<genexpr>)
+      984    0.000    0.000    0.001    0.000 timing_v3.py:43(get)
+       39    0.000    0.000    0.001    0.000 fishing_models_v3.py:161(sample_fishing_parameters)
+       78    0.000    0.000    0.001    0.000 network_v3.py:350(pending_for_next_day)
+       38    0.000    0.000    0.000    0.000 asset_ledger_v3.py:59(__init__)
+      210    0.000    0.000    0.000    0.000 features_a9.py:174(total)
+       78    0.000    0.000    0.000    0.000 fishing_integration_v3.py:20(__init__)
+      562    0.000    0.000    0.000    0.000 simulator_v3.py:107(total_requests)
+       39    0.000    0.000    0.000    0.000 fishing_network_v3.py:55(__init__)
+      202    0.000    0.000    0.000    0.000 simulator_v3.py:66(exploration_cooldown_seconds)
+       39    0.000    0.000    0.000    0.000 fishing_statistics_v3.py:133(__init__)
+      640    0.000    0.000    0.000    0.000 network_v3.py:66(total_requests)
+     1080    0.000    0.000    0.000    0.000 fishing_features_v3.py:92(<genexpr>)
+     1334    0.000    0.000    0.000    0.000 fishing_statistics_v3.py:53(completed_sessions)
+      744    0.000    0.000    0.000    0.000 features_a9.py:110(<genexpr>)
+       38    0.000    0.000    0.000    0.000 asset_integrity_v3.py:23(__init__)
+      124    0.000    0.000    0.000    0.000 features_a9.py:56(<genexpr>)
+     2050    0.000    0.000    0.000    0.000 features_a9.py:67(<genexpr>)
+      600    0.000    0.000    0.000    0.000 features_a9.py:176(<genexpr>)
+      118    0.000    0.000    0.000    0.000 simulator_v3.py:74(arena_cooldown_seconds)
+      472    0.000    0.000    0.000    0.000 fishing_statistics_v3.py:58(rejected_finishes)
+      152    0.000    0.000    0.000    0.000 asset_ledger_v3.py:79(snapshot)
+      687    0.000    0.000    0.000    0.000 asset_features_v3.py:18(_count)
+      801    0.000    0.000    0.000    0.000 network_v3.py:45(processed_extra_requests)
+      714    0.000    0.000    0.000    0.000 features_a9.py:20(ratio)
+      840    0.000    0.000    0.000    0.000 asset_features_v3.py:14(_ratio)
+      156    0.000    0.000    0.000    0.000 fishing_integration_v3.py:156(merge_mean)
+      124    0.000    0.000    0.000    0.000 features_a9.py:48(<genexpr>)
+      360    0.000    0.000    0.000    0.000 features_a9.py:203(<genexpr>)
+      124    0.000    0.000    0.000    0.000 features_a9.py:47(<genexpr>)
+      161    0.000    0.000    0.000    0.000 network_v3.py:55(conservation_valid)
+      120    0.000    0.000    0.000    0.000 features_a9.py:169(<genexpr>)
+      168    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:152(<genexpr>)
+       78    0.000    0.000    0.000    0.000 streaming_v3.py:51(<lambda>)
+      360    0.000    0.000    0.000    0.000 fishing_features_v3.py:4(ratio)
+       83    0.000    0.000    0.000    0.000 asset_integrity_v3.py:125(<genexpr>)
+        1    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:13(FaultType)
+       95    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:99(applicable)
+      142    0.000    0.000    0.000    0.000 features_a9.py:93(<genexpr>)
+      124    0.000    0.000    0.000    0.000 features_a9.py:49(<genexpr>)
+      168    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:144(<genexpr>)
+        1    0.000    0.000    0.000    0.000 asset_integration_v3.py:40(AssetAuditSession)
+        1    0.000    0.000    0.000    0.000 asset_identity_v3.py:5(AssetType)
+      165    0.000    0.000    0.000    0.000 simulator_v3.py:103(total_operations)
+       78    0.000    0.000    0.000    0.000 streaming_v3_safe.py:41(<lambda>)
+      120    0.000    0.000    0.000    0.000 features_a9.py:193(<genexpr>)
+      120    0.000    0.000    0.000    0.000 fishing_features_v3.py:99(<genexpr>)
+        1    0.000    0.000    0.000    0.000 fishing_integration_v3.py:1(<module>)
+        1    0.000    0.000    0.000    0.000 fishing_network_v3.py:11(FishingRequestType)
+      120    0.000    0.000    0.000    0.000 fishing_features_v3.py:103(<genexpr>)
+       78    0.000    0.000    0.000    0.000 streaming_v3_safe.py:45(<lambda>)
+      122    0.000    0.000    0.000    0.000 features_a9.py:165(<genexpr>)
+      124    0.000    0.000    0.000    0.000 features_a9.py:50(<genexpr>)
+       10    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:31(__post_init__)
+      168    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:201(<genexpr>)
+      124    0.000    0.000    0.000    0.000 features_a9.py:59(<genexpr>)
+      120    0.000    0.000    0.000    0.000 features_a9.py:208(<genexpr>)
+      124    0.000    0.000    0.000    0.000 features_a9.py:53(<genexpr>)
+       39    0.000    0.000    0.000    0.000 fishing_judgment_v3.py:31(__init__)
+        1    0.000    0.000    0.000    0.000 streaming_v3.py:39(StreamingCollector)
+        1    0.000    0.000    0.000    0.000 fishing_statistics_v3.py:14(FishingStatistics)
+        1    0.000    0.000    0.000    0.000 streaming_v3_safe.py:13(SafeStreamingCollector)
+        1    0.000    0.000    0.000    0.000 simulator_v3.py:41(IntegratedDayObservation)
+        1    0.000    0.000    0.000    0.000 network_v3.py:16(NetworkSummary)
+       12    0.000    0.000    0.000    0.000 asset_features_v3.py:10(<genexpr>)
+       32    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:38(<genexpr>)
+        1    0.000    0.000    0.000    0.000 timing_v3.py:17(TimingCollector)
+        8    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:45(<genexpr>)
+        1    0.000    0.000    0.000    0.000 fishing_queue_v3.py:35(FishingRequestQueue)
+        1    0.000    0.000    0.000    0.000 fishing_network_v3.py:17(FishingNetworkRequest)
+        1    0.000    0.000    0.000    0.000 asset_integrity_v3.py:8(AssetIntegrityResult)
+        1    0.000    0.000    0.000    0.000 streaming_v3.py:8(RunningStatistics)
+        1    0.000    0.000    0.000    0.000 fishing_queue_v3.py:20(QueuedFishingRequest)
+        1    0.000    0.000    0.000    0.000 asset_integrity_v3.py:21(AssetIntegrityValidator)
+        1    0.000    0.000    0.000    0.000 network_v3.py:75(NetworkEventGenerator)
+        1    0.000    0.000    0.000    0.000 event_engine_v3.py:37(TimelineResult)
+        1    0.000    0.000    0.000    0.000 fishing_models_v3.py:9(FishingBehaviorProfile)
+        1    0.000    0.000    0.000    0.000 fishing_network_v3.py:39(FishingNetworkResult)
+        1    0.000    0.000    0.000    0.000 fishing_integration_v3.py:18(FishingDayTransport)
+        1    0.000    0.000    0.000    0.000 fishing_events_v3.py:19(PlannedFishingRequest)
+        1    0.000    0.000    0.000    0.000 fishing_judgment_v3.py:16(FishingJudgment)
+        1    0.000    0.000    0.000    0.000 asset_integration_v3.py:15(AssetDayStatistics)
+        1    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:87(FaultResult)
+        1    0.000    0.000    0.000    0.000 asset_identity_v3.py:50(AssetIdentity)
+        1    0.000    0.000    0.000    0.000 fishing_network_v3.py:53(FishingNetworkHandler)
+        1    0.000    0.000    0.000    0.000 asset_fault_models_v3.py:24(AssetFaultProfile)
+        1    0.000    0.000    0.000    0.000 fishing_statistics_v3.py:131(FishingStatisticsCollector)
+        1    0.000    0.000    0.000    0.000 asset_ledger_v3.py:57(AssetLedger)
+        1    0.000    0.000    0.000    0.000 fishing_features_v3.py:1(<module>)
+        1    0.000    0.000    0.000    0.000 asset_ledger_v3.py:42(AssetLedgerEntry)
+        1    0.000    0.000    0.000    0.000 fishing_models_v3.py:40(FishingAttemptPlan)
+        1    0.000    0.000    0.000    0.000 asset_integration_v3.py:31(AssetFaultEvaluation)
+        1    0.000    0.000    0.000    0.000 features_a9.py:13(A9Features)
+        1    0.000    0.000    0.000    0.000 asset_ledger_v3.py:11(AssetMutation)
+        1    0.000    0.000    0.000    0.000 asset_identity_v3.py:11(OperationIdentity)
+        1    0.000    0.000    0.000    0.000 fishing_models_v3.py:21(FishingParameters)
+        1    0.000    0.000    0.000    0.000 fishing_judgment_v3.py:9(FishingSessionState)
+        1    0.000    0.000    0.000    0.000 asset_identity_v3.py:34(TransactionIdentity)
+        1    0.000    0.000    0.000    0.000 fishing_models_v3.py:33(FishingFinishPlan)
+        1    0.000    0.000    0.000    0.000 fishing_events_v3.py:11(FishingRequestIdentity)
+        1    0.000    0.000    0.000    0.000 fishing_judgment_v3.py:29(FishingJudgmentState)
+
+
+
+========== CALLERS ==========
+   Ordered by: internal time
+   List reduced from 708 to 20 due to restriction <20>
+
+Function                                   was called by...
+                                               ncalls  tottime  cumtime
+asset_integrity_v3.py:75(verify)           <-    8158    0.180    0.592  asset_integration_v3.py:76(settle)
+dataclasses.py:1533(replace)               <-      73    0.000    0.000  asset_fault_models_v3.py:125(inject_fault)
+                                                    1    0.000    0.000  bot_models.py:1(<module>)
+                                                    7    0.000    0.000  bot_models_v3.py:1(<module>)
+                                                    2    0.000    0.000  check_a9_features.py:63(main)
+                                                    2    0.000    0.000  check_a9_features.py:150(<genexpr>)
+                                                   78    0.001    0.001  fishing_integration_v3.py:169(finish_day)
+                                                  124    0.001    0.001  fishing_queue_v3.py:232(schedule_extra)
+                                                 1798    0.007    0.013  fishing_queue_v3.py:274(emit)
+                                                 1364    0.014    0.029  independent_judgment_v3.py:29(judge_independent_request)
+                                                  708    0.008    0.017  network_v3.py:152(emit)
+                                                  708    0.006    0.014  network_v3.py:228(schedule_extra)
+                                                 7519    0.081    0.164  outcome_v3.py:64(consume)
+                                                    7    0.000    0.000  player_models_v3.py:1(<module>)
+                                                   76    0.000    0.001  simulator_v3.py:121(simulate_day_v3)
+                                                  842    0.008    0.017  simulator_v3.py:190(consume_outcome)
+                                                 2526    0.028    0.055  simulator_v3.py:230(consume_timeline)
+                                                    4    0.000    0.000  stress_models.py:1(<module>)
+asset_integration_v3.py:76(settle)         <-    7446    0.111    1.157  asset_integration_v3.py:133(consume_outcome)
+                                                  712    0.009    0.101  asset_integration_v3.py:138(consume_fishing)
+event_engine_v3.py:137(generate_timeline)  <-      78    0.111    2.769  simulator_v3.py:121(simulate_day_v3)
+{built-in method builtins.hash}            <-  416295    0.091    0.129  <string>:2(__hash__)
+asset_ledger_v3.py:90(apply_batch)         <-    8158    0.076    0.193  asset_integrity_v3.py:75(verify)
+streaming_v3.py:72(consume)                <-   25083    0.059    0.083  streaming_v3_safe.py:48(consume)
+{built-in method builtins.exec}            <-   49/11    0.000    0.116  <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+                                                    1    0.000    2.996  <frozen runpy>:65(_run_code)
+                                                  279    0.053    0.053  dataclasses.py:449(_create_fn)
+outcome_v3.py:64(consume)                  <-   24629    0.052    1.698  simulator_v3.py:190(consume_outcome)
+{built-in method builtins.getattr}         <-     334    0.000    0.000  <frozen importlib._bootstrap>:733(_init_module_attrs)
+                                                    3    0.000    0.000  check_a9_features.py:75(<genexpr>)
+                                                  108    0.000    0.000  check_a9_features.py:91(<genexpr>)
+                                                  468    0.000    0.000  copy.py:118(deepcopy)
+                                                   26    0.000    0.000  dataclasses.py:349(__set_name__)
+                                                  346    0.000    0.000  dataclasses.py:760(_get_field)
+                                                  448    0.000    0.000  dataclasses.py:921(_process_class)
+                                                   37    0.000    0.000  dataclasses.py:1185(_add_slots)
+                                                   37    0.000    0.000  dataclasses.py:1271(fields)
+                                               312377    0.047    0.047  dataclasses.py:1533(replace)
+                                                    5    0.000    0.000  enum.py:513(__prepare__)
+                                                   85    0.000    0.000  enum.py:528(__new__)
+                                                   15    0.000    0.000  enum.py:1035(_find_new_)
+                                                  238    0.000    0.001  features_a9.py:24(extract_a9_features)
+                                                  492    0.000    0.000  features_a9.py:110(<genexpr>)
+                                                  400    0.000    0.000  features_a9.py:176(<genexpr>)
+                                                  240    0.000    0.000  features_a9.py:203(<genexpr>)
+                                                  720    0.000    0.000  fishing_features_v3.py:92(<genexpr>)
+                                                  416    0.000    0.000  functools.py:35(update_wrapper)
+                                                   12    0.000    0.000  hashlib.py:126(__get_openssl_constructor)
+                                                   99    0.000    0.000  independent_models_v3.py:15(__post_init__)
+                                                  255    0.000    0.000  inspect.py:175(get_annotations)
+                                                  397    0.000    0.000  inspect.py:1456(formatannotation)
+                                                   51    0.000    0.000  inspect.py:2001(_signature_get_user_defined_method)
+                                                   51    0.000    0.000  inspect.py:2366(_signature_from_function)
+                                                   51    0.000    0.000  inspect.py:2461(_descriptor_get)
+                                                  585    0.000    0.000  network_config_v3.py:23(__post_init__)
+                                                  546    0.000    0.000  outcome_v3.py:23(__post_init__)
+streaming_v3_safe.py:48(consume)           <-     958    0.002    0.002  fishing_integration_v3.py:75(receive)
+                                                27155    0.043    0.249  simulator_v3.py:149(collect)
+asset_identity_v3.py:56(__post_init__)     <-   48003    0.045    0.068  <string>:2(__init__)
+simulator_v3.py:230(consume_timeline)      <-   25083    0.044    2.391  event_engine_v3.py:137(generate_timeline)
+streaming_v3.py:14(add)                    <-     124    0.000    0.000  fishing_integration_v3.py:75(receive)
+                                                  848    0.001    0.001  fishing_statistics_v3.py:149(start)
+                                                  726    0.000    0.000  fishing_statistics_v3.py:172(finish)
+                                                 3218    0.002    0.002  independent_statistics_v3.py:78(consume)
+                                                  708    0.001    0.001  network_v3.py:152(emit)
+                                                16458    0.008    0.008  streaming_v3.py:72(consume)
+                                                48024    0.031    0.031  timing_v3.py:28(add)
+timing_v3.py:28(add)                       <-     726    0.001    0.002  fishing_integration_v3.py:75(receive)
+                                                47298    0.042    0.079  timing_v3.py:49(consume)
+<string>:2(__hash__)                       <-   24474    0.009    0.014  asset_integrity_v3.py:32(register)
+                                                16316    0.005    0.017  asset_integrity_v3.py:75(verify)
+                                                89988    0.024    0.038  {built-in method builtins.hash}
+                                                 8158    0.002    0.004  {method 'add' of 'set' objects}
+                                                 8158    0.002    0.003  {method 'pop' of 'dict' objects}
+reward_policy_v3.py:16(<genexpr>)          <-   36216    0.040    0.135  reward_policy_v3.py:15(build_mutations)
+reward_policy_v3.py:15(build_mutations)    <-    8158    0.024    0.097  reward_policy_v3.py:27(expected_rewards)
+                                                 8158    0.014    0.077  reward_policy_v3.py:68(actual_rewards)
+timing_v3.py:49(consume)                   <-   27155    0.038    0.122  streaming_v3_safe.py:48(consume)
+asset_integrity_v3.py:32(register)         <-    8158    0.037    0.092  asset_integration_v3.py:76(settle)
+
+
+
+========== CALLEES ==========
+   Ordered by: cumulative time
+   List reduced from 708 to 20 due to restriction <20>
+
+Function                                      called...
+                                                  ncalls  tottime  cumtime
+{built-in method builtins.exec}               ->       1    0.000    2.997  <string>:1(<module>)
+                                                       2    0.000    0.000  __init__.py:1(<module>)
+                                                       1    0.000    0.004  asset_fault_models_v3.py:1(<module>)
+                                                       1    0.000    0.005  asset_features_v3.py:1(<module>)
+                                                       1    0.000    0.005  asset_identity_v3.py:1(<module>)
+                                                       1    0.000    0.017  asset_integration_v3.py:1(<module>)
+                                                       1    0.000    0.002  asset_integrity_v3.py:1(<module>)
+                                                       1    0.000    0.002  asset_ledger_v3.py:1(<module>)
+                                                       1    0.000    0.000  bisect.py:1(<module>)
+                                                       1    0.000    0.000  bot_models.py:1(<module>)
+                                                       1    0.000    0.000  bot_models_v3.py:1(<module>)
+                                                       1    0.000    2.996  check_a9_features.py:1(<module>)
+                                                       1    0.000    0.014  cooldown_v3.py:1(<module>)
+                                                       1    0.000    0.002  decimal.py:1(<module>)
+                                                       1    0.000    0.001  event_engine_v3.py:1(<module>)
+                                                       1    0.000    0.024  features_a9.py:1(<module>)
+                                                       1    0.000    0.004  fishing_events_v3.py:1(<module>)
+                                                       1    0.000    0.000  fishing_features_v3.py:1(<module>)
+                                                       1    0.000    0.000  fishing_integration_v3.py:1(<module>)
+                                                       1    0.000    0.002  fishing_judgment_v3.py:1(<module>)
+                                                       1    0.000    0.006  fishing_models_v3.py:1(<module>)
+                                                       1    0.000    0.019  fishing_network_v3.py:1(<module>)
+                                                       1    0.000    0.030  fishing_queue_v3.py:1(<module>)
+                                                       1    0.000    0.017  fishing_statistics_v3.py:1(<module>)
+                                                       1    0.000    0.005  fractions.py:1(<module>)
+                                                       1    0.000    0.010  hashlib.py:1(<module>)
+                                                       1    0.000    0.000  heapq.py:1(<module>)
+                                                       1    0.000    0.003  independent_judgment_v3.py:1(<module>)
+                                                       1    0.000    0.002  independent_models_v3.py:1(<module>)
+                                                       1    0.000    0.000  independent_requests_v3.py:1(<module>)
+                                                       1    0.000    0.008  independent_statistics_v3.py:1(<module>)
+                                                       1    0.000    0.003  network_config_v3.py:1(<module>)
+                                                       1    0.000    0.002  network_judgment_v3.py:1(<module>)
+                                                       1    0.000    0.001  network_queue_v3.py:1(<module>)
+                                                       1    0.000    0.008  network_v3.py:1(<module>)
+                                                       1    0.000    0.001  numbers.py:1(<module>)
+                                                       1    0.000    0.011  observation_v3.py:1(<module>)
+                                                       1    0.000    0.001  outcome_v3.py:1(<module>)
+                                                       1    0.000    0.003  player_models.py:1(<module>)
+                                                       1    0.000    0.001  player_models_v3.py:1(<module>)
+                                                       1    0.000    0.001  random.py:1(<module>)
+                                                       1    0.000    0.002  reward_policy_v3.py:1(<module>)
+                                                       1    0.000    0.014  simulator.py:1(<module>)
+                                                       1    0.000    0.002  simulator_v2.py:1(<module>)
+                                                       1    0.000    0.035  simulator_v3.py:1(<module>)
+                                                       1    0.000    0.010  statistics.py:1(<module>)
+                                                       1    0.000    0.014  streaming_v3.py:1(<module>)
+                                                       1    0.000    0.003  streaming_v3_safe.py:1(<module>)
+                                                       1    0.000    0.000  stress_models.py:1(<module>)
+                                                       1    0.000    0.001  timing_v3.py:1(<module>)
+<string>:1(<module>)                          ->       1    0.000    2.997  <frozen runpy>:201(run_module)
+<frozen runpy>:201(run_module)                ->       1    0.000    2.996  <frozen runpy>:65(_run_code)
+                                                       1    0.000    0.001  <frozen runpy>:105(_get_module_details)
+<frozen runpy>:65(_run_code)                  ->       1    0.000    0.000  <frozen importlib._bootstrap>:632(cached)
+                                                       1    0.000    0.000  <frozen importlib._bootstrap>:645(parent)
+                                                       1    0.000    2.996  {built-in method builtins.exec}
+                                                       1    0.000    0.000  {method 'update' of 'dict' objects}
+check_a9_features.py:1(<module>)              ->       9    0.000    0.000  <frozen importlib._bootstrap>:645(parent)
+                                                       9    0.000    0.119  <frozen importlib._bootstrap>:1349(_find_and_load)
+                                                       1    0.004    2.877  check_a9_features.py:63(main)
+check_a9_features.py:63(main)                 ->      39    0.001    2.842  check_a9_features.py:16(simulate)
+                                                       4    0.000    0.000  check_a9_features.py:75(<genexpr>)
+                                                     144    0.000    0.000  check_a9_features.py:91(<genexpr>)
+                                                       3    0.000    0.000  check_a9_features.py:150(<genexpr>)
+                                                       2    0.000    0.000  dataclasses.py:1533(replace)
+                                                      44    0.006    0.028  features_a9.py:24(extract_a9_features)
+                                                      38    0.000    0.002  {built-in method builtins.all}
+                                                       4    0.000    0.000  {built-in method builtins.len}
+                                                      49    0.000    0.000  {built-in method builtins.print}
+                                                      73    0.000    0.000  {built-in method builtins.sum}
+                                                      36    0.000    0.000  {built-in method math.isclose}
+                                                      37    0.000    0.000  {method 'items' of 'dict' objects}
+                                                       1    0.000    0.000  {method 'values' of 'dict' objects}
+check_a9_features.py:16(simulate)             ->      38    0.000    0.002  asset_integration_v3.py:42(__init__)
+                                                      39    0.000    0.001  fishing_models_v3.py:161(sample_fishing_parameters)
+                                                      39    0.000    0.001  fishing_queue_v3.py:37(__init__)
+                                                      39    0.000    0.000  independent_models_v3.py:149(sample_independent_parameters)
+                                                      39    0.000    0.001  player_models.py:121(sample_parameters)
+                                                     272    0.000    0.003  random.py:126(__init__)
+                                                      78    0.004    2.833  simulator_v3.py:121(simulate_day_v3)
+                                                      78    0.000    0.000  {method 'append' of 'list' objects}
+simulator_v3.py:121(simulate_day_v3)          ->      76    0.000    0.001  asset_integration_v3.py:61(begin_day)
+                                                      76    0.001    0.008  asset_integration_v3.py:153(finish_day)
+                                                      78    0.000    0.000  cooldown_v3.py:20(is_beginner_active)
+                                                      78    0.000    0.000  cooldown_v3.py:31(action_cooldown_seconds)
+                                                      76    0.000    0.001  dataclasses.py:1533(replace)
+                                                      78    0.111    2.769  event_engine_v3.py:137(generate_timeline)
+                                                      78    0.000    0.000  fishing_integration_v3.py:20(__init__)
+                                                      78    0.001    0.019  fishing_integration_v3.py:169(finish_day)
+                                                      78    0.000    0.000  independent_requests_v3.py:20(__init__)
+                                                      78    0.000    0.000  independent_statistics_v3.py:291(conservation_valid)
+                                                      78    0.000    0.000  network_v3.py:55(conservation_valid)
+                                                      78    0.000    0.000  network_v3.py:66(total_requests)
+                                                      78    0.001    0.001  network_v3.py:77(__init__)
+                                                      78    0.000    0.001  network_v3.py:336(finish_day)
+                                                      78    0.000    0.001  network_v3.py:391(summary)
+                                                      78    0.000    0.001  outcome_v3.py:39(__init__)
+                                                      78    0.000    0.000  outcome_v3.py:207(reward_summary)
+                                                     234    0.000    0.002  random.py:126(__init__)
+                                                     156    0.002    0.021  simulator_v3.py:116(independent_rng)
+                                                     234    0.000    0.000  {method 'getrandbits' of '_random.Random' objects}
+event_engine_v3.py:137(generate_timeline)     ->    4895    0.001    0.001  cooldown_v3.py:16(is_debug_mode)
+                                                    8361    0.005    0.007  cooldown_v3.py:31(action_cooldown_seconds)
+                                                    8517    0.004    0.007  cooldown_v3.py:59(ready_at)
+                                                    6219    0.005    0.013  cooldown_v3.py:75(complete)
+                                                      78    0.001    0.005  event_engine_v3.py:46(generate_sessions)
+                                                     866    0.005    0.010  fishing_models_v3.py:191(generate_fishing_attempt)
+                                                    8517    0.035    0.046  random.py:454(choices)
+                                                    8517    0.008    0.019  simulator.py:93(sample_delay)
+                                                   25083    0.044    2.391  simulator_v3.py:230(consume_timeline)
+                                                    8361    0.002    0.002  {built-in method builtins.len}
+                                                     156    0.000    0.000  {method 'append' of 'list' objects}
+simulator_v3.py:230(consume_timeline)         ->    2526    0.028    0.055  dataclasses.py:1533(replace)
+                                                     842    0.002    0.052  fishing_integration_v3.py:58(schedule)
+                                                   25083    0.013    0.236  fishing_integration_v3.py:151(advance)
+                                                    8490    0.020    0.037  independent_requests_v3.py:31(generate)
+                                                    1364    0.002    0.005  network_v3.py:136(schedule_independent)
+                                                   25083    0.037    1.960  network_v3.py:256(consume)
+                                                    2930    0.001    0.001  {built-in method builtins.min}
+network_v3.py:256(consume)                    ->     607    0.001    0.002  network_config_v3.py:60(sample_retry)
+                                                     101    0.000    0.000  network_config_v3.py:86(sample_parallel)
+                                                   25083    0.015    0.115  network_queue_v3.py:51(drain_until)
+                                                   25083    0.028    1.785  network_v3.py:152(emit)
+                                                     708    0.002    0.018  network_v3.py:228(schedule_extra)
+                                                   15038    0.003    0.003  {method 'random' of '_random.Random' objects}
+network_v3.py:152(emit)                       ->     151    0.000    0.000  __init__.py:609(__missing__)
+                                                     708    0.008    0.017  dataclasses.py:1533(replace)
+                                                    1364    0.000    0.000  independent_judgment_v3.py:20(allowed)
+                                                    1364    0.004    0.043  independent_judgment_v3.py:29(judge_independent_request)
+                                                     708    0.001    0.002  network_judgment_v3.py:38(judge)
+                                                   27155    0.019    0.029  network_judgment_v3.py:93(observe)
+                                                   27155    0.017    1.755  simulator_v3.py:190(consume_outcome)
+                                                     708    0.001    0.001  streaming_v3.py:14(add)
+simulator_v3.py:190(consume_outcome)          ->     842    0.008    0.017  dataclasses.py:1533(replace)
+                                                   24629    0.052    1.698  outcome_v3.py:64(consume)
+                                                    2526    0.002    0.024  simulator_v3.py:149(collect)
+outcome_v3.py:64(consume)                     ->    7446    0.010    1.167  asset_integration_v3.py:133(consume_outcome)
+                                                    7519    0.081    0.164  dataclasses.py:1533(replace)
+                                                    5441    0.004    0.022  random.py:332(randint)
+                                                   24629    0.020    0.277  simulator_v3.py:149(collect)
+                                                   15038    0.006    0.006  {built-in method builtins.max}
+                                                   11219    0.002    0.002  {method 'random' of '_random.Random' objects}
+asset_integration_v3.py:76(settle)            ->    1501    0.000    0.000  __init__.py:609(__missing__)
+                                                    8158    0.007    0.025  __init__.py:669(update)
+                                                    8158    0.002    0.002  asset_fault_models_v3.py:94(injected)
+                                                    8158    0.012    0.022  asset_fault_models_v3.py:125(inject_fault)
+                                                   16389    0.003    0.003  asset_integrity_v3.py:16(valid)
+                                                    8158    0.037    0.092  asset_integrity_v3.py:32(register)
+                                                    8158    0.180    0.592  asset_integrity_v3.py:75(verify)
+                                                      73    0.000    0.000  enum.py:202(__get__)
+                                                    8158    0.025    0.173  reward_policy_v3.py:27(expected_rewards)
+                                                    8158    0.029    0.176  reward_policy_v3.py:68(actual_rewards)
+asset_integration_v3.py:133(consume_outcome)  ->    7446    0.111    1.157  asset_integration_v3.py:76(settle)
+asset_integrity_v3.py:75(verify)              ->   10023    0.003    0.003  <string>:2(__eq__)
+                                                   16316    0.005    0.017  <string>:2(__hash__)
+                                                   16316    0.024    0.027  __init__.py:595(__init__)
+                                                   19900    0.002    0.002  __init__.py:609(__missing__)
+                                                      73    0.000    0.000  __init__.py:669(update)
+                                                   19900    0.004    0.004  asset_integrity_v3.py:55(compare_amount)
+                                                    8158    0.076    0.193  asset_ledger_v3.py:90(apply_batch)
+                                                    8158    0.005    0.010  {built-in method builtins.all}
+                                                      73    0.000    0.000  {built-in method builtins.any}
+                                                    8158    0.001    0.001  {built-in method builtins.isinstance}
+                                                   16316    0.003    0.003  {built-in method builtins.len}
+                                                    8158    0.006    0.006  {built-in method builtins.sorted}
+                                                   18254    0.010    0.024  {method 'add' of 'set' objects}
+                                                   10023    0.009    0.022  {method 'get' of 'dict' objects}
+                                                    8158    0.002    0.002  {method 'items' of 'dict' objects}
+                                                   16316    0.004    0.004  {method 'keys' of 'dict' objects}
+                                                    8158    0.004    0.008  {method 'pop' of 'dict' objects}
+network_queue_v3.py:51(drain_until)           ->    1800    0.010    0.180  fishing_queue_v3.py:274(emit)
+                                                    2072    0.006    0.098  network_v3.py:152(emit)
+                                                    3872    0.001    0.001  {built-in method _heapq.heappop}
+                                                   50173    0.006    0.006  {built-in method math.isfinite}
+dataclasses.py:1533(replace)                  ->   15839    0.008    0.012  dataclasses.py:1289(_is_dataclass_instance)
+                                                  312377    0.047    0.047  {built-in method builtins.getattr}
+                                                   15839    0.004    0.004  {method 'values' of 'dict' objects}
+simulator_v3.py:149(collect)                  ->   27155    0.025    0.029  independent_statistics_v3.py:78(consume)
+                                                   27155    0.043    0.249  streaming_v3_safe.py:48(consume)
+
+
+
+PROFILE COMPLETE
