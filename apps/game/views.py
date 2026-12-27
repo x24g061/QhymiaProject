@@ -1,3 +1,4 @@
+from apps.anti_bot.outcomes import mark_outcome
 
 import random
 
@@ -60,6 +61,7 @@ def start_fishing(request):
     )
 
     if character is None:
+        mark_outcome(request, "rejected")
         return JsonResponse(
             {"error": "キャラクターが存在しません。"},
             status=400,
@@ -87,6 +89,7 @@ def start_fishing(request):
         rarity=rarity,
     )
 
+    mark_outcome(request, "accepted")
     return JsonResponse({
         "session_id": session.id,
         "rarity": rarity,
@@ -115,6 +118,7 @@ def finish_fishing(request):
             request.POST.get("session_id", 0)
         )
     except (TypeError, ValueError):
+        mark_outcome(request, "rejected")
         return JsonResponse(
             {"error": "セッションIDが不正です。"},
             status=400,
@@ -132,6 +136,7 @@ def finish_fishing(request):
     )
 
     if character is None:
+        mark_outcome(request, "rejected")
         return JsonResponse(
             {"error": "キャラクターが存在しません。"},
             status=400,
@@ -152,6 +157,7 @@ def finish_fishing(request):
     )
 
     if session is None:
+        mark_outcome(request, "rejected")
         return JsonResponse(
             {"error": "釣り記録が見つかりません。"},
             status=404,
@@ -162,12 +168,14 @@ def finish_fishing(request):
     # ====================================
 
     if session.status != FishingSession.Status.PLAYING:
+        mark_outcome(request, "already_finished")
         return JsonResponse(
             {"error": "この釣りはすでに終了しています。"},
             status=400,
         )
 
     if session.reward_claimed:
+        mark_outcome(request, "already_finished")
         return JsonResponse(
             {"error": "報酬はすでに受け取り済みです。"},
             status=400,
@@ -185,6 +193,7 @@ def finish_fishing(request):
 
     # 8秒未満の釣り成功申告は禁止
     if elapsed < 8:
+        mark_outcome(request, "too_early")
         return JsonResponse(
             {"error": "釣り終了までの時間が短すぎます。"},
             status=400,
@@ -202,6 +211,7 @@ def finish_fishing(request):
             ]
         )
 
+        mark_outcome(request, "expired")
         return JsonResponse(
             {"error": "釣りの有効時間が過ぎました。"},
             status=400,
@@ -229,6 +239,7 @@ def finish_fishing(request):
 
         newly_unlocked = record_fishing(character)
 
+        mark_outcome(request, "fishing_failed")
         return JsonResponse({
             "success": False,
             "message": "魚は釣れませんでした。",
@@ -250,6 +261,7 @@ def finish_fishing(request):
     )
 
     if fish_name is None:
+        mark_outcome(request, "rejected")
         return JsonResponse(
             {"error": "魚の種類が不正です。"},
             status=400,
@@ -262,6 +274,7 @@ def finish_fishing(request):
     )
 
     if fish_item is None:
+        mark_outcome(request, "server_error")
         return JsonResponse(
             {"error": "魚アイテムが登録されていません。"},
             status=500,
@@ -314,6 +327,7 @@ def finish_fishing(request):
     # 釣り実績の記録と通知
     newly_unlocked = record_fishing(character)
 
+    mark_outcome(request, "fishing_success")
     return JsonResponse({
         "success": True,
         "fish_name": fish_name,

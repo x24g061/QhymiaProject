@@ -1,0 +1,49 @@
+========== COMPILE CHECK ==========
+========== A9 DETECTOR CONTRACT ==========
+[PASS] 8 detector IDs
+[PASS] threshold boundary: 0
+[PASS] threshold boundary: 50
+[PASS] threshold boundary: 79.999
+[PASS] threshold boundary: 80
+[PASS] threshold boundary: 100
+[PASS] invalid score: -1
+[PASS] invalid threshold: -1
+[PASS] invalid score: 101
+[PASS] invalid threshold: 101
+[PASS] invalid score: nan
+[PASS] invalid threshold: nan
+[PASS] invalid score: inf
+[PASS] invalid threshold: inf
+[PASS] invalid score: True
+[PASS] invalid threshold: True
+
+========== OBSERVATION REQUIREMENTS ==========
+[PASS] days=0
+[PASS] days=2
+[PASS] total_operations=0
+[PASS] total_operations=29
+[PASS] missing detector features
+[PASS] custom threshold
+
+========== ASSET AUDIT SEPARATION ==========
+[PASS] audit status: no_observed_anomaly
+[PASS] audit status: anomaly
+[PASS] audit status: incomplete
+[PASS] audit status: anomaly
+[PASS] audit status: unobserved
+[PASS] audit status: unobserved
+
+========== ALL DETECTOR IDS ==========
+[PASS] A9-01
+[PASS] A9-02
+[PASS] A9-03
+[PASS] A9-04
+[PASS] A9-05
+[PASS] A9-06
+[PASS] A9-07
+[PASS] A9-08
+[PASS] unknown detector ID
+
+========== SUMMARY ==========
+Passed conditions: 37
+ALL CHECKS PASSED

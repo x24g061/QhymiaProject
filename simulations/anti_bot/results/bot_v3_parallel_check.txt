@@ -1,0 +1,175 @@
+V3 PARALLEL PERFORMANCE CHECK
+Logical CPUs: 8
+Available CPUs: 8
+Models: 36
+Players: 144
+Days: 2
+Player-days: 288
+Repeats: 2
+Worker counts: (1, 2, 4, 8)
+
+=== RUN 1 WORKERS=1 ===
+  12/144 elapsed=3.31s
+  24/144 elapsed=5.23s
+  36/144 elapsed=9.22s
+  48/144 elapsed=14.55s
+  60/144 elapsed=22.44s
+  72/144 elapsed=27.16s
+  84/144 elapsed=28.75s
+  96/144 elapsed=30.96s
+  108/144 elapsed=33.27s
+  120/144 elapsed=34.65s
+  132/144 elapsed=37.01s
+  144/144 elapsed=40.00s
+Elapsed: 39.998s
+Peak sampled RSS: 24.95 MiB
+Summed task time: 39.986s
+Result consistency: PASS
+
+=== RUN 1 WORKERS=2 ===
+  12/144 elapsed=2.55s
+  24/144 elapsed=3.88s
+  36/144 elapsed=7.04s
+  48/144 elapsed=11.74s
+  60/144 elapsed=17.35s
+  72/144 elapsed=18.48s
+  84/144 elapsed=19.69s
+  96/144 elapsed=21.43s
+  108/144 elapsed=22.86s
+  120/144 elapsed=24.06s
+  132/144 elapsed=25.63s
+  144/144 elapsed=27.48s
+Elapsed: 27.525s
+Peak sampled RSS: 85.36 MiB
+Summed task time: 54.159s
+Result consistency: PASS
+
+=== RUN 1 WORKERS=4 ===
+  12/144 elapsed=2.40s
+  24/144 elapsed=3.90s
+  36/144 elapsed=7.48s
+  48/144 elapsed=12.05s
+  60/144 elapsed=19.08s
+  72/144 elapsed=19.08s
+  84/144 elapsed=19.08s
+  96/144 elapsed=19.08s
+  108/144 elapsed=19.08s
+  120/144 elapsed=19.08s
+  132/144 elapsed=19.08s
+  144/144 elapsed=19.91s
+Elapsed: 19.951s
+Peak sampled RSS: 132.71 MiB
+Summed task time: 77.869s
+Result consistency: PASS
+
+=== RUN 1 WORKERS=8 ===
+  12/144 elapsed=2.64s
+  24/144 elapsed=4.39s
+  36/144 elapsed=9.89s
+  48/144 elapsed=16.93s
+  60/144 elapsed=20.36s
+  72/144 elapsed=20.36s
+  84/144 elapsed=20.36s
+  96/144 elapsed=20.36s
+  108/144 elapsed=20.36s
+  120/144 elapsed=20.36s
+  132/144 elapsed=20.36s
+  144/144 elapsed=20.36s
+Elapsed: 20.414s
+Peak sampled RSS: 222.46 MiB
+Summed task time: 131.927s
+Result consistency: PASS
+
+=== RUN 2 WORKERS=8 ===
+  12/144 elapsed=1.97s
+  24/144 elapsed=3.83s
+  36/144 elapsed=9.44s
+  48/144 elapsed=15.84s
+  60/144 elapsed=21.68s
+  72/144 elapsed=21.68s
+  84/144 elapsed=21.69s
+  96/144 elapsed=21.69s
+  108/144 elapsed=21.69s
+  120/144 elapsed=21.69s
+  132/144 elapsed=21.69s
+  144/144 elapsed=21.69s
+Elapsed: 21.729s
+Peak sampled RSS: 222.82 MiB
+Summed task time: 127.406s
+Result consistency: PASS
+
+=== RUN 2 WORKERS=4 ===
+  12/144 elapsed=1.92s
+  24/144 elapsed=3.26s
+  36/144 elapsed=6.87s
+  48/144 elapsed=12.11s
+  60/144 elapsed=19.31s
+  72/144 elapsed=19.31s
+  84/144 elapsed=19.31s
+  96/144 elapsed=19.31s
+  108/144 elapsed=19.31s
+  120/144 elapsed=19.31s
+  132/144 elapsed=19.31s
+  144/144 elapsed=20.25s
+Elapsed: 20.277s
+Peak sampled RSS: 133.08 MiB
+Summed task time: 79.776s
+Result consistency: PASS
+
+=== RUN 2 WORKERS=2 ===
+  12/144 elapsed=2.44s
+  24/144 elapsed=3.80s
+  36/144 elapsed=7.49s
+  48/144 elapsed=12.77s
+  60/144 elapsed=19.29s
+  72/144 elapsed=20.72s
+  84/144 elapsed=22.10s
+  96/144 elapsed=23.88s
+  108/144 elapsed=25.23s
+  120/144 elapsed=26.33s
+  132/144 elapsed=28.02s
+  144/144 elapsed=29.83s
+Elapsed: 29.859s
+Peak sampled RSS: 88.13 MiB
+Summed task time: 59.178s
+Result consistency: PASS
+
+=== RUN 2 WORKERS=1 ===
+  12/144 elapsed=3.00s
+  24/144 elapsed=4.55s
+  36/144 elapsed=9.39s
+  48/144 elapsed=15.85s
+  60/144 elapsed=24.86s
+  72/144 elapsed=29.66s
+  84/144 elapsed=31.54s
+  96/144 elapsed=33.94s
+  108/144 elapsed=36.06s
+  120/144 elapsed=37.29s
+  132/144 elapsed=39.26s
+  144/144 elapsed=41.88s
+Elapsed: 41.878s
+Peak sampled RSS: 42.93 MiB
+Summed task time: 41.867s
+Result consistency: PASS
+
+=== FINAL PERFORMANCE RESULTS ===
+Workers=1: time=40.938s speedup=1.000x peak_rss=42.93MiB efficiency=100.00%
+Workers=2: time=28.692s speedup=1.427x peak_rss=88.13MiB efficiency=71.34%
+Workers=4: time=20.114s speedup=2.035x peak_rss=133.08MiB efficiency=50.88%
+Workers=8: time=21.071s speedup=1.943x peak_rss=222.82MiB efficiency=24.29%
+
+=== SUMMARY ===
+Fastest workers: 4
+Fastest time: 20.114s
+Best parallel speedup: 2.035x
+Fastest mode RSS: 133.08 MiB
+Total operations: 703,488
+Total requests: 930,846
+Total events: 2,337,822
+Behavior features: IDENTICAL
+Context features: IDENTICAL
+Asset feature schema: IDENTICAL
+Daily results: IDENTICAL
+Random seed reproducibility: PASS
+Event completeness: PASS
+ALL CHECKS PASSED

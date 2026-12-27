@@ -1,3 +1,4 @@
+from apps.anti_bot.outcomes import mark_outcome
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -153,6 +154,7 @@ def create_market_listing(
 
     if request.method != "POST":
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -174,6 +176,7 @@ def create_market_listing(
             "キャラクターを作成してから利用してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -210,6 +213,7 @@ def create_market_listing(
             "アイテムが見つかりません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -227,6 +231,7 @@ def create_market_listing(
             "このアイテムはフリーマーケットへ出品できません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -238,6 +243,7 @@ def create_market_listing(
             "装備品は装備出品画面から出品してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -269,6 +275,7 @@ def create_market_listing(
             "個数と価格には数字を入力してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -284,6 +291,7 @@ def create_market_listing(
             "出品数は1個以上にしてください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -293,6 +301,7 @@ def create_market_listing(
             request,
             "価格が保存可能な上限を超えています。",
         )
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
     if unit_price < 1:
@@ -302,6 +311,7 @@ def create_market_listing(
             "価格は1Q以上にしてください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -313,6 +323,7 @@ def create_market_listing(
             "所持数を超えて出品することはできません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -356,6 +367,7 @@ def create_market_listing(
         ),
     )
 
+    mark_outcome(request, "accepted")
     return redirect(
         "shop:shop"
     )
@@ -375,6 +387,7 @@ def create_equipment_listing(
 
     if request.method != "POST":
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -396,6 +409,7 @@ def create_equipment_listing(
             "キャラクターを作成してから利用してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -428,6 +442,7 @@ def create_equipment_listing(
             "装備が見つかりません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -445,6 +460,7 @@ def create_equipment_listing(
             "装備中の装備は出品できません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -456,6 +472,7 @@ def create_equipment_listing(
             "この装備はフリーマーケットへ出品できません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -470,6 +487,7 @@ def create_equipment_listing(
             "この装備はすでに出品中です。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -494,6 +512,7 @@ def create_equipment_listing(
             "価格には数字を入力してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -503,6 +522,7 @@ def create_equipment_listing(
             request,
             "価格が保存可能な上限を超えています。",
         )
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
     if unit_price < 1:
@@ -512,6 +532,7 @@ def create_equipment_listing(
             "価格は1Q以上にしてください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -538,6 +559,7 @@ def create_equipment_listing(
         ),
     )
 
+    mark_outcome(request, "accepted")
     return redirect(
         "shop:shop"
     )
@@ -557,6 +579,7 @@ def cancel_market_listing(
 
     if request.method != "POST":
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -578,6 +601,7 @@ def cancel_market_listing(
             "キャラクターを作成してから利用してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -616,6 +640,7 @@ def cancel_market_listing(
             "出品情報が見つかりません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -631,6 +656,7 @@ def cancel_market_listing(
             "この出品はキャンセルできません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -657,6 +683,7 @@ def cancel_market_listing(
                 request,
                 "アイテムの所持数が上限を超えるため出品を取り消せません。",
             )
+            mark_outcome(request, "rejected")
             return redirect("shop:shop")
 
         inventory_item, created = (
@@ -703,6 +730,7 @@ def cancel_market_listing(
         ),
     )
 
+    mark_outcome(request, "accepted")
     return redirect(
         "shop:shop"
     )
@@ -722,6 +750,7 @@ def buy_market_listing(
 
     if request.method != "POST":
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -744,6 +773,7 @@ def buy_market_listing(
             "キャラクターを作成してから利用してください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -763,10 +793,12 @@ def buy_market_listing(
 
     if seller_id is None:
         messages.error(request, "出品情報が見つかりません。")
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
     if buyer.pk == seller_id:
         messages.error(request, "自分が出品した商品は購入できません。")
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
     locked_characters = {}
@@ -808,6 +840,7 @@ def buy_market_listing(
             "出品情報が見つかりません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -824,6 +857,7 @@ def buy_market_listing(
             "この商品はすでに販売終了しています。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -836,6 +870,7 @@ def buy_market_listing(
             "自分が出品した商品は購入できません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -864,6 +899,7 @@ def buy_market_listing(
             "購入個数が正しくありません。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -876,6 +912,7 @@ def buy_market_listing(
             "購入個数は1個以上にしてください。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -901,6 +938,7 @@ def buy_market_listing(
                 "装備品は1個ずつ購入してください。",
             )
 
+            mark_outcome(request, "rejected")
             return redirect(
                 "shop:shop"
             )
@@ -920,6 +958,7 @@ def buy_market_listing(
                 ),
             )
 
+            mark_outcome(request, "rejected")
             return redirect(
                 "shop:shop"
             )
@@ -950,6 +989,7 @@ def buy_market_listing(
             ),
         )
 
+        mark_outcome(request, "rejected")
         return redirect(
             "shop:shop"
         )
@@ -961,6 +1001,7 @@ def buy_market_listing(
 
     if listing.seller_id != seller.pk:
         messages.error(request, "出品情報が変更されました。")
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
 
@@ -973,6 +1014,7 @@ def buy_market_listing(
             request,
             "出品者の所持金が上限を超えるため購入できません。",
         )
+        mark_outcome(request, "rejected")
         return redirect("shop:shop")
 
     if not is_equipment:
@@ -989,6 +1031,7 @@ def buy_market_listing(
                 request,
                 "アイテムの所持数が上限を超えるため購入できません。",
             )
+            mark_outcome(request, "rejected")
             return redirect("shop:shop")
 
     buyer.gold -= total_price
@@ -1267,6 +1310,7 @@ def buy_market_listing(
         )
 
 
+    mark_outcome(request, "accepted")
     return redirect(
         "shop:shop"
     )

@@ -1,0 +1,72 @@
+========== BRANCH ==========
+feature/anti-bot-system
+========== PATCH ==========
+[OK] simulations/anti_bot/asset_features_v3.py
+[OK] simulations/anti_bot/check_asset_features_v3.py
+========== DIFF CHECK ==========
+========== TEST ==========
+========== ASSET FEATURE CONTRACT ==========
+[PASS] empty/missing audit is not classified as zero-risk
+[PASS] audited no-action day distinguished from missing data
+[PASS] malformed audit records fail explicitly
+[PASS] opposing deviations cannot cancel across identities or days
+[PASS] owner identifier and absolute day are not exported
+[PASS] unexpected assets and overlapping reasons handled without division by zero
+
+========== ALL 36 BEHAVIOR MODELS (E00) ==========
+[PASS] P01 | verified=35
+[PASS] P02 | verified=49
+[PASS] P03 | verified=51
+[PASS] P04 | verified=50
+[PASS] P05 | verified=68
+[PASS] P06 | verified=91
+[PASS] P07 | verified=167
+[PASS] P08 | verified=45
+[PASS] P09 | verified=59
+[PASS] P10 | verified=23
+[PASS] P11 | verified=87
+[PASS] P12 | verified=155
+[PASS] P13 | verified=50
+[PASS] P14 | verified=94
+[PASS] P15 | verified=44
+[PASS] P16 | verified=43
+[PASS] P17 | verified=50
+[PASS] P18 | verified=44
+[PASS] P19 | verified=167
+[PASS] P20 | verified=49
+[PASS] B01 | verified=46
+[PASS] B02 | verified=44
+[PASS] B03 | verified=49
+[PASS] B04 | verified=57
+[PASS] B05 | verified=111
+[PASS] B06 | verified=71
+[PASS] B07 | verified=49
+[PASS] B08 | verified=96
+[PASS] B09 | verified=1038
+[PASS] B10 | verified=46
+[PASS] B11 | verified=46
+[PASS] B12 | verified=45
+[PASS] B13 | verified=179
+[PASS] B14 | verified=25
+[PASS] B15 | verified=74
+[PASS] B16 | verified=94
+
+========== ALL 10 ASSET FAULT MODELS ==========
+[PASS] E00 | verified=1557 injected=0 observed=0
+[PASS] E01 | verified=1557 injected=707 observed=707
+[PASS] E02 | verified=1557 injected=339 observed=339
+[PASS] E03 | verified=1557 injected=628 observed=628
+[PASS] E04 | verified=1557 injected=1319 observed=1319
+[PASS] E05 | verified=1557 injected=1319 observed=1319
+[PASS] E06 | verified=1557 injected=1319 observed=1319
+[PASS] E07 | verified=1557 injected=339 observed=339
+[PASS] E08 | verified=1557 injected=392 observed=392
+[PASS] E09 | verified=1557 injected=2 observed=2
+[PASS] identical normal/BOT observation models and zero ground-truth leakage
+
+========== SUMMARY ==========
+Feature schema columns: 58
+Normal verified operations: 3,491
+Injected/observed: 6,364/6,364
+Passed conditions: 53
+ALL CHECKS PASSED

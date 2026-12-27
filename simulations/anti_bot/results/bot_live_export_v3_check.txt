@@ -1,0 +1,119 @@
+[OK] Live model export registration
+[PASS] Live volume feature contract
+
+========== SOURCE DATASET ==========
+Volume keys: 10
+Battle timing keys: 308
+Combined keys: 318
+
+========== FEATURE PROJECTION ==========
+Loaded: 3,000/18,000
+Loaded: 6,000/18,000
+Loaded: 9,000/18,000
+Loaded: 12,000/18,000
+Loaded: 15,000/18,000
+Loaded: 18,000/18,000
+LIVE-A: shape=(18000, 10) availability=100.00%
+LIVE-B: shape=(18000, 318) availability=81.43%
+
+========== DATA SPLITS ==========
+TRAIN: normal=4000 bot=3200
+CALIBRATION: normal=3000 bot=2400
+EVALUATION: normal=3000 bot=2400
+[PASS] Independent splits
+[PASS] Pilot data isolated from final evaluation
+
+========== LIVE MODEL CALIBRATION ==========
+/home/aluka/QhymiaProject/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+LIVE-A/LR cal_TPR=10.042% cal_FP=0 threshold=0.9341983805
+LIVE-A/ET cal_TPR=9.542% cal_FP=0 threshold=0.9952450042
+/home/aluka/QhymiaProject/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+LIVE-B/LR cal_TPR=37.667% cal_FP=0 threshold=0.9814998462
+LIVE-B/ET cal_TPR=67.708% cal_FP=0 threshold=0.8461061508
+Selected by calibration: LIVE-B/ET
+
+========== HISTORICAL EVALUATION ==========
+LIVE-A/LR | AUC=0.70617 TPR=10.000% FPR=0.000% FPR95upper=0.0998% TP=240 FP=0 TN=3000 FN=2160
+LIVE-A/ET | AUC=0.77587 TPR=9.708% FPR=0.067% FPR95upper=0.2097% TP=233 FP=2 TN=2998 FN=2167
+LIVE-B/LR | AUC=0.93376 TPR=36.833% FPR=0.000% FPR95upper=0.0998% TP=884 FP=0 TN=3000 FN=1516
+LIVE-B/ET | AUC=0.97611 TPR=68.167% FPR=0.000% FPR95upper=0.0998% TP=1636 FP=0 TN=3000 FN=764
+
+========== MODEL DETAILS ==========
+B01: 150/150 (100.000%)
+B02: 79/150 (52.667%)
+B03: 65/150 (43.333%)
+B04: 126/150 (84.000%)
+B05: 150/150 (100.000%)
+B06: 76/150 (50.667%)
+B07: 0/150 (0.000%)
+B08: 114/150 (76.000%)
+B09: 150/150 (100.000%)
+B10: 149/150 (99.333%)
+B11: 150/150 (100.000%)
+B12: 150/150 (100.000%)
+B13: 150/150 (100.000%)
+B14: 25/150 (16.667%)
+B15: 102/150 (68.000%)
+B16: 0/150 (0.000%)
+P01: 0/150 (0.000%)
+P02: 0/150 (0.000%)
+P03: 0/150 (0.000%)
+P04: 0/150 (0.000%)
+P05: 0/150 (0.000%)
+P06: 0/150 (0.000%)
+P07: 0/150 (0.000%)
+P08: 0/150 (0.000%)
+P09: 0/150 (0.000%)
+P10: 0/150 (0.000%)
+P11: 0/150 (0.000%)
+P12: 0/150 (0.000%)
+P13: 0/150 (0.000%)
+P14: 0/150 (0.000%)
+P15: 0/150 (0.000%)
+P16: 0/150 (0.000%)
+P17: 0/150 (0.000%)
+P18: 0/150 (0.000%)
+P19: 0/150 (0.000%)
+P20: 0/150 (0.000%)
+
+========== SUMMARY ==========
+Players: 18,000
+Existing dataset reused: YES
+Additional event simulation: NONE
+Primary: LIVE-B/ET
+Runtime feature parity: NOT YET VERIFIED
+Real-world calibration: NOT YET VERIFIED
+Historical split reused: YES
+Live inference enabled: FALSE
+Automatic BAN: FALSE
+Elapsed: 38.13s
+ALL LIVE CANDIDATE CHECKS COMPLETED
+
+========== LIVE MODEL EXPORT ==========
+[PASS] Selected algorithm reproduced
+[PASS] Classifier label ordering
+[PASS] Training and runtime feature order identical
+[PASS] Calibration prediction equivalence
+[PASS] Calibration threshold equivalence
+[PASS] Zero calibration false positives
+[PASS] Evaluation prediction equivalence
+[PASS] Historical detection performance reproduced
+Detection rate: 68.167%
+False positive rate: 0.000%
+[PASS] Automatic BAN disabled
+[PASS] Incomplete observation rejected
+[PASS] Incomplete observation rejected
+[PASS] Missing observation rejected
+[PASS] Saved model readback equivalence
+Artifact: /home/aluka/QhymiaProject/simulations/anti_bot/datasets/live_monitor_model_v3.json.gz
+Size: 2679.24 KiB
+SHA256: d16e50f3688baa1e1717d9da5be4cecb98e90f1ab69214107e6f0c8ca6ff3dd7
+Features: 318
+Trees: 128
+Mode: SHADOW_ONLY
+ALL LIVE MODEL EXPORT CHECKS PASSED
+========== ORIGINAL MODEL INTEGRITY ==========
+simulations/anti_bot/datasets/unified_monitor_model_v3.json.gz: OK
+========== DIFF CHECK ==========

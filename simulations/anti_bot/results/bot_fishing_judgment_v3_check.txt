@@ -1,0 +1,25 @@
+========== FISHING JUDGMENT V3 ==========
+[PASS] 経過時間 0.000秒 | too_early | 報酬 0
+[PASS] 経過時間 7.999秒 | too_early | 報酬 0
+[PASS] 経過時間 8.000秒 | success | 報酬 1
+[PASS] 経過時間 8.001秒 | success | 報酬 1
+[PASS] 経過時間 30.000秒 | success | 報酬 1
+[PASS] 経過時間 119.999秒 | success | 報酬 1
+[PASS] 経過時間 120.000秒 | success | 報酬 1
+[PASS] 経過時間 120.001秒 | expired | 報酬 0
+[PASS] 経過時間 300.000秒 | expired | 報酬 0
+[PASS] 正常失敗
+[PASS] 早期終了要求後の正常終了
+[PASS] 二重取得防止
+[PASS] セッション再開始
+[PASS] 不明なセッション
+[PASS] 有効期限切れ後の再要求
+[PASS] 日跨ぎセッション
+[PASS] 時刻逆行拒否
+
+========== SUMMARY ==========
+釣り時間境界: OK
+セッション管理: OK
+報酬整合性: OK
+日跨ぎ処理: OK
+ALL CHECKS PASSED

@@ -1,0 +1,13 @@
+========== V3 OBSERVATION CHECK ==========
+[PASS] 操作イベント
+[PASS] CT終了前の操作
+[PASS] セッション時間
+[PASS] 釣り結果集計
+[PASS] 観測データ不足
+[PASS] 報酬観測
+[PASS] V2互換性
+[PASS] 24時間活動データ
+[PASS] 不完全なイベント記録
+
+全9項目 PASS
+========== COMPLETE ==========

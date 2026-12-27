@@ -1,0 +1,65 @@
+========== DATABASE VERIFICATION ==========
+[PASS] Database integrity and configuration
+[PASS] All 18,000 observations and labels
+
+========== FEATURE LOADING ==========
+Loaded: 3000/18000
+Loaded: 6000/18000
+Loaded: 9000/18000
+Loaded: 12000/18000
+Loaded: 15000/18000
+Loaded: 18000/18000
+OLD57: (18000, 57) availability=89.93%
+OLD51: (18000, 51) availability=88.74%
+NEW1342: (18000, 1342) availability=83.62%
+
+========== DATASET TOTALS ==========
+Players: 18,000
+Observation days: 252,000
+Operations: 531,983,121
+Requests: 736,202,795
+Events: 1,800,169,037
+Database size: 330.91 MiB
+
+========== DATA SPLITS ==========
+TRAIN: normal=4000 bot=3200
+CALIBRATION: normal=3000 bot=2400
+EVALUATION: normal=3000 bot=2400
+[PASS] Independent splits
+[PASS] Pilot data isolated from final evaluation
+
+========== MODEL TRAINING ==========
+[PASS] Classifier label contract
+[PASS] All 128 trees available
+
+========== PORTABLE INFERENCE ==========
+[PASS] Calibration score equivalence
+[PASS] Original threshold reproduced
+[PASS] Zero calibration false positives
+[PASS] Evaluation score equivalence
+
+========== REPRODUCED PERFORMANCE ==========
+TPR: 84.667%
+FPR: 0.033%
+TP=2032 FP=1
+TN=2999 FN=368
+[PASS] Original final evaluation reproduced
+
+========== MONITOR SAFETY ==========
+[PASS] Automatic BAN disabled
+[PASS] Insufficient observation period rejected
+[PASS] Incomplete observations rejected
+[PASS] All missing features rejected
+[PASS] Unexpected input rejected
+
+========== MODEL EXPORT ==========
+[PASS] Saved model readback equivalence
+Model: /home/aluka/QhymiaProject/simulations/anti_bot/datasets/unified_monitor_model_v3.json.gz
+Model size: 1.48 MiB
+SHA256: 2fd3f61b83a0296432d0ed76398f725b379836a788704b84e9d0574f74cfffa2
+Algorithm: NEW1342/ET
+Trees: 128
+Input features: 1342
+Mode: MONITOR_ONLY
+Elapsed: 57.690s
+ALL MODEL EXPORT CHECKS PASSED

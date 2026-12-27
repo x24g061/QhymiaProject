@@ -29,6 +29,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("admin-panel/bot-monitor/", include("apps.anti_bot.urls")),
     path("achievements/", include("apps.achievements.urls")),
     path("raid/", include("apps.raid.urls")),
     path('admin/', admin.site.urls),

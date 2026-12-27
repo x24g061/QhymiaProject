@@ -1,0 +1,50 @@
+========== A9 FEATURES INITIAL CHECK ==========
+[PASS] 空データ処理
+[PASS] P01 | ライトユーザー | requests=103
+[PASS] P02 | 一般ユーザー | requests=109
+[PASS] P03 | ヘビーユーザー | requests=104
+[PASS] P04 | 高頻度プレイヤー | requests=99
+[PASS] P05 | 初心者 | requests=198
+[PASS] P06 | 高速周回プレイヤー | requests=180
+[PASS] P07 | デバッグ利用者 | requests=494
+[PASS] P08 | 通信不安定ユーザー | requests=134
+[PASS] P09 | 複数タブ利用者 | requests=171
+[PASS] P10 | ながらプレイ | requests=98
+[PASS] P11 | 釣り専門プレイヤー | requests=396
+[PASS] P12 | フリマ専門プレイヤー | requests=482
+[PASS] P13 | 超長時間プレイヤー | requests=99
+[PASS] P14 | 超高速周回型 | requests=194
+[PASS] P15 | 探索専門型 | requests=83
+[PASS] P16 | 闘技場専門型 | requests=83
+[PASS] P17 | 短時間集中型 | requests=99
+[PASS] P18 | 通信障害・複数タブ型 | requests=174
+[PASS] P19 | 長時間デバッグ型 | requests=509
+[PASS] P20 | 低ばらつき型 | requests=94
+[PASS] B01 | 単純マクロ型 | requests=94
+[PASS] B02 | 不規則操作型 | requests=95
+[PASS] B03 | 長時間稼働型 | requests=100
+[PASS] B04 | 大量通信型 | requests=525
+[PASS] B05 | 釣り自動化型 | requests=518
+[PASS] B06 | 複数操作型 | requests=323
+[PASS] B07 | 人間模倣型 | requests=109
+[PASS] B08 | 複合型 | requests=291
+[PASS] B09 | デバッグ状態のBOT | requests=3,647
+[PASS] B10 | 短時間稼働型 | requests=94
+[PASS] B11 | 探索自動化型 | requests=94
+[PASS] B12 | 闘技場自動化型 | requests=94
+[PASS] B13 | フリマ自動化型 | requests=695
+[PASS] B14 | 低頻度自動化型 | requests=69
+[PASS] B15 | 通信異常複合型 | requests=219
+[PASS] B16 | 高速周回模倣型 | requests=194
+[PASS] 人間模倣モデル比較
+[PASS] 資産監査と行動特徴量の分離
+[PASS] 正解ラベル・内部予定時間の排除
+[PASS] 欠損データ処理
+[PASS] 不正な観測期間の拒否
+
+========== SUMMARY ==========
+行動特徴量: 57
+文脈情報: 32
+独立資産監査項目: 58
+総項目数: 147
+ALL CHECKS PASSED

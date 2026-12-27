@@ -1,0 +1,49 @@
+========== COOLDOWN V3 CHECK ==========
+[PASS] normal           | 期限前=(40, 40) | 期限後=(40, 40)
+[PASS] boost            | 期限前=(20, 20) | 期限後=(20, 20)
+[PASS] beginner         | 期限前=(20, 20) | 期限後=(40, 40)
+[PASS] both             | 期限前=(10, 10) | 期限後=(20, 20)
+[PASS] debug            | 期限前=(0, 40) | 期限後=(0, 40)
+[PASS] debug_boost      | 期限前=(0, 20) | 期限後=(0, 20)
+[PASS] debug_beginner   | 期限前=(0, 20) | 期限後=(0, 40)
+[PASS] debug_both       | 期限前=(0, 10) | 期限後=(0, 20)
+
+========== SHARED CT CHECK ==========
+[PASS] 通常探索→闘技場の共有CT
+[PASS] 通常闘技場→探索の共有CT
+[PASS] デバッグ闘技場のCT維持
+[PASS] デバッグ探索によるCT無視
+[PASS] デバッグ探索による共有CT上書き
+[PASS] 闘技場CTの再設定
+[PASS] 非戦闘操作は共有CTに影響しない
+
+========== TIMELINE CHECK ==========
+[PASS] normal           | 操作数=3,674
+[PASS] boost            | 操作数=7,095
+[PASS] beginner         | 操作数=5,382
+[PASS] both             | 操作数=10,383
+[PASS] debug            | 操作数=14,353
+[PASS] debug_boost      | 操作数=25,149
+[PASS] debug_beginner   | 操作数=20,167
+[PASS] debug_both       | 操作数=35,522
+
+========== INTEGRATION CHECK ==========
+[PASS] 統合観測: normal
+[PASS] 統合観測: boost
+[PASS] 統合観測: beginner
+[PASS] 統合観測: both
+[PASS] 統合観測: debug
+[PASS] 統合観測: debug_boost
+[PASS] 統合観測: debug_beginner
+[PASS] 統合観測: debug_both
+
+========== SUMMARY ==========
+CT状態数: 8
+CT期限検証: 56件
+共有CT境界テスト: 7項目
+時系列検証日数: 640
+時系列検証操作数: 121,725
+統合観測テスト: 16件
+全検証結果: PASS
+処理時間: 1.86秒
+========== COMPLETE ==========

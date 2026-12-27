@@ -1,0 +1,82 @@
+========== COMPILE CHECK ==========
+
+========== UNIFIED FEATURE CHECK ==========
+[PASS] Empty observation rejected
+[PASS] Duplicate field rejected
+[PASS] Incorrect field count rejected
+[PASS] NaN rejected
+[PASS] Infinity rejected
+[PASS] String rejected
+[PASS] Boolean rejected
+[PASS] Valid numeric and missing values
+Unit checks passed: 8
+[PASS] P01 fields=1850 behavior_available=1100/1448
+[PASS] P02 fields=1850 behavior_available=1324/1448
+[PASS] P03 fields=1850 behavior_available=1329/1448
+[PASS] P04 fields=1850 behavior_available=1324/1448
+[PASS] P05 fields=1850 behavior_available=1035/1448
+[PASS] P06 fields=1850 behavior_available=1015/1448
+[PASS] P07 fields=1850 behavior_available=1385/1448
+[PASS] P08 fields=1850 behavior_available=1339/1448
+[PASS] P09 fields=1850 behavior_available=1379/1448
+[PASS] P10 fields=1850 behavior_available=1180/1448
+[PASS] P11 fields=1850 behavior_available=1253/1448
+[PASS] P12 fields=1850 behavior_available=1272/1448
+[PASS] P13 fields=1850 behavior_available=1324/1448
+[PASS] P14 fields=1850 behavior_available=1010/1448
+[PASS] P15 fields=1850 behavior_available=993/1448
+[PASS] P16 fields=1850 behavior_available=993/1448
+[PASS] P17 fields=1850 behavior_available=1207/1448
+[PASS] P18 fields=1850 behavior_available=1339/1448
+[PASS] P19 fields=1850 behavior_available=1385/1448
+[PASS] P20 fields=1850 behavior_available=1289/1448
+[PASS] B01 fields=1850 behavior_available=1060/1448
+[PASS] B02 fields=1850 behavior_available=1281/1448
+[PASS] B03 fields=1850 behavior_available=1311/1448
+[PASS] B04 fields=1850 behavior_available=1364/1448
+[PASS] B05 fields=1850 behavior_available=1184/1448
+[PASS] B06 fields=1850 behavior_available=1404/1448
+[PASS] B07 fields=1850 behavior_available=1324/1448
+[PASS] B08 fields=1850 behavior_available=1127/1448
+[PASS] B09 fields=1850 behavior_available=1086/1448
+[PASS] B10 fields=1850 behavior_available=1033/1448
+[PASS] B11 fields=1850 behavior_available=928/1448
+[PASS] B12 fields=1850 behavior_available=928/1448
+[PASS] B13 fields=1850 behavior_available=918/1448
+[PASS] B14 fields=1850 behavior_available=1036/1448
+[PASS] B15 fields=1850 behavior_available=1112/1448
+[PASS] B16 fields=1850 behavior_available=1010/1448
+[PASS] Exact mimic: P02/B07
+[PASS] Exact mimic: P14/B16
+
+========== FINAL SUMMARY ==========
+Models: 36
+Observation days: 252
+Operations: 851,202
+Events: 3,046,489
+Behavior fields: 1448
+Context fields: 344
+Asset fields: 58
+Total fields: 1850
+behavior availability: 42581/52128 (81.69%)
+context availability: 12384/12384 (100.00%)
+asset availability: 1404/2088 (67.24%)
+Legacy extraction: 5.696030s
+Unified extraction: 5.673915s
+Legacy feature differences: 0
+Duplicate fields: 0
+Observation mutations: 0
+Exact mimic checks: 2/2 PASS
+Original source fingerprint: PASS
+Existing dataset changes: 0
+Production changes: 0
+Elapsed: 139.173s
+ALL UNIFIED FEATURE CHECKS PASSED
+
+real	2m13.750s
+user	2m12.968s
+sys	0m0.279s
+
+========== GIT DIFF CHECK ==========
+
+ALL STEP 8-9.2 CHECKS COMPLETED

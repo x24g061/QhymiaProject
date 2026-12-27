@@ -40,6 +40,7 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 # Application definition
 
 INSTALLED_APPS = [
+    "apps.anti_bot.apps.AntiBotConfig",
     "daphne",
 
     'django.contrib.admin',
@@ -92,6 +93,7 @@ MIDDLEWARE = [
 
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "apps.anti_bot.middleware.AntiBotObservationMiddleware",
 ]
 
 
@@ -259,3 +261,9 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     }
 }
+
+# BOT monitoring: disabled by default.
+BOT_MONITOR_ENABLED = env.bool("BOT_MONITOR_ENABLED", default=False)
+
+# Experimental inference, disabled by default.
+BOT_SHADOW_ENABLED = env.bool("BOT_SHADOW_ENABLED", default=False)

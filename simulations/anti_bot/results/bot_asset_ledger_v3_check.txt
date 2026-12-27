@@ -1,0 +1,43 @@
+======================================================================
+ASSET LEDGER V3 CHECK
+======================================================================
+[PASS] 01 Initial balances
+[PASS] 02 EXP reward
+[PASS] 03 Duplicate transaction rejected
+[PASS] 04 Cross-day ID reuse
+[PASS] 05 Cross-day reward
+[PASS] 06 Item type isolation
+[PASS] 07 Owner isolation
+[PASS] 08 Market purchase
+[PASS] 09 Market GOLD conservation
+[PASS] 10 Market item conservation
+[PASS] 11 Entry conservation
+[PASS] 12 Insufficient balance rejected
+[PASS] 13 Failed batch leaves balances unchanged
+[PASS] 14 Duplicate batch rejected
+[PASS] 15 Duplicate within batch rejected
+[PASS] 16 Negative cumulative EXP rejected
+[PASS] 17 Invalid initial balance rejected
+[PASS] 18 Invalid settlement day rejected
+[PASS] 19 Missing item ID rejected
+[PASS] 20 Ledger conservation
+
+======================================================================
+STRESS TEST
+======================================================================
+[PASS] 21 Stress transaction count
+[PASS] 22 Stress EXP balance
+[PASS] 23 Stress conservation
+[PASS] 24 Stress duplicate rejection
+[PASS] 25 No asset increase after duplicates
+
+======================================================================
+FINAL RESULT
+======================================================================
+Passed checks          : 25/25
+Normal transactions    : 100,000
+Duplicate attempts     : 10,000
+Final EXP              : 1,500,000
+Stress time            : 1.279s
+Total time             : 1.281s
+ALL CHECKS PASSED

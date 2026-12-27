@@ -1,0 +1,190 @@
+V3 PERFORMANCE MODE COMPARISON
+Models: 36
+Days per player: 2
+Repeats: 2
+
+=== RUN 1: FULL ===
+P01: operations=16 elapsed=0.01s
+P02: operations=685 elapsed=0.11s
+P03: operations=2,183 elapsed=0.32s
+P04: operations=3,527 elapsed=0.48s
+P05: operations=3,839 elapsed=0.52s
+P06: operations=9,826 elapsed=1.42s
+P07: operations=13,142 elapsed=2.01s
+P08: operations=13,375 elapsed=2.05s
+P09: operations=14,207 elapsed=2.23s
+P10: operations=14,909 elapsed=2.36s
+P11: operations=17,428 elapsed=2.87s
+P12: operations=18,857 elapsed=3.05s
+P13: operations=20,754 elapsed=3.26s
+P14: operations=24,222 elapsed=3.70s
+P15: operations=28,330 elapsed=4.09s
+P16: operations=30,767 elapsed=4.34s
+P17: operations=30,848 elapsed=4.35s
+P18: operations=31,590 elapsed=4.45s
+P19: operations=40,860 elapsed=5.43s
+P20: operations=42,699 elapsed=5.73s
+B01: operations=47,030 elapsed=6.22s
+B02: operations=49,012 elapsed=6.42s
+B03: operations=52,935 elapsed=6.83s
+B04: operations=55,406 elapsed=7.35s
+B05: operations=57,659 elapsed=7.72s
+B06: operations=61,432 elapsed=8.23s
+B07: operations=62,305 elapsed=8.34s
+B08: operations=70,583 elapsed=9.56s
+B09: operations=116,433 elapsed=14.29s
+B10: operations=116,474 elapsed=14.30s
+B11: operations=119,235 elapsed=14.63s
+B12: operations=125,079 elapsed=15.26s
+B13: operations=131,464 elapsed=16.07s
+B14: operations=131,623 elapsed=16.09s
+B15: operations=135,067 elapsed=16.53s
+B16: operations=136,599 elapsed=16.69s
+Elapsed: 16.689s
+Operations: 136,599
+Requests: 202,362
+Events: 475,560
+Result consistency: PASS
+
+=== RUN 1: BEHAVIOR ===
+P01: operations=16 elapsed=0.00s
+P02: operations=685 elapsed=0.05s
+P03: operations=2,183 elapsed=0.14s
+P04: operations=3,527 elapsed=0.23s
+P05: operations=3,839 elapsed=0.26s
+P06: operations=9,826 elapsed=0.61s
+P07: operations=13,142 elapsed=0.82s
+P08: operations=13,375 elapsed=0.84s
+P09: operations=14,207 elapsed=0.92s
+P10: operations=14,909 elapsed=1.01s
+P11: operations=17,428 elapsed=1.47s
+P12: operations=18,857 elapsed=1.55s
+P13: operations=20,754 elapsed=1.67s
+P14: operations=24,222 elapsed=1.96s
+P15: operations=28,330 elapsed=2.19s
+P16: operations=30,767 elapsed=2.33s
+P17: operations=30,848 elapsed=2.33s
+P18: operations=31,590 elapsed=2.40s
+P19: operations=40,860 elapsed=2.91s
+P20: operations=42,699 elapsed=3.01s
+B01: operations=47,030 elapsed=3.28s
+B02: operations=49,012 elapsed=3.41s
+B03: operations=52,935 elapsed=3.69s
+B04: operations=55,406 elapsed=4.15s
+B05: operations=57,659 elapsed=4.41s
+B06: operations=61,432 elapsed=4.77s
+B07: operations=62,305 elapsed=4.84s
+B08: operations=70,583 elapsed=5.55s
+B09: operations=116,433 elapsed=7.79s
+B10: operations=116,474 elapsed=7.79s
+B11: operations=119,235 elapsed=7.96s
+B12: operations=125,079 elapsed=8.33s
+B13: operations=131,464 elapsed=8.61s
+B14: operations=131,623 elapsed=8.62s
+B15: operations=135,067 elapsed=8.94s
+B16: operations=136,599 elapsed=9.04s
+Elapsed: 9.038s
+Operations: 136,599
+Requests: 202,362
+Events: 475,560
+Result consistency: PASS
+
+=== RUN 2: BEHAVIOR ===
+P01: operations=16 elapsed=0.00s
+P02: operations=685 elapsed=0.05s
+P03: operations=2,183 elapsed=0.14s
+P04: operations=3,527 elapsed=0.23s
+P05: operations=3,839 elapsed=0.30s
+P06: operations=9,826 elapsed=0.65s
+P07: operations=13,142 elapsed=0.83s
+P08: operations=13,375 elapsed=0.85s
+P09: operations=14,207 elapsed=0.92s
+P10: operations=14,909 elapsed=0.97s
+P11: operations=17,428 elapsed=1.24s
+P12: operations=18,857 elapsed=1.31s
+P13: operations=20,754 elapsed=1.43s
+P14: operations=24,222 elapsed=1.63s
+P15: operations=28,330 elapsed=1.83s
+P16: operations=30,767 elapsed=1.95s
+P17: operations=30,848 elapsed=1.96s
+P18: operations=31,590 elapsed=2.03s
+P19: operations=40,860 elapsed=2.57s
+P20: operations=42,699 elapsed=2.67s
+B01: operations=47,030 elapsed=2.92s
+B02: operations=49,012 elapsed=3.03s
+B03: operations=52,935 elapsed=3.27s
+B04: operations=55,406 elapsed=3.69s
+B05: operations=57,659 elapsed=3.98s
+B06: operations=61,432 elapsed=4.34s
+B07: operations=62,305 elapsed=4.41s
+B08: operations=70,583 elapsed=5.12s
+B09: operations=116,433 elapsed=7.13s
+B10: operations=116,474 elapsed=7.14s
+B11: operations=119,235 elapsed=7.38s
+B12: operations=125,079 elapsed=7.75s
+B13: operations=131,464 elapsed=8.00s
+B14: operations=131,623 elapsed=8.02s
+B15: operations=135,067 elapsed=8.33s
+B16: operations=136,599 elapsed=8.43s
+Elapsed: 8.429s
+Operations: 136,599
+Requests: 202,362
+Events: 475,560
+Result consistency: PASS
+
+=== RUN 2: FULL ===
+P01: operations=16 elapsed=0.00s
+P02: operations=685 elapsed=0.09s
+P03: operations=2,183 elapsed=0.28s
+P04: operations=3,527 elapsed=0.43s
+P05: operations=3,839 elapsed=0.47s
+P06: operations=9,826 elapsed=1.07s
+P07: operations=13,142 elapsed=1.41s
+P08: operations=13,375 elapsed=1.45s
+P09: operations=14,207 elapsed=1.56s
+P10: operations=14,909 elapsed=1.66s
+P11: operations=17,428 elapsed=2.06s
+P12: operations=18,857 elapsed=2.27s
+P13: operations=20,754 elapsed=2.48s
+P14: operations=24,222 elapsed=2.83s
+P15: operations=28,330 elapsed=3.22s
+P16: operations=30,767 elapsed=3.47s
+P17: operations=30,848 elapsed=3.48s
+P18: operations=31,590 elapsed=3.62s
+P19: operations=40,860 elapsed=4.68s
+P20: operations=42,699 elapsed=4.88s
+B01: operations=47,030 elapsed=5.31s
+B02: operations=49,012 elapsed=5.53s
+B03: operations=52,935 elapsed=5.99s
+B04: operations=55,406 elapsed=6.57s
+B05: operations=57,659 elapsed=6.92s
+B06: operations=61,432 elapsed=7.47s
+B07: operations=62,305 elapsed=7.58s
+B08: operations=70,583 elapsed=8.65s
+B09: operations=116,433 elapsed=12.69s
+B10: operations=116,474 elapsed=12.70s
+B11: operations=119,235 elapsed=12.97s
+B12: operations=125,079 elapsed=13.54s
+B13: operations=131,464 elapsed=14.33s
+B14: operations=131,623 elapsed=14.35s
+B15: operations=135,067 elapsed=14.87s
+B16: operations=136,599 elapsed=15.04s
+Elapsed: 15.039s
+Operations: 136,599
+Requests: 202,362
+Events: 475,560
+Result consistency: PASS
+
+=== FINAL RESULTS ===
+Full audit median: 15.864s
+Behavior only median: 8.734s
+Speedup: 1.816x
+Time reduction: 44.95%
+Behavior features: IDENTICAL
+Context features: IDENTICAL
+Operation counts: IDENTICAL
+Request counts: IDENTICAL
+Event counts: IDENTICAL
+Gameplay rewards: IDENTICAL
+Cooldown state: IDENTICAL
+ALL CHECKS PASSED
