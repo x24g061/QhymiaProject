@@ -1,0 +1,19 @@
+[PASS] Empty data, incomplete windows and rejected operations
+
+========== PROJECTION EQUIVALENCE ==========
+[PASS] P02 | days=14 | features=318 | requests=5,077
+[PASS] P06 | days=14 | features=318 | requests=42,376
+[PASS] B01 | days=14 | features=318 | requests=37,609
+[PASS] B05 | days=14 | features=318 | requests=25,585
+[PASS] B07 | days=14 | features=318 | requests=4,827
+
+========== SUMMARY ==========
+Feature schema: 318
+Tested models: 5
+Observation days: 70
+Requests: 115474
+Projection equivalence: PASS
+Actual production log validation: PENDING
+Live inference: DISABLED
+Elapsed: 21.98s
+ALL LIVE FEATURE CHECKS PASSED

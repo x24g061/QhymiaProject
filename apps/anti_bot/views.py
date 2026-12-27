@@ -14,7 +14,9 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from .models import RequestObservation
+from .models import RequestObservation, ShadowAssessment
+from .shadow_service import shadow_enabled, MODEL_SHA256
+from .live_observation import JST
 
 
 @never_cache
@@ -67,11 +69,32 @@ def monitor_dashboard(request):
         .order_by("-requests", "user_id")[:100]
     )
 
+    shadow_active = shadow_enabled()
+    shadow_rows = []
+
+    if shadow_active:
+        today = timezone.now().astimezone(JST).date()
+        shadow_rows = list(
+            ShadowAssessment.objects
+            .filter(
+                window_end__gte=today - timedelta(days=1),
+                window_end__lte=today,
+                model_sha256=MODEL_SHA256,
+            )
+            .select_related("user")
+            .order_by(
+                F("score").desc(nulls_last=True),
+                "user_id",
+            )[:100]
+        )
+
     return render(
         request,
         "anti_bot/dashboard.html",
         dict({
             "rows": rows,
+            "shadow_active": shadow_active,
+            "shadow_rows": shadow_rows,
             "enabled": getattr(
                 settings, "BOT_MONITOR_ENABLED", False
             ),

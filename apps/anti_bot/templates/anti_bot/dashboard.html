@@ -114,7 +114,7 @@ th { color: #93c5fd; }
         </tbody>
     </table>
     <p>拒否された操作だけでBOTとは判定しません。</p>
-    <p>機械学習判定：実環境の特徴量接続待ち</p>
+    <p>従来V3モデル：実環境には未適用</p>
     <p>自動BAN：無効</p>
 </section>
 
@@ -161,8 +161,69 @@ th { color: #93c5fd; }
     <p>受付済には正常な戦闘・釣りの失敗も含みます。</p>
     <p>CT拒否などの内訳は拒否件数に含まれます。</p>
     <p>機械学習準備状況：{{ model_readiness.status }}</p>
-    <p>疑惑スコアや自動BANには使用していません。</p>
+    <p>従来V3モデルを自動処罰には使用していません。</p>
 </section>
+
+
+<main>
+    <section class="panel scroll">
+        <h2>BOT試験判定（参考情報）</h2>
+
+        <p>
+            14日間の確認済み操作履歴による試験判定です。
+            実環境の精度は未検証です。
+            この結果は不正の確定を意味しません。
+        </p>
+
+        {% if shadow_active %}
+        <p class="status">SHADOW MODE・自動処罰なし</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>アカウント</th>
+                    <th>観測終了日（当日を含まない）</th>
+                    <th>参考スコア（0～1）</th>
+                    <th>判定状態</th>
+                    <th>操作数</th>
+                    <th>成立戦闘数</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in shadow_rows %}
+                <tr>
+                    <td>{{ row.user.user_id }}</td>
+                    <td>{{ row.window_end|date:"Y/m/d" }}</td>
+                    <td>
+                        {% if row.score != None %}
+                        {{ row.score|floatformat:4 }}
+                        {% else %}未判定{% endif %}
+                    </td>
+                    <td>
+                        {% if row.status == "SHADOW_REVIEW" %}
+                        要確認（試験）
+                        {% elif row.status == "SHADOW_MONITOR" %}
+                        継続観測（試験）
+                        {% else %}
+                        判定保留：{{ row.status }}
+                        {% endif %}
+                    </td>
+                    <td>{{ row.requests }}</td>
+                    <td>{{ row.accepted_battles }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">有効な判定結果はありません。</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p>試験判定は現在無効です。</p>
+        {% endif %}
+
+        <p>自動BAN：無効</p>
+    </section>
+</main>
 
 </body>
 </html>

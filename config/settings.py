@@ -264,3 +264,6 @@ SOCIALACCOUNT_PROVIDERS = {
 
 # BOT monitoring: disabled by default.
 BOT_MONITOR_ENABLED = env.bool("BOT_MONITOR_ENABLED", default=False)
+
+# Experimental inference, disabled by default.
+BOT_SHADOW_ENABLED = env.bool("BOT_SHADOW_ENABLED", default=False)
