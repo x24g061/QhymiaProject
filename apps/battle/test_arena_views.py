@@ -9,9 +9,15 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Character
-from apps.battle.drops import grant_arena_drop
+from apps.battle.drops import (
+    grant_arena_drop,
+    get_arena_reward_floor,
+)
 from .models import ArenaBattleHistory, ArenaFloor, ArenaState
-from apps.inventory.models import Item, InventoryItem
+from apps.inventory.models import (
+    Item, InventoryItem, Equipment, OwnedEquipment,
+)
+from apps.battle.models import FloorDropItem
 
 
 User = get_user_model()
@@ -599,6 +605,33 @@ class ArenaScreenTests(TestCase):
         self.assertIn(history.gained_exp, range(8, 14))
 
 
+    def create_reward_seed(self):
+        item, _ = Item.objects.update_or_create(
+            name="火の種",
+            defaults={"category": Item.Category.CONSUMABLE},
+        )
+        return item
+
+    def create_reward_equipment(self, name, floor, weight):
+        item = Item.objects.create(
+            name=name,
+            category=Item.Category.EQUIPMENT,
+        )
+        equipment = Equipment.objects.create(
+            item=item,
+            rank="F",
+            slot="weapon",
+            style="physical",
+            base_battle_power=11,
+            strength_rate=100,
+        )
+        drop = FloorDropItem.objects.create(
+            floor=floor,
+            item=item,
+            drop_weight=weight,
+        )
+        return equipment, drop
+
     def test_arena_drop_excludes_raid_and_fishing_items(self):
         excluded_names = (
             "コモンの魚",
@@ -609,58 +642,40 @@ class ArenaScreenTests(TestCase):
             "アケロディアの破片",
             "アケロディアの心核",
             "深淵の宝箱",
+            "合成成功保証書",
+            "通常ドロップ検証素材",
         )
 
-        # カテゴリーが素材でも抽選されないことを確認
         for name in excluded_names:
             Item.objects.update_or_create(
                 name=name,
-                defaults={
-                    "category": Item.Category.MATERIAL,
-                },
+                defaults={"category": Item.Category.MATERIAL},
             )
 
-        normal_item = Item.objects.create(
-            name="通常ドロップ検証素材",
-            category=Item.Category.MATERIAL,
-        )
+        seed = self.create_reward_seed()
 
         def inspect_candidates(candidates):
             names = {item.name for item in candidates}
-
-            self.assertTrue(
-                names.isdisjoint(excluded_names)
-            )
-
-            self.assertIn(normal_item.name, names)
-
-            return normal_item
+            self.assertTrue(names.isdisjoint(excluded_names))
+            self.assertIn(seed.name, names)
+            return seed
 
         with patch(
+            "apps.battle.drops.random.random",
+            return_value=0.0,
+        ), patch(
             "apps.battle.drops.random.choice",
             side_effect=inspect_candidates,
-        ) as choose:
+        ):
             result = grant_arena_drop(
                 character=self.character,
                 win_streak=0,
                 guaranteed=True,
+                arena_floor=10,
             )
 
-        choose.assert_called_once()
-
-        self.assertEqual(
-            result["name"],
-            normal_item.name,
-        )
-
-        self.assertEqual(
-            InventoryItem.objects.get(
-                character=self.character,
-                item=normal_item,
-            ).quantity,
-            1,
-        )
-
+        self.assertEqual(result["name"], seed.name)
+        self.assertEqual(result["kind"], "item")
         self.assertFalse(
             InventoryItem.objects.filter(
                 character=self.character,
@@ -668,79 +683,75 @@ class ArenaScreenTests(TestCase):
             ).exists()
         )
 
-    def test_win_can_grant_arena_material_drop(self):
-        item = Item.objects.create(
-            name="闘技場テスト素材",
-            category=Item.Category.MATERIAL,
-        )
+    def test_win_can_grant_arena_seed_drop(self):
+        seed = self.create_reward_seed()
 
         with patch(
             "apps.battle.drops.random.random",
             return_value=0.0,
+        ), patch(
+            "apps.battle.drops.random.choice",
+            return_value=seed,
         ):
-            self.challenge(
-                winner="challenger",
-            )
+            self.challenge(winner="challenger")
 
-        inventory_item = (
-            InventoryItem.objects.get(
-                character=self.character,
-                item=item,
-            )
+        inventory_item = InventoryItem.objects.get(
+            character=self.character,
+            item=seed,
         )
-
-        self.assertEqual(
-            inventory_item.quantity,
-            1,
-        )
-
+        self.assertEqual(inventory_item.quantity, 1)
 
     def test_loss_does_not_grant_arena_drop(self):
-        item = Item.objects.create(
-            name="敗北時テスト素材",
-            category=Item.Category.MATERIAL,
-        )
+        seed = self.create_reward_seed()
 
         with patch(
-            "apps.battle.drops.random.random",
-            return_value=0.0,
-        ):
-            self.challenge(
-                winner="defender",
-            )
+            "apps.battle.arena_services.grant_arena_drop",
+        ) as reward:
+            self.challenge(winner="defender")
 
+        reward.assert_not_called()
         self.assertFalse(
             InventoryItem.objects.filter(
                 character=self.character,
-                item=item,
+                item=seed,
             ).exists()
         )
 
+    def test_draw_does_not_grant_arena_drop(self):
+        with patch(
+            "apps.battle.arena_services.grant_arena_drop",
+        ) as reward:
+            self.challenge(winner="draw")
+
+        reward.assert_not_called()
 
     def test_arena_drop_rate_increases_with_streak_and_caps_at_ten_percent(self):
-        Item.objects.create(
-            name="ドロップ率テスト素材",
-            category=Item.Category.MATERIAL,
-        )
+        seed = self.create_reward_seed()
 
         cases = [
-            (0, 0.025),     # 0連勝：2.5%
-            (1, 0.0325),    # 1連勝：3.25%
-            (5, 0.0625),    # 5連勝：6.25%
-            (9, 0.0925),    # 9連勝：9.25%
-            (10, 0.10),     # 10連勝：10%
-            (20, 0.10),     # 20連勝：上限10%
+            (0, 0.025),
+            (1, 0.0325),
+            (5, 0.0625),
+            (9, 0.0925),
+            (10, 0.10),
+            (20, 0.10),
         ]
 
         for win_streak, expected_rate in cases:
-            with self.subTest(
-                win_streak=win_streak,
-            ):
-                result = grant_arena_drop(
-                    character=self.character,
-                    win_streak=win_streak,
-                    guaranteed=True,
-                )
+            with self.subTest(win_streak=win_streak):
+                with patch(
+                    "apps.battle.drops.random.random",
+                    return_value=0.0,
+                ), patch(
+                    "apps.battle.drops.random.choice",
+                    return_value=seed,
+                ):
+                    result = grant_arena_drop(
+                        character=self.character,
+                        win_streak=win_streak,
+                        guaranteed=True,
+                        arena_floor=10,
+                    )
 
                 self.assertAlmostEqual(
                     result["drop_rate"],
@@ -748,16 +759,15 @@ class ArenaScreenTests(TestCase):
                     places=6,
                 )
 
-
     def test_result_page_keeps_saved_arena_drop_after_refresh(self):
-        item = Item.objects.create(
-            name="結果表示テスト素材",
-            category=Item.Category.MATERIAL,
-        )
+        seed = self.create_reward_seed()
 
         with patch(
             "apps.battle.drops.random.random",
             return_value=0.0,
+        ), patch(
+            "apps.battle.drops.random.choice",
+            return_value=seed,
         ):
             response = self.challenge(
                 winner="challenger",
@@ -765,45 +775,130 @@ class ArenaScreenTests(TestCase):
             )
 
         history = ArenaBattleHistory.objects.get()
+        self.assertEqual(history.drop_result["name"], seed.name)
 
-        self.assertIsNotNone(
-            history.drop_result,
-        )
-        self.assertEqual(
-            history.drop_result["name"],
-            "結果表示テスト素材",
-        )
-
-        result_response = self.client.get(
-            response.url,
-        )
-
-        self.assertContains(
-            result_response,
-            "アイテム獲得：",
-        )
-        self.assertContains(
-            result_response,
-            "結果表示テスト素材",
-        )
-
-        # 再読込しても同じ履歴を表示できる
-        second_response = self.client.get(
-            response.url,
-        )
-
-        self.assertContains(
-            second_response,
-            "結果表示テスト素材",
-        )
-
-        # 再読込でアイテムが増殖しない
-        inventory_item = InventoryItem.objects.get(
-            character=self.character,
-            item=item,
-        )
+        for _ in range(2):
+            result_response = self.client.get(response.url)
+            self.assertContains(result_response, "アイテム獲得：")
+            self.assertContains(result_response, seed.name)
 
         self.assertEqual(
-            inventory_item.quantity,
+            InventoryItem.objects.get(
+                character=self.character,
+                item=seed,
+            ).quantity,
             1,
+        )
+
+    def test_arena_equipment_reward_uses_floor_pool(self):
+        equipment, drop = self.create_reward_equipment(
+            "闘技場装備テスト剣", 2, 37
+        )
+
+        other, _ = self.create_reward_equipment(
+            "別階層テスト剣", 3, 99
+        )
+
+        def inspect_candidates(candidates, weights, k):
+            self.assertEqual(k, 1)
+            self.assertTrue(
+                all(row.floor == 2 for row in candidates)
+            )
+
+            ids = [row.pk for row in candidates]
+            self.assertIn(drop.pk, ids)
+            self.assertEqual(weights[ids.index(drop.pk)], 37)
+
+            self.assertNotIn(
+                other.item_id,
+                [row.item_id for row in candidates],
+            )
+
+            return [drop]
+
+        self.character.refresh_from_db()
+        old_gold = self.character.gold
+
+        with patch(
+            "apps.battle.drops.random.random",
+            return_value=0.99,
+        ), patch(
+            "apps.battle.drops.random.choices",
+            side_effect=inspect_candidates,
+        ):
+            result = grant_arena_drop(
+                character=self.character,
+                win_streak=10,
+                guaranteed=True,
+                arena_floor=10,
+            )
+
+        self.assertEqual(result["kind"], "equipment")
+        self.assertEqual(result["name"], equipment.item.name)
+        self.assertEqual(result["quantity"], 1)
+
+        owned = OwnedEquipment.objects.get(
+            character=self.character,
+            equipment=equipment,
+        )
+
+        self.assertEqual(owned.enhancement_level, 0)
+        self.assertFalse(owned.is_equipped)
+        self.assertGreater(owned.battle_power, 0)
+
+        self.character.refresh_from_db()
+        self.assertEqual(self.character.gold, old_gold)
+
+    def test_arena_reward_floor_all_boundaries(self):
+        for floor in range(1, 101):
+            self.assertEqual(
+                get_arena_reward_floor(floor),
+                1 + (floor - 1) * 12 // 100,
+            )
+
+        for invalid in (0, 101, -1, None, True):
+            with self.assertRaises(ValueError):
+                get_arena_reward_floor(invalid)
+
+    def test_failed_drop_roll_grants_nothing(self):
+        with patch(
+            "apps.battle.drops.random.random",
+            return_value=0.025,
+        ):
+            result = grant_arena_drop(
+                character=self.character,
+                win_streak=0,
+                arena_floor=10,
+            )
+
+        self.assertIsNone(result)
+
+    def test_empty_equipment_pool_does_not_fallback(self):
+        FloorDropItem.objects.filter(floor=2).delete()
+
+        with patch(
+            "apps.battle.drops.random.random",
+            return_value=0.99,
+        ):
+            result = grant_arena_drop(
+                character=self.character,
+                win_streak=10,
+                guaranteed=True,
+                arena_floor=10,
+            )
+
+        self.assertIsNone(result)
+
+    def test_arena_service_passes_actual_battle_floor(self):
+        with patch(
+            "apps.battle.arena_services.grant_arena_drop",
+            return_value=None,
+        ) as reward:
+            self.challenge(winner="challenger")
+
+        reward.assert_called_once()
+
+        self.assertEqual(
+            reward.call_args.kwargs["arena_floor"],
+            10,
         )
