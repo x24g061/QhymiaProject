@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOT処罰管理 | Qhymia</title>
+<style>
+body {
+    background: #111827;
+    color: #e5e7eb;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+main {
+    max-width: 1080px;
+    margin: auto;
+    padding: 24px 16px;
+}
+section {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+a { color: #93c5fd; }
+label { display: block; margin: 14px 0 6px; }
+select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    color: #e5e7eb;
+    background: #111827;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    padding: 10px;
+    font: inherit;
+}
+button {
+    background: #b45309;
+    color: white;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.warning { color: #fbbf24; }
+.error { color: #fca5a5; }
+.scroll { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #374151;
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+th { color: #93c5fd; }
+</style>
+</head>
+<body>
+<main>
+
+<a href="{% url 'anti_bot:dashboard' %}">BOT監視画面へ戻る</a>
+
+<h1>BOT・マクロ処罰管理</h1>
+
+<section>
+    <h2>{{ target.user_id }}</h2>
+    <p>現在の実効レベル：Lv.{{ state.level }}　{{ state.label }}</p>
+    <p>最終設定レベル：Lv.{{ state.historical_level }}</p>
+
+    {% if active_ban %}
+    <p class="warning">
+        現在利用停止中：
+        {{ active_ban.get_source_display }}
+    </p>
+    <p>
+        解除予定：
+        {% if active_ban.is_permanent %}
+        無期限
+        {% else %}
+        {{ active_ban.expires_at|date:"Y/m/d H:i:s" }}
+        {% endif %}
+    </p>
+    {% endif %}
+
+    {% if assessment %}
+    <p>試験判定状態：{{ assessment.status }}</p>
+    <p>
+        参考スコア：
+        {% if assessment.score != None %}
+        {{ assessment.score|floatformat:4 }}
+        {% else %}未判定{% endif %}
+    </p>
+    <p>観測終了日：{{ assessment.window_end }}</p>
+    {% else %}
+    <p>有効な試験判定結果はありません。</p>
+    {% endif %}
+
+    <p class="warning">
+        試験判定のスコアは、不正行為の確定を意味しません。
+        処罰前に根拠を確認してください。
+    </p>
+</section>
+
+{% if error %}
+<p class="error" role="alert">{{ error }}</p>
+{% endif %}
+
+<section>
+    <h2>処罰レベルの変更</h2>
+
+    {% if protected %}
+    <p>この管理者アカウントは処罰対象にできません。</p>
+    {% else %}
+    <form method="post">
+        {% csrf_token %}
+
+        <input type="hidden" name="expected_event_id"
+               value="{{ state.event_id }}">
+        <input type="hidden" name="expected_level"
+               value="{{ state.level }}">
+
+        <label for="level">変更後の処罰レベル</label>
+        <select id="level" name="level" required>
+            {% for value, name in levels %}
+            <option value="{{ value }}"
+                {% if value == state.level %}selected{% endif %}>
+                Lv.{{ value }} - {{ name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="reason">変更・処罰理由（警告・停止時は本人に表示）</label>
+        <textarea id="reason" name="reason"
+                  required maxlength="2000" rows="4"></textarea>
+
+        <label for="evidence">確認済み証拠・調査記録</label>
+        <textarea id="evidence" name="evidence"
+                  maxlength="4000" rows="4"></textarea>
+        <small>Lv.3以上では必須です。管理者専用の記録です。</small>
+
+        <p>
+            Lv.4〜7は実際の利用停止を実行します。
+            Lv.0〜3への変更は、現在のBOT処罰による停止を解除します。
+        </p>
+
+        <label>
+            <input type="checkbox" name="confirmed"
+                   value="yes" required>
+            対象者・変更内容・根拠を確認しました。
+        </label>
+
+        <button type="submit">処罰レベルを変更する</button>
+    </form>
+    {% endif %}
+</section>
+
+<section class="scroll">
+    <h2>処罰・調査履歴（最新50件）</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>日時</th>
+                <th>変更レベル</th>
+                <th>管理者</th>
+                <th>理由</th>
+                <th>証拠・調査記録</th><th>警告確認状況</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for event in history %}
+            <tr>
+                <td>{{ event.created_at|date:"Y/m/d H:i:s" }}</td>
+                <td>Lv.{{ event.previous_level }} → Lv.{{ event.level }}</td>
+                <td>{{ event.actor_name }}</td>
+                <td>{{ event.reason }}</td>
+                <td>{{ event.evidence|default:"なし" }}</td>
+                <td>
+                    {% if event.level == 3 %}
+                        {% if event.warning_receipt %}
+                            確認済み：
+                            {{ event.warning_receipt.acknowledged_at|date:"Y/m/d H:i:s" }}
+                        {% else %}
+                            確認記録なし
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">処罰履歴はありません。</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+</main>
+</body>
+</html>

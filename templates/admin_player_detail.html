@@ -257,6 +257,12 @@
         プレイヤーBAN
     </h3>
 
+    <p>
+        <a href="{% url 'anti_bot:enforcement' character.user_id %}">
+            BOT・マクロ処罰管理
+        </a>
+    </p>
+
     {% if is_banned %}
 
     <div class="admin-ban-status">
@@ -279,11 +285,14 @@
 
         <p>
             解除予定：
-            {{ player_ban.expires_at|date:"Y/m/d H:i:s" }}
+            {% if player_ban.is_permanent %}永久BAN（無期限）{% else %}{{ player_ban.expires_at|date:"Y/m/d H:i:s" }}{% endif %}
         </p>
 
     </div>
 
+    {% if player_ban.source == "anti_bot" %}
+    <p>BOT・マクロ対策による停止です。上の処罰管理から解除してください。</p>
+    {% else %}
     <form
         method="post"
         action="{% url 'admin_unban_player' character.id %}"
@@ -300,6 +309,7 @@
         </button>
 
     </form>
+    {% endif %}
 
     {% else %}
 

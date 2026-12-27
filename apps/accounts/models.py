@@ -786,6 +786,17 @@ class AdminChangeLog(models.Model):
 
 class PlayerBan(models.Model):
 
+    SOURCE_CHOICES = [
+        ("manual", "通常BAN"),
+        ("anti_bot", "BOT・マクロ対策"),
+    ]
+
+    source = models.CharField(
+        max_length=16,
+        choices=SOURCE_CHOICES,
+        default="manual",
+    )
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -802,7 +813,9 @@ class PlayerBan(models.Model):
     )
 
     expires_at = models.DateTimeField(
-        help_text="BAN解除予定日時",
+        null=True,
+        blank=True,
+        help_text="BAN解除予定日時（未設定は永久BAN）",
     )
 
     is_active = models.BooleanField(
@@ -831,8 +844,15 @@ class PlayerBan(models.Model):
             f"BAN: {self.is_active}"
         )
 
+    @property
+    def is_permanent(self):
+        return self.expires_at is None
+
     def is_currently_banned(self):
         return (
             self.is_active
-            and self.expires_at > timezone.now()
+            and (
+                self.expires_at is None
+                or self.expires_at > timezone.now()
+            )
         )

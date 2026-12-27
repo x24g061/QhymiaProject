@@ -1,0 +1,276 @@
+========== FINAL SYSTEM CHECK ==========
+System check identified no issues (0 silenced).
+No changes detected
+========== EXISTING DETECTION MODEL INTEGRITY ==========
+simulations/anti_bot/datasets/live_monitor_model_v3.json.gz: OK
+simulations/anti_bot/datasets/unified_monitor_model_v3.json.gz: OK
+========== FINAL INTEGRATION TEST ==========
+Creating test database for alias 'default' ('test_qhymia_db')...
+Found 4 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: allauth, daphne, google, humanize, messages, staticfiles
+  Apply all migrations: account, accounts, achievements, admin, anti_bot, auth, battle, chat, contenttypes, game, inventory, raid, sessions, shop, sns, socialaccount
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying inventory.0001_initial... OK
+  Applying inventory.0002_item_market_sellable_item_npc_purchasable_and_more... OK
+  Applying inventory.0003_item_cooldown_reduction_days... OK
+  Applying accounts.0002_alter_user_managers... OK
+  Applying accounts.0003_alter_user_email... OK
+  Applying accounts.0004_character_job_character_race... OK
+  Applying accounts.0005_character_exploration_cooldown_reduced_until_and_more... OK
+  Applying accounts.0006_character_exploration_cooldown_until... OK
+  Applying accounts.0007_character_arena_floor... OK
+  Applying accounts.0008_character_dark_growth_weight_and_more... OK
+  Applying inventory.0003_equipment_ownedequipment... OK
+  Applying inventory.0004_merge_20261007_1054... OK
+  Applying inventory.0005_alter_equipment_rank... OK
+  Applying inventory.0006_add_equipment_master_data... OK
+  Applying inventory.0007_add_attribute_growth_seeds... OK
+  Applying battle.0001_initial... OK
+  Applying battle.0002_add_initial_skills... OK
+  Applying battle.0003_enemy_floordropitem... OK
+  Applying battle.0004_enemy_floor_enemy_is_boss... OK
+  Applying battle.0005_add_initial_enemies... OK
+  Applying battle.0006_alter_floordropitem_options_and_more... OK
+  Applying accounts.0008_character_arena_last_result_and_more... OK
+  Applying accounts.0009_character_arena_next_floor_unlocked... OK
+  Applying accounts.0010_merge_20261007_1055... OK
+  Applying accounts.0011_character_character_image_id... OK
+  Applying battle.0007_floorprogress... OK
+  Applying battle.0008_add_floor_4_to_12_enemies... OK
+  Applying battle.0009_add_floor_bosses... OK
+  Applying battle.0010_double_boss_hp... OK
+  Applying battle.0007_add_equipment_floor_drops... OK
+  Applying battle.0011_merge_20261015_1207... OK
+  Applying battle.0012_add_attribute_growth_seed_drops... OK
+  Applying accounts.0012_character_daily_synthesis_count_and_more... OK
+  Applying battle.0011_arenabattlehistory_arenafloor_arenastate... OK
+  Applying battle.0013_merge_20261022_1049... OK
+  Applying battle.0014_arena_history_gained_exp... OK
+  Applying battle.0015_arenabattlehistory_drop_result... OK
+  Applying battle.0016_arenabattlehistory_battle_timeline... OK
+  Applying battle.0017_boss_balance_v1... OK
+  Applying accounts.0013_adminmodeaccesslog... OK
+  Applying accounts.0014_adminchangelog... OK
+  Applying accounts.0015_alter_adminchangelog_action_type... OK
+  Applying accounts.0016_remove_character_arena_floor_and_more... OK
+  Applying accounts.0017_character_palm_unlocked_until... OK
+  Applying accounts.0018_alter_adminchangelog_action_type... OK
+  Applying accounts.0019_usersettings... OK
+  Applying accounts.0020_adminmodeauthorizeduser... OK
+  Applying accounts.0021_character_permanent_skills... OK
+  Applying accounts.0022_character_next_exploration_boss_guaranteed... OK
+  Applying accounts.0023_character_legacy_reincarnation_points... OK
+  Applying accounts.0024_usersettings_background_image... OK
+  Applying accounts.0025_user_signup_bonus_pending... OK
+  Applying accounts.0026_reincarnation_exp_inheritance... OK
+  Applying accounts.0027_playerban... OK
+  Applying accounts.0028_user_last_activity_at... OK
+  Applying accounts.0029_alter_character_job... OK
+  Applying accounts.0030_alter_playerban_expires_at... OK
+  Applying accounts.0031_playerban_source... OK
+  Applying achievements.0001_initial... OK
+  Applying achievements.0002_seed_achievements... OK
+  Applying achievements.0003_achievementstats_exploration_initialized... OK
+  Applying achievements.0004_seed_synthesis_fishing... OK
+  Applying achievements.0005_characterachievement_notification_pending... OK
+  Applying achievements.0006_achievement_is_secret_and_more... OK
+  Applying achievements.0007_expand_achievements... OK
+  Applying achievements.0008_adjust_synthesis_achievement... OK
+  Applying achievements.0009_achievement_is_limited_and_more... OK
+  Applying achievements.0010_widen_max_enhancement_level... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying anti_bot.0001_initial... OK
+  Applying anti_bot.0002_requestobservation_outcome... OK
+  Applying anti_bot.0003_shadowassessment... OK
+  Applying anti_bot.0004_botenforcementevent... OK
+  Applying anti_bot.0005_botwarningreceipt... OK
+  Applying battle.0018_update_skill_descriptions... OK
+  Applying battle.0019_boss_balance_final_v33... OK
+  Applying battle.0020_complete_skill_descriptions... OK
+  Applying battle.0021_stage2_skill_descriptions... OK
+  Applying battle.0022_monsterbookentry... OK
+  Applying battle.0023_alter_skill_job... OK
+  Applying battle.0024_add_gambler_skills... OK
+  Applying chat.0001_initial... OK
+  Applying chat.0002_adminsupportconversation_adminsupportmessage... OK
+  Applying chat.0003_directconversation_directmessage_directchatfavorite_and_more... OK
+  Applying game.0001_initial... OK
+  Applying game.0002_serverannouncement... OK
+  Applying inventory.0008_ownedequipment_special_effect... OK
+  Applying inventory.0009_add_boss_challenge_ticket... OK
+  Applying inventory.0010_add_synthesis_guarantee... OK
+  Applying inventory.0010_add_fishing_items... OK
+  Applying inventory.0011_merge_20261124_0959... OK
+  Applying inventory.0012_add_debug_burger... OK
+  Applying inventory.0013_widen_owned_equipment_fields... OK
+  Applying inventory.0014_equipment_enhancement_v31... OK
+  Applying raid.0001_initial... OK
+  Applying raid.0002_seed_acherodia... OK
+  Applying raid.0003_raidbosspart_raidsessionpart_raidpartcontribution_and_more... OK
+  Applying raid.0004_seed_acherodia_parts... OK
+  Applying raid.0005_raidreward... OK
+  Applying raid.0006_raidsession_is_beta... OK
+  Applying raid.0007_seed_raid_rewards... OK
+  Applying raid.0008_raidbattlehistory_request_id_and_more... OK
+  Applying raid.0009_raidsession_is_test... OK
+  Applying raid.0010_raidexchangehistory... OK
+  Applying raid.0011_raidtreasurehistory... OK
+  Applying raid.0012_enable_raid_treasure... OK
+  Applying raid.0013_acherodia_hp_10_billion... OK
+  Applying raid.0014_raidmateriallot... OK
+  Applying raid.0015_raidtreasurelot... OK
+  Applying raid.0016_raid_session_boss_stats... OK
+  Applying raid.0017_require_raid_session_boss_stats... OK
+  Applying raid.0018_raid_activity_snapshot... OK
+  Applying raid.0019_raid_auto_hp_settings... OK
+  Applying raid.0020_raid_hp_calculation_history... OK
+  Applying raid.0021_alter_raidsession_status... OK
+  Applying sessions.0001_initial... OK
+  Applying shop.0001_initial... OK
+  Applying shop.0002_marketlisting... OK
+  Applying shop.0003_add_cooldown_items... OK
+  Applying shop.0004_marketlisting_owned_equipment... OK
+  Applying shop.0005_alter_marketlisting_owned_equipment... OK
+  Applying shop.0006_marketsalenotification... OK
+  Applying shop.0007_add_character_change_items... OK
+  Applying shop.0008_alter_marketsalenotification_listing... OK
+  Applying shop.0009_alter_marketlisting_owned_equipment... OK
+  Applying shop.0010_add_gambler_change_item... OK
+  Applying sns.0001_initial... OK
+  Applying sns.0002_favorite_like... OK
+  Applying sns.0003_post_image2_alter_post_text... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data...test_history_failure_rolls_back_suspension (apps.anti_bot.test_enforcement_integration.EnforcementIntegrationTests.test_history_failure_rolls_back_suspension) ... ok
+test_legacy_ban_and_release_still_work (apps.anti_bot.test_enforcement_integration.EnforcementIntegrationTests.test_legacy_ban_and_release_still_work) ... ok
+test_legacy_ban_cannot_replace_bot_ban (apps.anti_bot.test_enforcement_integration.EnforcementIntegrationTests.test_legacy_ban_cannot_replace_bot_ban) ... ok
+test_legacy_unban_cannot_release_bot_ban (apps.anti_bot.test_enforcement_integration.EnforcementIntegrationTests.test_legacy_unban_cannot_release_bot_ban) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.160s
+
+OK
+Destroying test database for alias 'default' ('test_qhymia_db')...
+ OK
+System check identified no issues (0 silenced).
+========== FULL REGRESSION TEST ==========
+Creating test database for alias 'default'...
+...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 1571 tests in 467.194s
+
+OK
+Destroying test database for alias 'default'...
+Found 1571 test(s).
+System check identified no issues (0 silenced).
+Assessment deletion candidates: 0
+Deletion candidates: 1
+Deleted observations: 1
+Deleted assessments: 0
+
+===== Lv100・回帰0回 =====
+拳闘士: HP=566 MP=163 STR=92 INT=44 DEX=67 AGI=81 VIT=52 LUK=71
+重戦士: HP=726 MP=154 STR=99 INT=35 DEX=52 AGI=65 VIT=68 LUK=71
+狩人: HP=406 MP=223 STR=73 INT=48 DEX=82 AGI=81 VIT=37 LUK=86
+ウィザード: HP=430 MP=280 STR=62 INT=93 DEX=58 AGI=61 VIT=37 LUK=74
+プリースト: HP=406 MP=262 STR=52 INT=78 DEX=53 AGI=76 VIT=52 LUK=83
+放浪人: HP=566 MP=163 STR=73 INT=48 DEX=69 AGI=78 VIT=35 LUK=104
+暗殺者: HP=406 MP=223 STR=58 INT=39 DEX=93 AGI=94 VIT=52 LUK=71
+ギャンブラー: HP=566 MP=214 STR=56 INT=48 DEX=51 AGI=59 VIT=42 LUK=134
+
+===== normal =====
+vs 拳闘士: 勝=8 敗=2 分=0 勝率=80.0% 平均行動数=11.6 平均tick=8.2 ALL IN=0 即死=0 JACKPOT=0
+vs 重戦士: 勝=6 敗=4 分=0 勝率=60.0% 平均行動数=15.9 平均tick=11.9 ALL IN=0 即死=0 JACKPOT=0
+vs 狩人: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=8.0 平均tick=5.8 ALL IN=0 即死=0 JACKPOT=0
+vs ウィザード: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=8.4 平均tick=6.7 ALL IN=0 即死=0 JACKPOT=0
+vs プリースト: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=9.2 平均tick=6.6 ALL IN=0 即死=0 JACKPOT=0
+vs 放浪人: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=11.3 平均tick=8.1 ALL IN=0 即死=0 JACKPOT=0
+vs 暗殺者: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=10.8 平均tick=7.4 ALL IN=0 即死=0 JACKPOT=0
+総合: 勝=64 敗=6 分=0 勝率=91.43%
+
+===== skills =====
+vs 拳闘士: 勝=5 敗=5 分=0 勝率=50.0% 平均行動数=9.4 平均tick=6.7 ALL IN=6 即死=2 JACKPOT=0
+vs 重戦士: 勝=3 敗=7 分=0 勝率=30.0% 平均行動数=10.4 平均tick=7.9 ALL IN=9 即死=4 JACKPOT=0
+vs 狩人: 勝=7 敗=3 分=0 勝率=70.0% 平均行動数=8.3 平均tick=6.1 ALL IN=6 即死=2 JACKPOT=0
+vs ウィザード: 勝=8 敗=2 分=0 勝率=80.0% 平均行動数=7.8 平均tick=6.1 ALL IN=5 即死=2 JACKPOT=0
+vs プリースト: 勝=8 敗=2 分=0 勝率=80.0% 平均行動数=9.6 平均tick=7.1 ALL IN=6 即死=2 JACKPOT=0
+vs 放浪人: 勝=6 敗=4 分=0 勝率=60.0% 平均行動数=10.9 平均tick=7.9 ALL IN=6 即死=2 JACKPOT=0
+vs 暗殺者: 勝=9 敗=1 分=0 勝率=90.0% 平均行動数=8.4 平均tick=6.0 ALL IN=2 即死=1 JACKPOT=0
+総合: 勝=46 敗=24 分=0 勝率=65.71%
+
+===== no_all_in =====
+vs 拳闘士: 勝=5 敗=5 分=0 勝率=50.0% 平均行動数=10.7 平均tick=7.6 ALL IN=0 即死=0 JACKPOT=0
+vs 重戦士: 勝=7 敗=3 分=0 勝率=70.0% 平均行動数=12.8 平均tick=9.9 ALL IN=0 即死=0 JACKPOT=0
+vs 狩人: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=10.0 平均tick=7.3 ALL IN=0 即死=0 JACKPOT=0
+vs ウィザード: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=9.0 平均tick=7.2 ALL IN=0 即死=0 JACKPOT=0
+vs プリースト: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=10.5 平均tick=7.8 ALL IN=0 即死=0 JACKPOT=0
+vs 放浪人: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=12.2 平均tick=8.9 ALL IN=0 即死=0 JACKPOT=0
+vs 暗殺者: 勝=10 敗=0 分=0 勝率=100.0% 平均行動数=8.4 平均tick=6.0 ALL IN=0 即死=0 JACKPOT=0
+総合: 勝=62 敗=8 分=0 勝率=88.57%
+
+===== all_in_first =====
+vs 拳闘士: 勝=3 敗=7 分=0 勝率=30.0% 平均行動数=5.4 平均tick=4.4 ALL IN=10 即死=5 JACKPOT=0
+vs 重戦士: 勝=2 敗=8 分=0 勝率=20.0% 平均行動数=8.8 平均tick=7.4 ALL IN=10 即死=5 JACKPOT=0
+vs 狩人: 勝=4 敗=6 分=0 勝率=40.0% 平均行動数=5.1 平均tick=4.3 ALL IN=10 即死=5 JACKPOT=0
+vs ウィザード: 勝=5 敗=5 分=0 勝率=50.0% 平均行動数=5.4 平均tick=4.9 ALL IN=10 即死=5 JACKPOT=0
+vs プリースト: 勝=5 敗=5 分=0 勝率=50.0% 平均行動数=6.4 平均tick=5.3 ALL IN=10 即死=5 JACKPOT=0
+vs 放浪人: 勝=3 敗=7 分=0 勝率=30.0% 平均行動数=7.2 平均tick=5.8 ALL IN=10 即死=5 JACKPOT=0
+vs 暗殺者: 勝=8 敗=2 分=0 勝率=80.0% 平均行動数=6.1 平均tick=4.5 ALL IN=10 即死=2 JACKPOT=1
+総合: 勝=30 敗=40 分=0 勝率=42.86%
+
+===== SIMULATION COMPLETE =====
+戦闘数: 280
+実行時間: 25.75秒
+1秒あたり: 10.87戦
+
+================================
+ 神域戦 NPC3人 自動検証結果
+================================
+試合数: 100
+プレイヤー勝利: 1
+プレイヤー敗北: 99
+引き分け: 0
+CPU同士の攻撃回数: 2092
+平均ステップ数: 220.93
+最大ステップ数: 453
+================================
+
+real	7m56.389s
+user	5m40.543s
+sys	0m6.256s
+========== DIFF CHECK ==========
+========== FINAL RESULT ==========
+ALL ENFORCEMENT FINAL CHECKS PASSED

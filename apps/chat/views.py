@@ -221,11 +221,10 @@ def support_chat(request):
         None,
     )
 
-    # BAN中のプレイヤーのみ利用可能
-    if (
-        player_ban is None
-        or not player_ban.is_currently_banned()
-    ):
+    from apps.accounts.access_policy import support_access_allowed
+
+    # Active BAN or recorded BOT warning / penalty.
+    if not support_access_allowed(request.user.pk):
         return redirect("home")
 
     conversation, _ = (
@@ -277,6 +276,12 @@ def support_chat(request):
 
             "is_admin_support":
                 False,
+
+            "support_banned":
+                bool(
+                    player_ban
+                    and player_ban.is_currently_banned()
+                ),
         },
     )
 

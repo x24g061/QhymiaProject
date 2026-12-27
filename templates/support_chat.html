@@ -42,8 +42,8 @@
 
             {% else %}
 
-            <a href="{% url 'accounts:banned' %}">
-                ← BAN情報へ戻る
+            <a href="{% if support_banned %}{% url 'accounts:banned' %}{% else %}{% url 'home' %}{% endif %}">
+                {% if support_banned %}← BAN情報へ戻る{% else %}← ホームへ戻る{% endif %}
             </a>
 
             {% endif %}

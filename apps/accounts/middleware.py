@@ -53,20 +53,29 @@ class PlayerBanMiddleware:
         # BAN期限切れ
         # ========================================
 
+        now = timezone.now()
+
         if (
             player_ban.is_active
-            and player_ban.expires_at <= timezone.now()
+            and player_ban.expires_at is not None
+            and player_ban.expires_at <= now
         ):
+            updated = PlayerBan.objects.filter(
+                pk=player_ban.pk,
+                is_active=True,
+                expires_at__lte=now,
+            ).update(is_active=False)
 
-            player_ban.is_active = False
+            if updated:
+                return self.get_response(request)
 
-            player_ban.save(
-                update_fields=[
-                    "is_active",
-                ]
-            )
+            # The suspension may have been changed concurrently.
+            player_ban = PlayerBan.objects.filter(
+                user_id=request.user.pk,
+            ).first()
 
-            return self.get_response(request)
+            if player_ban is None:
+                return self.get_response(request)
 
         # ========================================
         # BAN中

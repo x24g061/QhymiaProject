@@ -1,5 +1,7 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from apps.accounts.websocket_access import BanProtectedConsumerMixin
+from apps.accounts.access_policy import support_access_allowed
 from django.contrib.auth import get_user_model
 from django.templatetags.static import static
 
@@ -20,7 +22,8 @@ from .models import (
 
 
 class ChatConsumer(
-    AsyncJsonWebsocketConsumer
+    BanProtectedConsumerMixin,
+    AsyncJsonWebsocketConsumer,
 ):
 
     # Qhymiaではチャットルームは1つだけ
@@ -243,6 +246,35 @@ class SupportChatConsumer(
     AsyncJsonWebsocketConsumer
 ):
 
+    async def dispatch(self, message):
+        event_type = message.get("type")
+
+        if event_type == "websocket.disconnect":
+            return await super().dispatch(message)
+
+        if getattr(self, "_support_access_closed", False):
+            return
+
+        if event_type != "websocket.connect":
+            user = self.scope.get("user")
+
+            allowed = (
+                user is not None
+                and user.is_authenticated
+                and hasattr(self, "target_user_id")
+                and await self.can_access_support_chat(
+                    user.pk,
+                    self.target_user_id,
+                )
+            )
+
+            if not allowed:
+                self._support_access_closed = True
+                await self.close(code=4403)
+                return
+
+        return await super().dispatch(message)
+
     async def connect(self):
 
         user = self.scope["user"]
@@ -395,19 +427,12 @@ class SupportChatConsumer(
         except User.DoesNotExist:
             return False
 
+        if not user.is_active:
+            return False
+
         # 対象プレイヤー本人
         if user.pk == target_user.pk:
-
-            player_ban = getattr(
-                user,
-                "player_ban",
-                None,
-            )
-
-            return (
-                player_ban is not None
-                and player_ban.is_currently_banned()
-            )
+            return support_access_allowed(user.pk)
 
         # 管理者権限を持つユーザー
         return (
@@ -449,18 +474,12 @@ class SupportChatConsumer(
             sender.pk == target_user.pk
         )
 
+        if not sender.is_active:
+            return {"error": "ユーザーが利用できません。"}
+
         if is_player:
 
-            player_ban = getattr(
-                sender,
-                "player_ban",
-                None,
-            )
-
-            if (
-                player_ban is None
-                or not player_ban.is_currently_banned()
-            ):
+            if not support_access_allowed(sender.pk):
 
                 return {
                     "error":
@@ -572,7 +591,8 @@ class SupportChatConsumer(
 # ============================================================
 
 class DirectChatConsumer(
-    AsyncJsonWebsocketConsumer
+    BanProtectedConsumerMixin,
+    AsyncJsonWebsocketConsumer,
 ):
 
     # ========================================
