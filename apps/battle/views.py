@@ -1,3 +1,4 @@
+from apps.anti_bot.outcomes import mark_outcome
 from datetime import timedelta
 from types import SimpleNamespace
 import random
@@ -111,6 +112,7 @@ def battle(request):
             f"あと約{remaining}秒です。",
         )
 
+        mark_outcome(request, "cooldown_rejected")
         return redirect("home")
     # ========================================================
     # 探索階層を取得
@@ -143,6 +145,7 @@ def battle(request):
             "存在しない探索階層です。",
         )
 
+        mark_outcome(request, "rejected")
         return redirect("home")
 
 
@@ -166,6 +169,7 @@ def battle(request):
             ),
         )
 
+        mark_outcome(request, "rejected")
         return redirect("home")
 
 
@@ -236,6 +240,7 @@ def battle(request):
                 "この階層のボスが登録されていません。",
             )
 
+            mark_outcome(request, "rejected")
             return redirect("home")
 
         enemies = [
@@ -266,6 +271,7 @@ def battle(request):
                 "この階層には敵が登録されていません。",
             )
 
+            mark_outcome(request, "rejected")
             return redirect("home")
 
 
@@ -508,6 +514,7 @@ def battle(request):
 
     from django.template.response import TemplateResponse
 
+    mark_outcome(request, "accepted")
     return TemplateResponse(
         request,
         "battle.html",
@@ -728,6 +735,7 @@ def arena_next_floor(request):
 def arena_battle(request):
     character = Character.objects.filter(user=request.user).first()
     if character is None:
+        mark_outcome(request, "rejected")
         return redirect("accounts:character_create")
 
     get_arena_state(character)
@@ -735,14 +743,17 @@ def arena_battle(request):
         claimed = claim_vacant_arena_floor(character)
         if claimed == "claimed":
             messages.success(request, "空席のフロアマスターになりました。")
+            mark_outcome(request, "arena_claimed")
             return redirect("home")
         if claimed == "already_master":
             messages.info(request, "あなたは既にこの階のフロアマスターです。")
+            mark_outcome(request, "rejected")
             return redirect("home")
 
         result = challenge_arena_master(character)
     except ValueError as error:
         messages.warning(request, str(error))
+        mark_outcome(request, "rejected")
         return redirect("home")
 
     # 新しく獲得した実績を通知
@@ -756,6 +767,7 @@ def arena_battle(request):
         )
 
     # POST後は保存済みの履歴へ移動し、結果の再読込による再戦を防ぐ。
+    mark_outcome(request, "accepted")
     return redirect("battle:arena_result", history_id=result["history_id"])
 
 

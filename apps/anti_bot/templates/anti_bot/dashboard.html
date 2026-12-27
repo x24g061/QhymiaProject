@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOT監視 | Qhymia</title>
+<style>
+body {
+    margin: 0;
+    background: #111827;
+    color: #e5e7eb;
+    font-family: system-ui, sans-serif;
+}
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 28px 16px;
+}
+a { color: #93c5fd; }
+.panel {
+    background: #1f2937;
+    padding: 20px;
+    border-radius: 12px;
+}
+.scroll { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+th, td {
+    padding: 14px 10px;
+    text-align: left;
+    border-bottom: 1px solid #374151;
+}
+th { color: #93c5fd; }
+.status {
+    color: #86efac;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+<main>
+    <a href="{% url 'admin_panel' %}">管理者画面に戻る</a>
+    <h1>BOT操作監視</h1>
+
+    {% if enabled %}
+    <p class="status">観測有効・監視専用</p>
+    {% else %}
+    <p>観測は現在無効です。</p>
+    {% endif %}
+
+    <p>直近24時間の対象リクエスト件数・上位100アカウント</p>
+
+    <p>
+        HTTP操作履歴のみを表示しています。
+        操作回数やHTTPエラーはBOT判定ではありません。
+        自動処罰は行いません。
+    </p>
+
+    <section class="panel scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>アカウント</th>
+                    <th>総操作</th>
+                    <th>探索</th>
+                    <th>闘技場</th>
+                    <th>釣り</th>
+                    <th>フリマ</th>
+                    <th>HTTPエラー</th>
+                    <th>最終観測</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.account_name }}</td>
+                    <td>{{ row.requests }}</td>
+                    <td>{{ row.exploration }}</td>
+                    <td>{{ row.arena }}</td>
+                    <td>{{ row.fishing }}</td>
+                    <td>{{ row.market }}</td>
+                    <td>{{ row.http_errors }}</td>
+                    <td>{{ row.last_seen|date:"Y/m/d H:i:s" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">観測データはありません。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<section>
+    <h2>過去24時間の操作結果</h2>
+    <table>
+        <thead>
+            <tr><th>操作</th><th>結果</th><th>件数</th></tr>
+        </thead>
+        <tbody>
+        {% for row in outcome_counts %}
+            <tr>
+                <td>{{ row.action }}</td>
+                <td>{{ row.outcome }}</td>
+                <td>{{ row.total }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">観測データなし</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p>拒否された操作だけでBOTとは判定しません。</p>
+    <p>機械学習判定：実環境の特徴量接続待ち</p>
+    <p>自動BAN：無効</p>
+</section>
+
+
+<section>
+    <h2>プレイヤー別操作結果（過去24時間・最大100人）</h2>
+    <p>通信数順の表示です。BOT疑惑の順位ではありません。</p>
+
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>ユーザーID</th>
+                    <th>総操作数</th>
+                    <th>受付済</th>
+                    <th>拒否</th>
+                    <th>CT拒否</th>
+                    <th>終了済み</th>
+                    <th>時間不足</th>
+                    <th>不明</th>
+                    <th>エラー</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in account_outcomes %}
+                <tr>
+                    <td>{{ row.user_id }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>{{ row.accepted }}</td>
+                    <td>{{ row.rejected }}</td>
+                    <td>{{ row.cooldown }}</td>
+                    <td>{{ row.duplicate }}</td>
+                    <td>{{ row.too_early }}</td>
+                    <td>{{ row.unknown }}</td>
+                    <td>{{ row.errors }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9">観測データなし</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p>受付済には正常な戦闘・釣りの失敗も含みます。</p>
+    <p>CT拒否などの内訳は拒否件数に含まれます。</p>
+    <p>機械学習準備状況：{{ model_readiness.status }}</p>
+    <p>疑惑スコアや自動BANには使用していません。</p>
+</section>
+
+</body>
+</html>
