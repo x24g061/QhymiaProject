@@ -65,7 +65,7 @@
                 </span>
 
                 <strong>
-                    {{ player_ban.expires_at|date:"Y/m/d H:i:s" }}
+                    {% if player_ban.is_permanent %}永久BAN（無期限）{% else %}{{ player_ban.expires_at|date:"Y/m/d H:i:s" }}{% endif %}
                 </strong>
 
             </div>

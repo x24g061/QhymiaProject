@@ -1,12 +1,14 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from apps.accounts.websocket_access import BanProtectedConsumerMixin
 
 from .models import CharacterAchievement
 from .notifications import achievement_group_name
 
 
 class AchievementNotificationConsumer(
-    AsyncJsonWebsocketConsumer
+    BanProtectedConsumerMixin,
+    AsyncJsonWebsocketConsumer,
 ):
 
     async def connect(self):

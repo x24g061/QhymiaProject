@@ -1,8 +1,12 @@
 
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from apps.accounts.websocket_access import BanProtectedConsumerMixin
 
 
-class MarketNotificationConsumer(AsyncJsonWebsocketConsumer):
+class MarketNotificationConsumer(
+    BanProtectedConsumerMixin,
+    AsyncJsonWebsocketConsumer,
+):
     """
     フリーマーケットのリアルタイム売却通知。
 

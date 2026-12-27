@@ -76,7 +76,7 @@ th { color: #93c5fd; }
             <tbody>
                 {% for row in rows %}
                 <tr>
-                    <td>{{ row.account_name }}</td>
+                    <td><a href="{% url 'anti_bot:enforcement' row.user_id %}">{{ row.account_name }}</a></td>
                     <td>{{ row.requests }}</td>
                     <td>{{ row.exploration }}</td>
                     <td>{{ row.arena }}</td>
@@ -192,7 +192,7 @@ th { color: #93c5fd; }
             <tbody>
             {% for row in shadow_rows %}
                 <tr>
-                    <td>{{ row.user.user_id }}</td>
+                    <td><a href="{% url 'anti_bot:enforcement' row.user_id %}">{{ row.user.user_id }}</a></td>
                     <td>{{ row.window_end|date:"Y/m/d" }}</td>
                     <td>
                         {% if row.score != None %}
@@ -223,6 +223,44 @@ th { color: #93c5fd; }
 
         <p>自動BAN：無効</p>
     </section>
+</main>
+
+
+<main>
+<section class="panel scroll">
+    <h2>BOT処罰・調査管理</h2>
+    <p>最新の変更があった最大100アカウントを表示します。
+       自動処罰は実施しません。</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>アカウント</th>
+                <th>実効レベル</th>
+                <th>最終設定レベル</th>
+                <th>最終更新</th>
+                <th>管理</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in enforcement_rows %}
+            <tr>
+                <td>{{ row.user.user_id }}</td>
+                <td>Lv.{{ row.current_level }} {{ row.current_label }}</td>
+                <td>Lv.{{ row.level }}</td>
+                <td>{{ row.created_at|date:"Y/m/d H:i:s" }}</td>
+                <td>
+                    <a href="{% url 'anti_bot:enforcement' row.user_id %}">
+                        処罰管理
+                    </a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">処罰・調査履歴はありません。</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
 </main>
 
 </body>

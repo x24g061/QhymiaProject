@@ -112,6 +112,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
 
                 'apps.sns.context_processors.mini_sns_posts',
+                "apps.anti_bot.context_processors.bot_warning_notice",
             ],
         },
     },

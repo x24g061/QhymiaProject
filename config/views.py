@@ -1016,9 +1016,32 @@ def admin_ban_player(
 
     with transaction.atomic():
 
+        target_user = type(target_user).objects.select_for_update().get(
+            pk=target_user.pk,
+        )
+
+        existing_ban = PlayerBan.objects.select_for_update().filter(
+            user=target_user,
+        ).first()
+
+        if (
+            existing_ban is not None
+            and existing_ban.source == "anti_bot"
+            and existing_ban.is_currently_banned()
+        ):
+            messages.error(
+                request,
+                "BOT対策による停止はBOT処罰管理から変更してください。",
+            )
+            return redirect(
+                "admin_player_detail",
+                character_id=character.pk,
+            )
+
         PlayerBan.objects.update_or_create(
             user=target_user,
             defaults={
+                "source": "manual",
                 "reason": reason,
                 "banned_at": now,
                 "expires_at": expires_at,
@@ -1122,6 +1145,34 @@ def admin_unban_player(
         )
 
     with transaction.atomic():
+
+        target_user = type(character.user).objects.select_for_update().get(
+            pk=character.user_id,
+        )
+
+        player_ban = PlayerBan.objects.select_for_update().filter(
+            user=target_user,
+        ).first()
+
+        if player_ban is None or not player_ban.is_currently_banned():
+            messages.error(
+                request,
+                "有効なBANはありません。",
+            )
+            return redirect(
+                "admin_player_detail",
+                character_id=character.pk,
+            )
+
+        if player_ban.source == "anti_bot":
+            messages.error(
+                request,
+                "BOT対策による停止はBOT処罰管理から解除してください。",
+            )
+            return redirect(
+                "admin_player_detail",
+                character_id=character.pk,
+            )
 
         player_ban.is_active = False
         player_ban.lifted_at = timezone.now()
