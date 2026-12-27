@@ -413,6 +413,7 @@ def challenge_arena_master(challenger):
         drop_result = grant_arena_drop(
             character=locked_challenger,
             win_streak=locked_challenger.arena_win_streak,
+            arena_floor=floor.floor,
         )
 
 

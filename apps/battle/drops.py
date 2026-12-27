@@ -239,85 +239,142 @@ ARENA_BASE_DROP_RATE = 0.025
 ARENA_STREAK_BONUS_RATE = 0.0075
 ARENA_MAX_DROP_RATE = 0.10
 
+ARENA_EQUIPMENT_SHARE = 0.19
+ARENA_MAX_FLOOR = 100
+ARENA_REWARD_EXPLORATION_FLOORS = 12
+
+ARENA_SEED_NAMES = (
+    "火の種",
+    "水の種",
+    "草の種",
+    "岩の種",
+    "光の種",
+    "闇の種",
+)
+
+
+def get_arena_reward_floor(arena_floor):
+    if (
+        type(arena_floor) is not int
+        or not 1 <= arena_floor <= ARENA_MAX_FLOOR
+    ):
+        raise ValueError("不正な闘技場階層です。")
+
+    return (
+        1
+        + (arena_floor - 1)
+        * ARENA_REWARD_EXPLORATION_FLOORS
+        // ARENA_MAX_FLOOR
+    )
+
+
+def get_arena_drop_rate(win_streak):
+    return min(
+        ARENA_BASE_DROP_RATE
+        + max(0, win_streak) * ARENA_STREAK_BONUS_RATE,
+        ARENA_MAX_DROP_RATE,
+    )
+
+
+@transaction.atomic
 def grant_arena_drop(
     character,
     win_streak,
     guaranteed=False,
+    *,
+    arena_floor,
 ):
     """
-    闘技場勝利時の素材ドロップ。
+    B3報酬方式。
 
-    基本2.5%。
-    戦闘開始前の連勝数1回につき+0.75%。
-    最大10%。
+    ドロップ当選後:
+        属性の種 81%
+        装備品 19%
 
-    guaranteed=True の場合は抽選を省略する。
+    装備は闘技場階層に対応する探索階層の
+    ドロップ候補と抽選重みを使用する。
     """
 
-    # 専用コンテンツの報酬は闘技場から除外する
-    excluded_items = [
-        # 釣り専用報酬
-        "コモンの魚",
-        "レアの魚",
-        "エピックの魚",
-        "レジェンドの魚",
+    reward_floor = get_arena_reward_floor(arena_floor)
+    drop_rate = get_arena_drop_rate(win_streak)
 
-        # レイド専用報酬
-        "アケロディアの欠片",
-        "アケロディアの破片",
-        "アケロディアの心核",
-        "深淵の宝箱",
-    ]
-
-    candidates = list(
-        Item.objects.filter(
-            category=Item.Category.MATERIAL,
-        ).exclude(
-            name__in=excluded_items,
-        )
-    )
-
-    # 素材アイテムが存在しない場合
-    if not candidates:
-        return None
-
-    drop_rate = min(
-        ARENA_BASE_DROP_RATE
-        + (
-            max(0, win_streak)
-            * ARENA_STREAK_BONUS_RATE
-        ),
-        ARENA_MAX_DROP_RATE,
-    )
-
-    # ドロップ判定
     if not guaranteed:
         if random.random() >= drop_rate:
             return None
 
-    item = random.choice(candidates)
+    equipment_reward = (
+        random.random() >= 1.0 - ARENA_EQUIPMENT_SHARE
+    )
 
-    with transaction.atomic():
+    if equipment_reward:
 
-        inventory_item, created = (
-            InventoryItem.objects.get_or_create(
-                character=character,
-                item=item,
-                defaults={
-                    "quantity": 1,
-                },
+        candidates = list(
+            FloorDropItem.objects.filter(
+                floor=reward_floor,
+                item__category=Item.Category.EQUIPMENT,
+                item__equipment_data__isnull=False,
             )
+            .select_related("item", "item__equipment_data")
+            .order_by("item__name")
         )
 
-        if not created:
-            inventory_item.quantity += 1
+        if not candidates:
+            return None
 
-            inventory_item.save(
-                update_fields=[
-                    "quantity",
-                    "updated_at",
-                ]
-            )
+        selected = random.choices(
+            candidates,
+            weights=[
+                max(1, drop.drop_weight)
+                for drop in candidates
+            ],
+            k=1,
+        )[0]
+
+        equipment = selected.item.equipment_data
+
+        owned = OwnedEquipment.objects.create(
+            character=character,
+            equipment=equipment,
+            enhancement_level=0,
+            battle_power=calculate_equipment_battle_power(
+                equipment.rank, 0
+            ),
+            is_equipped=False,
+        )
+
+        return {
+            "kind": "equipment",
+            "name": selected.item.name,
+            "quantity": 1,
+            "rank": equipment.rank,
+            "slot": equipment.get_slot_display(),
+            "battle_power": owned.battle_power,
+            "drop_rate": drop_rate,
+        }
+
+    candidates = list(
+        Item.objects.filter(
+            name__in=ARENA_SEED_NAMES,
+            category=Item.Category.CONSUMABLE,
+        ).order_by("name")
+    )
+
+    if not candidates:
+        return None
+
+    item = random.choice(candidates)
+
+    inventory_item, created = (
+        InventoryItem.objects.get_or_create(
+            character=character,
+            item=item,
+            defaults={"quantity": 1},
+        )
+    )
+
+    if not created:
+        inventory_item.quantity += 1
+        inventory_item.save(update_fields=["quantity"])
 
     return {
         "kind": "item",
